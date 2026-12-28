@@ -91,7 +91,7 @@ fun OppgaveSkjerm(
 
     val innhold = @Composable { modifier: Modifier ->
         if (utregning != null) {
-            Regneark(utregning, uferdig = runde.vurdering == Vurdering.Ufullstendig, onRute = { rute -> onRegn { it.flytt(rute) } }, modifier)
+            Regneark(utregning, uferdig = runde.vurdering == Vurdering.Ufullstendig, onRute = { rute -> onRegn { it.trykk(rute) } }, modifier)
         } else {
             Innhold(runde, inndata, modifier)
         }

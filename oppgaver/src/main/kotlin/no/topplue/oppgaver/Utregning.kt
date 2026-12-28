@@ -6,11 +6,11 @@ data class Rute(val rad: Int, val kolonne: Int)
 const val HINT_PER_STEG = 2
 
 /** Kan ikke være et mellomrom, for «7 9» leses som 79. */
-private const val HULL = '_'
+private const val HULL = "_"
 
 /** Ett steg i utregningen, slik det skal stå på papiret. */
 class Steg(
-    /** Der det riktige svaret skal stå. */
+    /** Der det riktige svaret skal stå, i den rekkefølgen man skriver. */
     val ruter: List<Rute>,
     val svar: Int,
     /** Hint 1: spørsmålet steget svarer på. */
@@ -20,22 +20,43 @@ class Steg(
     /** Rutene spørsmålet handler om. */
     val uthevet: List<Rute>,
     /** Finner rutene eleven har brukt til dette steget. Tom når de mangler, eller når vi ikke er sikre på hva eleven mente. */
-    val finn: (Map<Rute, Char>) -> List<Rute>,
+    val finn: (Map<Rute, String>) -> List<Rute>,
+    /** Sann når det er like riktig å la rutene stå tomme. Da hopper hintene over steget. */
+    val valgfri: Boolean = false,
     /** Forklarer hva som er galt med et svar. Kalles bare med gale svar. */
     val forklar: (Int) -> String,
 )
 
-/** Et ark eleven kan regne på. [faste] står der fra starten, og resten av rutene er frie. */
+/** Et ark eleven kan regne på. */
 class Ruteark(
+    /** Regnestykket på én linje. */
+    val stykke: String,
+    /** Tall og tegn som står der fra starten. */
     val faste: Map<Rute, Char>,
     val rader: Int,
     val kolonner: Int,
+    /** Rutene eleven kan skrive i, med navnet på hver av dem. */
+    val navn: Map<Rute, String>,
     val svarruter: List<Rute>,
-    /** Rader som får strek under seg når det står noe i dem, og kolonnene streken kan dekke. */
-    val strekrader: Set<Int>,
-    val strekkolonner: IntRange,
+    /** Ruta eleven begynner i. */
+    val start: Rute,
+    /** Når vi regner fra enerne, skriver vi også mot venstre. */
+    val motVenstre: Boolean,
+    /** Kort om hvordan man bruker arket. */
+    val veiledning: String,
     val steg: List<Steg>,
-)
+    /** Små ruter til mente og veksling, med hvor mange sifre det er plass til. */
+    val smaa: Map<Rute, Int> = emptyMap(),
+    /** Sifre eleven kan stryke over, med navnet på hvert av dem. */
+    val strykbare: Map<Rute, String> = emptyMap(),
+    /** Rader som alltid har en strek under seg, og kolonnene streken dekker. */
+    val fasteStreker: Map<Int, IntRange> = emptyMap(),
+    /** Rader som får strek under seg når det står noe i dem, og kolonnene streken kan dekke. */
+    val strekrader: Set<Int> = emptySet(),
+    val strekkolonner: IntRange = IntRange.EMPTY,
+) {
+    val smaarader: Set<Int> = smaa.keys.map { it.rad }.toSet()
+}
 
 /** Den første feilen i en utregning: rutene den står i, og hva som er galt. */
 data class Regnefeil(val ruter: List<Rute>, val forklaring: String)
@@ -46,16 +67,25 @@ data class Regnefeil(val ruter: List<Rute>, val forklaring: String)
  */
 data class Utregning(
     val ark: Ruteark,
-    val skrevet: Map<Rute, Char> = emptyMap(),
+    val skrevet: Map<Rute, String> = emptyMap(),
+    /** Sifre eleven har strøket over. */
+    val strok: Set<Rute> = emptySet(),
     /** Ruta neste siffer havner i. */
-    val markor: Rute = ark.svarruter.first(),
+    val markor: Rute = ark.start,
+    /** Ruta eleven kom fra da de gikk til en liten rute. Dit går markøren tilbake etterpå. */
+    val tilbake: Rute? = null,
     val antallHint: Int = 0,
     /** Steget hintet gjelder. Null når det ikke vises noe hint, eller når alle stegene er på plass. */
     val hintsteg: Steg? = null,
     val brukteHjelp: Boolean = false,
 ) {
-    /** Sifrene i svaret. En tom rute midt i svaret blir [HULL], så svaret regnes som uferdig. */
-    val svar: String get() = ark.svarruter.map { skrevet[it] ?: HULL }.joinToString("").trim(HULL)
+    /** Sifrene i svaret. En tom rute i svaret blir [HULL], så svaret regnes som uferdig. */
+    val svar: String
+        get() {
+            val sifre = ark.svarruter.joinToString("") { skrevet[it] ?: HULL }.trimStart(HULL[0])
+            // Skriver vi mot venstre, skal enerne stå helt til høyre.
+            return if (ark.motVenstre) sifre else sifre.trimEnd(HULL[0])
+        }
 
     /** Sann når eleven har skrevet noe mer enn svaret. */
     val harMellomregning: Boolean get() = skrevet.keys.any { it !in ark.svarruter }
@@ -66,41 +96,60 @@ data class Utregning(
             les(steg)?.takeIf { it != steg.svar }?.let { Regnefeil(steg.finn(skrevet), steg.forklar(it)) }
         }
 
-    /** Strekene under radene i [Ruteark.strekrader], så langt de er fylt ut. */
+    /** Strekene på arket: rad og kolonnene streken under den dekker. */
     val streker: Map<Int, IntRange>
-        get() = ark.strekrader.mapNotNull { rad ->
+        get() = ark.fasteStreker + ark.strekrader.mapNotNull { rad ->
             val her = kolonner(rad)
             if (her.isEmpty()) null else rad to minOf(her.min(), kolonner(rad - 1).minOrNull() ?: her.min())..her.max()
-        }.toMap()
+        }
 
-    fun kanSkriveI(rute: Rute): Boolean = rute.rad in 0 until ark.rader && rute.kolonne in 0 until ark.kolonner && rute !in ark.faste
+    fun kanSkriveI(rute: Rute): Boolean = rute in ark.navn
 
-    fun flytt(rute: Rute): Utregning = if (kanSkriveI(rute)) copy(markor = rute) else this
+    /** Et trykk på arket. Sifre som kan strykes, blir strøket eller får tilbake plassen sin. */
+    fun trykk(rute: Rute): Utregning =
+        if (rute in ark.strykbare) copy(strok = if (rute in strok) strok - rute else strok + rute) else flytt(rute)
 
-    /** Skriver i ruta og går én til høyre. Hintet blir stående til steget det gjelder, er skrevet ferdig. */
-    fun tast(siffer: Char): Utregning {
-        if (siffer !in '0'..'9') return this
-        val ferdigMedHint = hintsteg == null || markor == hintsteg.ruter.last()
-        return copy(
-            skrevet = skrevet + (markor to siffer),
-            antallHint = if (ferdigMedHint) 0 else antallHint,
-            hintsteg = if (ferdigMedHint) null else hintsteg,
-        ).flytt(markor.ved(1))
+    fun flytt(rute: Rute): Utregning = when {
+        !kanSkriveI(rute) -> this
+        rute !in ark.smaa -> copy(markor = rute, tilbake = null)
+        else -> copy(markor = rute, tilbake = if (markor in ark.smaa) tilbake else markor)
     }
 
-    /** Sletter sifferet i ruta, eller i ruta til venstre når denne er tom. */
+    /** Skriver i ruta og går videre. Hintet blir stående til steget det gjelder, er skrevet ferdig. */
+    fun tast(siffer: Char): Utregning {
+        if (siffer !in '0'..'9') return this
+        val plass = ark.smaa[markor]
+        // Det eneste vi skriver med to sifre i samme rute, er 10 til 19.
+        val nytt = if (plass == 2 && skrevet[markor] == "1") "1$siffer" else "$siffer"
+        val ferdigMedHint = hintsteg == null || markor == hintsteg.ruter.last()
+        val ny = copy(
+            skrevet = skrevet + (markor to nytt),
+            antallHint = if (ferdigMedHint) 0 else antallHint,
+            hintsteg = if (ferdigMedHint) null else hintsteg,
+        )
+        return when {
+            plass == null -> ny.flytt(ved(1))
+            plass == 2 && nytt == "1" || tilbake == null -> ny
+            else -> ny.flytt(tilbake)
+        }
+    }
+
+    /** Sletter sifferet i ruta, eller i den forrige ruta når denne er tom. */
     fun slett(): Utregning {
-        val rute = if (markor in skrevet) markor else markor.ved(-1)
+        val her = skrevet[markor]
+        if (markor in ark.smaa) {
+            return if (her == null) this else copy(skrevet = if (her.length > 1) skrevet + (markor to her.dropLast(1)) else skrevet - markor)
+        }
+        val rute = if (her != null) markor else ved(-1)
         return if (kanSkriveI(rute)) copy(skrevet = skrevet - rute, markor = rute) else this
     }
 
     fun visHint(): Utregning {
         if (antallHint > 0) return copy(antallHint = HINT_PER_STEG)
         val steg = nesteSteg()
-        return copy(
+        return (if (steg == null) this else flytt(steg.ruter.first())).copy(
             antallHint = if (steg == null) HINT_PER_STEG else 1,
             hintsteg = steg,
-            markor = steg?.ruter?.first() ?: markor,
             brukteHjelp = true,
         )
     }
@@ -109,15 +158,20 @@ data class Utregning(
     private fun nesteSteg(): Steg? {
         val lest = ark.steg.map { it to les(it) }
         return lest.firstOrNull { (steg, tall) -> tall != null && tall != steg.svar }?.first
-            ?: lest.getOrNull(lest.indexOfLast { it.second != null } + 1)?.first
+            ?: lest.drop(lest.indexOfLast { it.second != null } + 1).firstOrNull { (steg, _) -> !steg.valgfri }?.first
             ?: lest.firstOrNull { (steg, tall) -> tall == null && steg.ruter.first() in ark.svarruter }?.first
     }
 
     private fun les(steg: Steg): Int? =
-        steg.finn(skrevet).takeIf { it.isNotEmpty() }?.map { skrevet.getValue(it) }?.joinToString("")?.toInt()
+        steg.finn(skrevet).takeIf { it.isNotEmpty() }?.joinToString("") { skrevet.getValue(it) }?.toInt()
 
     private fun kolonner(rad: Int): List<Int> =
         (skrevet.keys + ark.faste.keys).filter { it.rad == rad && it.kolonne in ark.strekkolonner }.map { it.kolonne }
 
-    private fun Rute.ved(steg: Int) = copy(kolonne = kolonne + steg)
+    /** Ruta så mange [steg] videre i skriveretningen. */
+    private fun ved(steg: Int) = markor.copy(kolonne = markor.kolonne + if (ark.motVenstre) -steg else steg)
 }
+
+/** Sifrene som henger sammen fra [fra] og mot venstre. */
+internal fun Map<Rute, String>.motVenstreFra(fra: Rute): List<Rute> =
+    generateSequence(fra) { it.copy(kolonne = it.kolonne - 1) }.takeWhile { it in this }.toList().reversed()

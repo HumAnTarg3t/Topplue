@@ -21,9 +21,7 @@ class DelingTest {
         }
     }
 
-    private fun Utregning.rad(nr: Int) = (ark.faste + skrevet).filterKeys { it.rad == nr }.toSortedMap(compareBy { it.kolonne })
-
-    private fun Utregning.tall(rad: Int) = rad(rad).values.joinToString("").toInt()
+    private fun Utregning.tall(rad: Int) = tekst(rad).toInt()
 
     @Test
     fun `alle delinger ender med riktig oppstilling`() = hverDeling { tall, deler ->
@@ -35,7 +33,7 @@ class DelingTest {
         assertNull(u.feil)
         assertFalse(u.brukteHjelp)
         val lengde = "$tall".length
-        val (stykke, svar) = u.rad(0).values.joinToString("").split("=")
+        val (stykke, svar) = u.tekst(0).split("=")
         assertEquals("$tall:$deler", stykke)
         assertEquals("${tall / deler}", svar)
         assertEquals(svar, u.svar)
@@ -45,7 +43,7 @@ class DelingTest {
         var sum = 0
         var forrigeRest = 0
         svar.forEachIndexed { nr, siffer ->
-            val kolonne = u.rad(2 * nr + 1).lastKey().kolonne
+            val kolonne = u.rad(2 * nr + 1).keys.last().kolonne
             val produkt = u.tall(2 * nr + 1)
             assertEquals(siffer.digitToInt() * deler, produkt)
             assertEquals(lengde - svar.length + nr, kolonne)
@@ -57,7 +55,7 @@ class DelingTest {
                 assertEquals(10 * forrigeRest + "$tall"[kolonne].digitToInt(), over)
                 assertEquals(listOf(kolonne - 1, kolonne), u.rad(2 * nr).keys.map { it.kolonne })
             }
-            val rest = u.skrevet.getValue(Rute(2 * nr + 2, kolonne)).digitToInt()
+            val rest = u.skrevet.getValue(Rute(2 * nr + 2, kolonne)).toInt()
             assertEquals(over - produkt, rest)
             assertTrue(rest < deler)
             forrigeRest = rest
@@ -127,16 +125,15 @@ class DelingTest {
 
     @Test
     fun `utfylt ark er likt oppstillingen i loesningen`() = hverOppgave(Kategori.MATTE) { o ->
-        val ark = o.ark
-        assertEquals(o.type == "deleSkriftlig", ark != null)
-        if (ark != null) {
+        if (o.type == "deleSkriftlig") {
+            val ark = o.ark!!
             val u = Utregning(ark).fyllUt()
             assertEquals(o.svar, u.svar)
             assertTrue(ark.kolonner <= 11, "for bredt for skjermen")
             val rader = (1..u.skrevet.keys.maxOf { it.rad }).flatMap { nr ->
                 val rad = u.rad(nr)
                 listOfNotNull(
-                    rad.values.joinToString("").padStart(rad.lastKey().kolonne + 1),
+                    u.tekst(nr).padStart(rad.keys.last().kolonne + 1),
                     u.streker[nr]?.let { "-".repeat(it.count()).padStart(it.last + 1) },
                 )
             }
@@ -235,9 +232,9 @@ class DelingTest {
     fun `man kan skrive, flytte seg og slette fritt`() {
         val u = tomt.skriv(Rute(1, 0), "49")
         assertEquals(Rute(1, 2), u.markor)
-        assertEquals(mapOf(Rute(1, 0) to '4'), u.slett().skrevet)
+        assertEquals(mapOf(Rute(1, 0) to "4"), u.slett().skrevet)
         assertEquals(Rute(1, 1), u.slett().markor)
-        assertEquals('8', u.flytt(Rute(1, 1)).tast('8').skrevet[Rute(1, 1)])
+        assertEquals("8", u.flytt(Rute(1, 1)).tast('8').skrevet[Rute(1, 1)])
         assertEquals(emptyMap(), u.slett().slett().slett().skrevet)
         // Regnestykket kan ikke endres, og markøren går aldri utenfor arket.
         assertEquals(tomt, tomt.flytt(Rute(0, 0)).flytt(Rute(0, 6)).flytt(Rute(-1, 0)).flytt(Rute(9, 0)).slett().tast(',').tast('−'))

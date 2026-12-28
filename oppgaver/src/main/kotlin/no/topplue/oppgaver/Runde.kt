@@ -53,7 +53,7 @@ data class Runde(
     private fun medUtregning(galt: Vurdering.Galt, tekst: String): Vurdering.Galt {
         val utregning = utregningenMed(tekst) ?: return galt
         val feil = utregning.feil?.let { Vurdering.Galt(it.forklaring, it.ruter) } ?: return galt
-        return if (utregning.harMellomregning || galt.forklaring == null) feil else galt
+        return if (utregning.harMellomregning || galt.forklaring == null) feil else galt.copy(ruter = feil.ruter)
     }
 
     /** Rutearket, hvis det er svaret på arket som blir sjekket. */

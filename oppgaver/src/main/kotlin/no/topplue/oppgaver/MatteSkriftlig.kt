@@ -4,20 +4,18 @@ import kotlin.random.Random
 
 // Skriftlig regning med oppstilling etter kapittel 3 i docs/metodeguide.md.
 
-private const val PAPIR = "Regn gjerne på papir"
+internal val plasser = listOf("enere", "tiere", "hundrere", "tusenere", "titusenere")
+internal val enPlass = listOf("ener", "tier", "hundrer", "tusener", "titusener")
 
-private val plasser = listOf("enere", "tiere", "hundrere", "tusenere")
-private val enPlass = listOf("ener", "tier", "hundrer", "tusener")
-
-private fun antall(tall: Int, plass: Int) = "$tall ${if (tall == 1) enPlass[plass] else plasser[plass]}"
+internal fun antall(tall: Int, plass: Int) = "$tall ${if (tall == 1) enPlass[plass] else plasser[plass]}"
 
 /** Sifrene fra høyre, slik at indeks 0 er enerne. */
-private fun Int.sifre(): List<Int> = toString().reversed().map { it.digitToInt() }
+internal fun Int.sifre(): List<Int> = toString().reversed().map { it.digitToInt() }
 
 private fun List<Int>.tilTall(): Int = foldRight(0) { siffer, tall -> tall * 10 + siffer }
 
-internal fun skriftlig(type: String, nivaa: Nivaa, sporsmal: String, svar: Int, losning: Losning, sjekk: Linje, feil: List<KjentFeil>) =
-    oppgave(type, nivaa, sporsmal, svar.norsk(), listOf(losning), sjekk, feil, PAPIR)
+internal fun skriftlig(type: String, nivaa: Nivaa, sporsmal: String, svar: Int, losning: Losning, sjekk: Linje, feil: List<KjentFeil>, ark: Ruteark) =
+    oppgave(type, nivaa, sporsmal, svar.norsk(), listOf(losning), sjekk, feil).copy(ark = ark)
 
 /** Tallene under hverandre med regnetegn, strek og svar. */
 private fun underHverandre(a: Int, tegn: Char, b: Int, svar: Int): List<String> {
@@ -46,9 +44,11 @@ internal fun plussSkriftlig(random: Random): Oppgave {
             Linje("${a + b} $MINUS $b = $a", "Sjekk med motsatt regneart."),
             listOf(
                 feil(utenMente, "Det ser ut som du glemte det du hadde i mente."),
+                feil("${a + b}".drop(1).toInt(), "Det mangler et siffer lengst til venstre i svaret."),
                 feil(a + b - 10, "Det mangler én tier. Se om du glemte noe i mente."),
                 feil(a + b - 100, "Det mangler én hundrer. Se om du glemte noe i mente."),
             ),
+            plussark(a, b),
         )
     }
 }
@@ -89,34 +89,50 @@ internal fun minusSkriftlig(random: Random): Oppgave {
                 feil(sa.zip(sb) { x, y -> kotlin.math.abs(x - y) }.tilTall(), "Det ser ut som du trakk det minste sifferet fra det største på hver plass. Når det øverste sifferet er minst, må vi veksle."),
                 feil(sa.zip(sb) { x, y -> (x - y).mod(10) }.tilTall(), "Det ser ut som du vekslet, men glemte at det da ble én mindre på neste plass."),
             ),
+            minusark(a, b),
         )
     }
 }
 
-private fun minusLinjer(a: List<Int>, b: List<Int>): List<Linje> {
-    val igjen = a.toMutableList()
-    return a.indices.map { i ->
-        val tekst = mutableListOf<String>()
-        if (igjen[i] != a[i]) tekst += "Etter vekslingen er det ${antall(igjen[i], i)} her."
-        if (igjen[i] < b[i]) {
-            val fra = (i + 1..a.lastIndex).first { igjen[it] > 0 }
-            val vekslinger = (fra downTo i + 1).map { "1 ${enPlass[it]} til 10 ${plasser[it - 1]}" }
-            tekst += if (vekslinger.size == 1) {
-                "${igjen[i]} $MINUS ${b[i]} går ikke, så vi veksler ${vekslinger.single()}."
-            } else {
-                "${igjen[i]} $MINUS ${b[i]} går ikke, og det er ingen ${plasser[i + 1]} å veksle. Vi veksler først ${vekslinger.joinToString(", så ")}."
-            }
-            igjen[fra] -= 1
-            for (k in i + 1 until fra) igjen[k] = 9
-            igjen[i] += 10
-        }
-        Linje("${igjen[i]} $MINUS ${b[i]} = ${igjen[i] - b[i]}", "${plasser[i].replaceFirstChar { it.uppercase() }}: ${tekst.joinToString(" ").ifEmpty { "Vi skriver ${igjen[i] - b[i]}." }}")
+/** Én plass i et minusstykke. [foer] er det som er igjen øverst når vi kommer hit, og [vekslinger] er det vi må veksle her. */
+internal class Minusplass(val plass: Int, val oeverst: Int, val foer: Int, val nede: Int, val vekslinger: List<String>) {
+    val oppe get() = if (vekslinger.isEmpty()) foer else foer + 10
+    val svar get() = oppe - nede
+
+    /** Sann når vi har vekslet bort noe herfra på en tidligere plass. */
+    val vekslet get() = foer != oeverst
+
+    val vekseltekst get() = if (vekslinger.size == 1) {
+        "$foer $MINUS $nede går ikke, så vi veksler ${vekslinger.single()}."
+    } else {
+        "$foer $MINUS $nede går ikke, og det er ingen ${plasser[plass + 1]} å veksle. Vi veksler først ${vekslinger.joinToString(", så ")}."
     }
 }
 
+internal fun minusplasser(a: List<Int>, b: List<Int>): List<Minusplass> {
+    val igjen = a.toMutableList()
+    return a.indices.map { i ->
+        val foer = igjen[i]
+        if (foer >= b[i]) return@map Minusplass(i, a[i], foer, b[i], emptyList())
+        val fra = (i + 1..a.lastIndex).first { igjen[it] > 0 }
+        igjen[fra] -= 1
+        for (k in i + 1 until fra) igjen[k] = 9
+        Minusplass(i, a[i], foer, b[i], (fra downTo i + 1).map { "1 ${enPlass[it]} til 10 ${plasser[it - 1]}" })
+    }
+}
+
+private fun minusLinjer(a: List<Int>, b: List<Int>): List<Linje> = minusplasser(a, b).map { p ->
+    val tekst = listOfNotNull(
+        "Etter vekslingen er det ${antall(p.foer, p.plass)} her.".takeIf { p.vekslet },
+        if (p.vekslinger.isEmpty()) null else p.vekseltekst,
+    )
+    Linje("${p.oppe} $MINUS ${p.nede} = ${p.svar}", "${plasser[p.plass].replaceFirstChar { it.uppercase() }}: ${tekst.joinToString(" ").ifEmpty { "Vi skriver ${p.svar}." }}")
+}
+
 internal fun gangeSkriftlig(random: Random): Oppgave {
-    val a = random.tall(23..289) { it % 10 != 0 }
     val b = random.tall(23..89) { it % 10 > 1 }
+    // Det største tallet skal stå til venstre.
+    val a = random.tall(b + 1..289) { it % 10 != 0 }
     val enere = b % 10
     val tiere = b / 10
     val rad1 = enere * a
@@ -146,5 +162,6 @@ internal fun gangeSkriftlig(random: Random): Oppgave {
             feil(rad1, "Du har ganget med enerne. Nå må du også gange med tierne."),
             feil(10 * rad2, "Du har ganget med tierne. Du må også ta med enerne."),
         ),
+        gangeark(a, b),
     )
 }

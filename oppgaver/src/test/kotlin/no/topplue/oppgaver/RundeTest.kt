@@ -94,6 +94,16 @@ class RundeTest {
     }
 
     @Test
+    fun `kjent feil i svaret blir merket paa arket`() {
+        val pluss = finn(Kategori.MATTE, Nivaa.EN) { it.type == "plussSkriftlig" && it.ark!!.steg[0].svar + 1 < 10 }
+        val glemte = pluss.kjenteFeil.first()
+        val runde = Runde(Kategori.MATTE, Nivaa.EN, listOf(pluss)).regnOgSjekk { it.skriv(Rute(3, it.ark.kolonner - glemte.svar.length), glemte.svar) }
+        val galt = assertIs<Vurdering.Galt>(runde.vurdering)
+        assertEquals("Det ser ut som du glemte det du hadde i mente.", galt.forklaring)
+        assertEquals(1, galt.ruter.size)
+    }
+
+    @Test
     fun `hull i svaret bruker ikke opp oppgaven`() {
         val hull = delerunde.regnOgSjekk { it.skriv(Rute(0, 7), "7").skriv(Rute(0, 9), "9") }
         assertEquals(Vurdering.Ufullstendig, hull.vurdering)

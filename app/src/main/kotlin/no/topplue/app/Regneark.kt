@@ -36,13 +36,14 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import no.topplue.oppgaver.Rute
-import no.topplue.oppgaver.Ruteark
 import no.topplue.oppgaver.Utregning
 
 /**
@@ -60,13 +61,13 @@ fun Regneark(utregning: Utregning, uferdig: Boolean, onRute: (Rute) -> Unit, mod
                 markert.bringIntoView()
             }
             Box(Modifier.verticalScroll(rememberScrollState())) {
-                Boks(MaterialTheme.colorScheme.surface) { Ruter(utregning, utregning.ark.rader, markert, onRute) }
+                Boks(MaterialTheme.colorScheme.surface) { Ruter(utregning, 0 until utregning.ark.rader, markert, onRute) }
             }
         }
         when {
-            uferdig -> Beskjed("Det er en tom rute midt i svaret.", MaterialTheme.colorScheme.error)
+            uferdig -> Beskjed("Det er en tom rute i svaret.", MaterialTheme.colorScheme.error)
             utregning.antallHint > 0 -> Steghint(utregning)
-            else -> Beskjed("Trykk på en rute for å skrive der.", MaterialTheme.colorScheme.onSurfaceVariant)
+            else -> Beskjed(utregning.ark.veiledning, MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -74,9 +75,13 @@ fun Regneark(utregning: Utregning, uferdig: Boolean, onRute: (Rute) -> Unit, mod
 /** Utregningen etter at svaret er sjekket, med to streker under svaret og den første feilen i rødt. */
 @Composable
 fun FerdigRegneark(utregning: Utregning, feil: List<Rute>) {
+    val ark = utregning.ark
+    val brukte = utregning.skrevet.keys.map { it.rad }.toSet()
+    // Tomme rader nederst og tomme rader til mente og veksling trenger ikke å vises.
+    val rader = (0..(brukte + ark.faste.keys.map { it.rad }).max()).filter { it in brukte || it !in ark.smaarader }
     Boks(MaterialTheme.colorScheme.surface) {
         Text("Utregningen din", style = MaterialTheme.typography.titleMedium)
-        Ruter(utregning, rader = utregning.skrevet.keys.maxOf { it.rad } + 1, feil = feil)
+        Ruter(utregning, rader, feil = feil)
         if (feil.isNotEmpty()) {
             Text("Den første feilen er merket med rødt.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -107,27 +112,29 @@ private fun Steghint(utregning: Utregning) {
 @Composable
 private fun Ruter(
     utregning: Utregning,
-    rader: Int,
+    rader: Iterable<Int>,
     markert: BringIntoViewRequester? = null,
     onRute: ((Rute) -> Unit)? = null,
     feil: List<Rute> = emptyList(),
 ) {
     val ark = utregning.ark
     val strekfarge = MaterialTheme.colorScheme.onSurface
-    val hoyde = with(LocalDensity.current) { MaterialTheme.typography.headlineSmall.lineHeight.toDp() } + 6.dp
+    val (hoyde, lavHoyde) = with(LocalDensity.current) {
+        (MaterialTheme.typography.headlineSmall.lineHeight.toDp() + 6.dp) to (MaterialTheme.typography.titleMedium.lineHeight.toDp() + 8.dp)
+    }
     val svaret = ark.svarruter.filter { it in utregning.skrevet }
     val lesetekst = if (onRute == null) Modifier.clearAndSetSemantics { contentDescription = opplestArk(utregning) } else Modifier
-    BoxWithConstraints(Modifier.fillMaxWidth().then(lesetekst)) {
-        val bredde = min(maxWidth / ark.kolonner, hoyde)
+    BoxWithConstraints(Modifier.fillMaxWidth().then(lesetekst), contentAlignment = Alignment.TopCenter) {
+        val bredde = min(maxWidth / ark.kolonner, hoyde * 1.25f)
         Column {
-            for (rad in 0 until rader) {
+            for (rad in rader) {
                 Row(
                     Modifier.drawWithContent {
                         drawContent()
                         val tykk = 2.dp.toPx()
                         fun strek(fra: Int, til: Int, y: Float) = drawLine(strekfarge, Offset(fra * bredde.toPx(), y), Offset((til + 1) * bredde.toPx(), y), tykk)
                         utregning.streker[rad]?.let { strek(it.first, it.last, size.height - tykk) }
-                        if (onRute == null && rad == 0 && svaret.isNotEmpty()) {
+                        if (onRute == null && rad == svaret.firstOrNull()?.rad) {
                             for (y in listOf(size.height - 3 * tykk, size.height - tykk)) strek(svaret.first().kolonne, svaret.last().kolonne, y)
                         }
                     },
@@ -136,9 +143,18 @@ private fun Ruter(
                         val rute = Rute(rad, kolonne)
                         val modifier = when {
                             onRute == null -> Modifier
-                            rute in ark.faste -> Modifier.clearAndSetSemantics { if (kolonne == 0) contentDescription = opplestStykke(ark) }
+                            rute in ark.strykbare -> {
+                                val navn = ark.strykbare.getValue(rute)
+                                val strok = rute in utregning.strok
+                                Modifier.clickable { onRute(rute) }.clearAndSetSemantics {
+                                    contentDescription = if (strok) "$navn, strøket" else navn
+                                    role = Role.Button
+                                    onClick(if (strok) "Angre" else "Stryk") { onRute(rute); true }
+                                }
+                            }
+                            rute !in ark.navn -> Modifier.clearAndSetSemantics { if (rute == ark.faste.keys.first { it !in ark.strykbare }) contentDescription = "${opplest(ark.stykke)} er lik" }
                             else -> {
-                                val navn = opplestRute(utregning, rute)
+                                val navn = "${ark.navn.getValue(rute)}, ${utregning.skrevet[rute] ?: "tom"}"
                                 val valgt = rute == utregning.markor
                                 Modifier
                                     .then(if (valgt && markert != null) Modifier.bringIntoViewRequester(markert) else Modifier)
@@ -152,15 +168,17 @@ private fun Ruter(
                             }
                         }
                         Enkeltrute(
-                            tegn = ark.faste[rute] ?: utregning.skrevet[rute],
+                            tegn = ark.faste[rute]?.toString() ?: utregning.skrevet[rute],
+                            stil = if (rad in ark.smaarader) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                            strok = rute in utregning.strok,
                             utseende = when {
                                 rute in feil -> Ruteutseende.FEIL
                                 onRute != null && rute == utregning.markor -> Ruteutseende.MARKERT
                                 onRute != null && utregning.antallHint > 0 && utregning.hintsteg?.uthevet.orEmpty().contains(rute) -> Ruteutseende.UTHEVET
-                                onRute != null && rute !in ark.faste -> Ruteutseende.RUTENETT
+                                onRute != null && rute in ark.navn -> Ruteutseende.RUTENETT
                                 else -> Ruteutseende.VANLIG
                             },
-                            modifier.size(bredde, hoyde),
+                            modifier.size(bredde, if (rad in ark.smaarader) lavHoyde else hoyde),
                         )
                     }
                 }
@@ -172,7 +190,7 @@ private fun Ruter(
 private enum class Ruteutseende { VANLIG, RUTENETT, MARKERT, UTHEVET, FEIL }
 
 @Composable
-private fun Enkeltrute(tegn: Char?, utseende: Ruteutseende, modifier: Modifier) {
+private fun Enkeltrute(tegn: String?, stil: TextStyle, strok: Boolean, utseende: Ruteutseende, modifier: Modifier) {
     val farger = MaterialTheme.colorScheme
     val utforming = when (utseende) {
         Ruteutseende.VANLIG -> Modifier
@@ -184,8 +202,9 @@ private fun Enkeltrute(tegn: Char?, utseende: Ruteutseende, modifier: Modifier) 
     Box(modifier.then(utforming), contentAlignment = Alignment.Center) {
         if (tegn != null) {
             Text(
-                "$tegn",
-                style = MaterialTheme.typography.headlineSmall,
+                tegn,
+                style = stil,
+                textDecoration = if (strok) TextDecoration.LineThrough else null,
                 fontWeight = if (utseende == Ruteutseende.FEIL) FontWeight.SemiBold else null,
                 color = when (utseende) {
                     Ruteutseende.MARKERT -> farger.onPrimaryContainer
@@ -200,18 +219,11 @@ private fun Enkeltrute(tegn: Char?, utseende: Ruteutseende, modifier: Modifier) 
     }
 }
 
-private fun opplestStykke(ark: Ruteark): String =
-    opplest(ark.faste.toSortedMap(compareBy { it.kolonne }).values.joinToString("") { if (it.isDigit()) "$it" else " $it " }).trim()
-
-private fun opplestRute(utregning: Utregning, rute: Rute): String {
-    val plass = utregning.ark.svarruter.indexOf(rute)
-    val navn = if (plass >= 0) "Svaret, siffer ${plass + 1}" else "Rad ${rute.rad}, rute ${rute.kolonne + 1}"
-    return "$navn, ${utregning.skrevet[rute] ?: "tom"}"
-}
-
-/** Det eleven har skrevet, rad for rad. */
+/** Svaret og delsvarene eleven har skrevet. Mente og veksling er bare kladd og leses ikke opp. */
 private fun opplestArk(utregning: Utregning): String {
+    val ark = utregning.ark
     val rader = utregning.skrevet.toSortedMap(compareBy({ it.rad }, { it.kolonne })).entries.groupBy({ it.key.rad }, { it.value })
-    val under = rader.filterKeys { it > 0 }.values.map { it.joinToString("") }
-    return "${opplestStykke(utregning.ark)} ${rader[0].orEmpty().joinToString("")}." + if (under.isEmpty()) "" else " Under står ${under.joinToString()}."
+    val svarrad = ark.svarruter.first().rad
+    val under = rader.filterKeys { it != svarrad && it !in ark.smaarader }.values.map { it.joinToString("") }
+    return "${opplest(ark.stykke)} er lik ${rader[svarrad].orEmpty().joinToString("")}." + if (under.isEmpty()) "" else " Under står ${under.joinToString()}."
 }

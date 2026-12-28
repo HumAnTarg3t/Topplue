@@ -48,8 +48,30 @@ Firesifrede tall kan skrives 4200 eller 4 200. Appen bruker 4200. [5][6][11][12]
 
 ## 3. Pluss, minus, gange og dele med oppstilling
 
+### Rutearket
+
+Eleven skriver opp hele stykket på et ruteark på skjermen, som på papir. ⚠️ (Arket og tekstene er vårt valg. Metodene er fra kildene.)
+
+- Appen sier ikke noe om riktig eller galt før eleven trykker på «Sjekk svaret». Da setter den to streker under svaret.
+- Det er svaret som avgjør om oppgaven er riktig. Man kan også skrive bare svaret.
+- Er noe galt, merker appen den første feilen i utregningen med rødt og forklarer den. Er svaret riktig, men en mellomregning gal, sier appen fra om begge deler.
+- Hint kommer bare når eleven trykker på «Hint». Da får de hint til neste steg, eller til det første steget som er galt.
+- Å rette seg selv teller ikke som hjelp. Bare hint gjør det.
+- «Det ser ut som» brukes bare når tallet passer med akkurat den feilen. Ellers viser appen hvorfor tallet ikke stemmer.
+- Er utregningen satt opp på en annen måte enn i kilden, gjetter ikke appen på hva som er galt i den.
+- I pluss, minus og gange begynner man med enerne, så sifrene skrives fra høyre mot venstre.
+- Små ruter over tallene er til mente og veksling. Man kan la dem stå tomme. Etterpå går markøren tilbake dit eleven var.
+
 ### Pluss
 Enere under enere, tiere under tiere. Start med enerne. Blir summen 10 eller mer, går tieren til neste plass mot venstre. [5]
+
+**På rutearket:** Menten skrives som et lite tall over neste plass. Er den gal, er det den som blir merket.
+
+| Steg i 478 + 356 | Hint 1 | Hint 2 | Eksempel på forklaring etter sjekk |
+|---|---|---|---|
+| Enere | Hva er 8 + 6? | Fyll opp til 10 først: 8 + 2 = 10. Så legger du til 4. | 8 + 6 = 14. Det er 4 som skal stå her, og 1 som skal i mente. |
+| Mente | Til sammen er det 14 enere. Hva har du i mente? | 14 enere er 1 tier og 4 enere. | 8 + 6 = 14. Da er det 1 i mente, ikke 4. |
+| Tiere | Du har 1 i mente. Hva er 1 + 7 + 5? | Du kan starte med 1 + 7 = 8 og legge til 5. | Det ser ut som du glemte det du hadde i mente. 1 + 7 + 5 = 13. |
 
 ### Minus: veksle
 Kildene bruker både «låne» og «veksle». Appen bruker **veksle**, fordi det forklarer hva som skjer. [5]
@@ -68,8 +90,17 @@ Kildene bruker både «låne» og «veksle». Appen bruker **veksle**, fordi det
 
 **Typisk feil:** 1155. Eleven tok minste siffer fra største på hver plass i stedet for å veksle.
 
+Vi stryker over sifferet vi veksler fra, og skriver 10 over plassen til høyre. [5]
+
+**På rutearket:** Et trykk på et siffer øverst stryker det. I de små rutene kan man skrive 10, eller det som er der etter vekslingen, for eksempel 12 eller 9. Begge deler er vanlig, så appen retter ikke det som står der. ⚠️ (vårt valg)
+
+| Steg i 3024 − 1457 | Hint 1 | Hint 2 | Eksempel på forklaring etter sjekk |
+|---|---|---|---|
+| Enere | Kan du trekke 7 fra 4, eller må du veksle? | 4 − 7 går ikke, så vi veksler 1 tier til 10 enere. Nå er det 14 enere her. | Det ser ut som du regnet 7 − 4. Men det er 7 som skal trekkes fra 4, og da må vi veksle. |
+| Hundrere | Etter vekslingen er det 9 hundrere her. Kan du trekke 4 fra 9, eller må du veksle? | Hvor langt er det fra 4 til 9? | Det ser ut som du glemte at du har vekslet. Etter vekslingen er det 9 hundrere her, og 9 − 4 = 5. |
+
 ### Gange
-Tallene står ved siden av hverandre, og delsvarene skrives under streken. [5]
+Tallene står ved siden av hverandre med det største til venstre, og delsvarene skrives under streken. [5]
 
 ```
 134 · 26
@@ -85,6 +116,16 @@ Tallene står ved siden av hverandre, og delsvarene skrives under streken. [5]
 3. Legg sammen: 804 + 2680 = 3484.
 
 **Typisk feil:** 1072. Eleven glemte å rykke andre rad mot venstre.
+
+**På rutearket:** Menten skrives over tallet til venstre, og over delsvarene når de legges sammen. Menten over tallet brukes til begge radene, så den retter vi ikke. En 0 under enerne i den andre raden er også riktig. ⚠️ (vårt valg)
+
+| Steg i 134 · 26 | Hint 1 | Hint 2 | Eksempel på forklaring etter sjekk |
+|---|---|---|---|
+| Gang med enerne | Hva er 6 · 3? Legg til 2, som du har i mente. | Du kan starte med 5 · 3 = 15 og legge til 3. Så legger du til 2. | Det ser ut som du glemte det du hadde i mente. 6 · 3 = 18, og 18 + 2 = 20. |
+| Gang med tierne | Nå ganger du med tierne, så du begynner under tierne. Hva er 2 · 4? | Du kan starte med 1 · 4 = 4 og legge til 4. | Det ser ut som du glemte å flytte den andre raden én plass til venstre. |
+| Legg sammen | Hva er 8 + 6? | Som i pluss | Som i pluss |
+
+Begynner eleven med tierne, er det like riktig. Da retter appen bare svaret.
 
 ### Dele
 Svaret står til høyre for likhetstegnet, og utregningen går nedover til venstre. [5]
@@ -108,16 +149,7 @@ Svaret står til høyre for likhetstegnet, og utregningen går nedover til venst
 
 Blir resten 0 underveis, skriver vi 0 og trekker ned neste siffer ved siden av. ⚠️ (vårt valg)
 
-#### Rutearket
-
-Eleven skriver opp hele delingen på et ruteark på skjermen, som på papir. ⚠️ (Arket og tekstene er vårt valg. Metoden er fra kilden.)
-
-- Eleven kan skrive i hvilken som helst rute, i den rekkefølgen de vil, og rette så mye de vil.
-- Appen sier ikke noe om riktig eller galt før eleven trykker på «Sjekk svaret». Da setter den to streker under svaret.
-- Det er svaret som avgjør om oppgaven er riktig. Man kan også skrive bare svaret.
-- Er noe galt, merker appen den første feilen i utregningen med rødt og forklarer den. Er svaret riktig, men en mellomregning gal, sier appen fra om begge deler.
-- Hint kommer bare når eleven trykker på «Hint». Da får de hint til neste steg, eller til det første steget som er galt.
-- Å rette seg selv teller ikke som hjelp. Bare hint gjør det.
+**På rutearket:** Eleven kan skrive i hvilken som helst rute, i den rekkefølgen de vil.
 
 | Steg | Hint 1 | Hint 2 | Eksempel på forklaring etter sjekk |
 |---|---|---|---|
@@ -125,9 +157,6 @@ Eleven skriver opp hele delingen på et ruteark på skjermen, som på papir. ⚠
 | Gang | Hva er 7 · 7? | Du kan starte med 6 · 7 = 42 og legge til 7. | 42 er 6 · 7. Her skulle du regne ut 7 · 7 = 49. |
 | Trekk fra | Hva er 51 − 49? | Hvor langt er det fra 49 til 51? | Det ser ut som du regnet 9 − 1. Men 1 står øverst, og 1 − 9 går ikke. Da må vi veksle 1 tier til 10 enere. |
 | Trekk ned | Hva gjør du med neste siffer i 5173? | Du har brukt 51. Trekk ned sifferet som kommer rett etter. | Her skulle du trekke ned 7, som er neste siffer i 5173. |
-
-- «Det ser ut som» brukes bare når tallet passer med akkurat den feilen. Ellers viser appen hvorfor tallet ikke stemmer.
-- Er utregningen satt opp på en annen måte enn i kilden, gjetter ikke appen på hva som er galt i den.
 
 Går det ikke opp, skriver vi «med rest», eller setter komma og deler videre med tideler. Eksempel: 75 : 6 = 12 med rest 3, eller 12,5.
 

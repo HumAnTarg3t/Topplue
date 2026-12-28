@@ -27,11 +27,23 @@ fun hverOppgave(vararg kategorier: Kategori, sjekk: (Oppgave) -> Unit) {
     }
 }
 
-/** Skriver [tall] på arket fra [start] og mot høyre. */
-fun Utregning.skriv(start: Rute, tall: String): Utregning = tall.fold(flytt(start), Utregning::tast)
+/** Skriver [tall] på arket med det første sifferet i [start]. Sifrene tastes i den rekkefølgen arket legger opp til. */
+fun Utregning.skriv(start: Rute, tall: String): Utregning =
+    if (ark.motVenstre && start !in ark.smaa) {
+        tall.reversed().fold(flytt(start.copy(kolonne = start.kolonne + tall.length - 1)), Utregning::tast)
+    } else {
+        tall.fold(flytt(start), Utregning::tast)
+    }
 
 /** Skriver det riktige svaret på hvert steg, der det skal stå. */
-fun Utregning.fyllUt(steg: List<Steg> = ark.steg): Utregning = steg.fold(this) { u, s -> u.skriv(s.ruter.first(), "${s.svar}") }
+fun Utregning.fyllUt(steg: List<Steg> = ark.steg.filter { !it.valgfri }): Utregning =
+    steg.fold(this) { u, s -> u.skriv(s.ruter.minBy { it.kolonne }, "${s.svar}") }
+
+/** Radene med det som står der, uten tomme ruter. */
+fun Utregning.rad(nr: Int): Map<Rute, String> =
+    (ark.faste.mapValues { "${it.value}" } + skrevet).filterKeys { it.rad == nr }.toSortedMap(compareBy { it.kolonne })
+
+fun Utregning.tekst(rad: Int): String = rad(rad).values.joinToString("")
 
 fun Oppgave.losninger() = listOf(losning) + andreMaater
 

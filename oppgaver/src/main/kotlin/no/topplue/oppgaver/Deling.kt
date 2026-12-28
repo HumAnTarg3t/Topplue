@@ -28,7 +28,8 @@ internal fun deleSkriftlig(random: Random): Oppgave {
                 feil(svar / 10, "Det mangler et siffer i svaret. Alle sifrene i $tall må trekkes ned."),
                 feil(svar * 10, "Det er et siffer for mye i svaret. Når alle sifrene i $tall er trukket ned og resten er 0, er du ferdig."),
             ),
-        ).copy(instruks = null, ark = deleark(tall, deler))
+            deleark(tall, deler),
+        )
     }
 }
 
@@ -101,11 +102,7 @@ internal fun deleark(tall: Int, deler: Int): Ruteark {
             Steg(
                 produktruter, s.produkt,
                 "Hva er ${s.kvotient} · $deler?",
-                when (s.kvotient) {
-                    0 -> "Når vi ganger med 0, blir svaret 0."
-                    1 -> "Når vi ganger et tall med 1, får vi det samme tallet."
-                    else -> "Du kan starte med ${s.kvotient - 1} · $deler = ${s.produkt - deler} og legge til $deler."
-                },
+                gangetips(s.kvotient, deler),
                 listOf(svarruter[nr], delerute),
                 finn = { skrevet -> tallFramTil(skrevet, produktruter[0].rad, sifre.indices, s.slutt) },
             ) { s.produktfeil(it, deler) },
@@ -135,14 +132,22 @@ internal fun deleark(tall: Int, deler: Int): Ruteark {
             },
         )
     }
+    val rader = 2 * sifre.length + 1
+    val kolonner = 2 * sifre.length + 3
+    val frie = (0 until rader).flatMap { rad -> (0 until kolonner).map { Rute(rad, it) } } - faste.map { it.first }.toSet()
     return Ruteark(
+        stykke = "$tall : $deler",
         faste = faste.toMap(),
-        rader = 2 * sifre.length + 1,
-        kolonner = 2 * sifre.length + 3,
+        rader = rader,
+        kolonner = kolonner,
+        navn = frie.associateWith { if (it.rad == 0) "Svaret, siffer ${svarruter.indexOf(it) + 1}" else "Rad ${it.rad}, rute ${it.kolonne + 1}" },
         svarruter = svarruter,
+        start = svarruter.first(),
+        motVenstre = false,
+        veiledning = "Trykk på en rute for å skrive der.",
+        steg = steg,
         strekrader = sifre.indices.map { 2 * it + 1 }.toSet(),
         strekkolonner = sifre.indices,
-        steg = steg,
     )
 }
 
@@ -151,14 +156,14 @@ private fun ruterFramTil(rad: Int, slutt: Int, tall: Int): List<Rute> = (slutt -
 private fun List<Rute>.henger() = zipWithNext().all { (a, b) -> b.kolonne == a.kolonne + 1 }
 
 /** Tallet eleven har skrevet i [rad], men bare når det henger sammen og slutter i kolonne [slutt]. */
-private fun tallFramTil(skrevet: Map<Rute, Char>, rad: Int, kolonner: IntRange, slutt: Int): List<Rute> =
+private fun tallFramTil(skrevet: Map<Rute, String>, rad: Int, kolonner: IntRange, slutt: Int): List<Rute> =
     skrevet.keys.filter { it.rad == rad && it.kolonne in kolonner }.sortedBy { it.kolonne }
         .takeIf { it.lastOrNull()?.kolonne == slutt && it.henger() }.orEmpty()
 
 /** Siffer nummer [nr] i svaret. Starter svaret med 0 eller har hull, vet vi ikke hvilket steg sifrene hører til. */
-private fun svarsiffer(skrevet: Map<Rute, Char>, svarruter: List<Rute>, nr: Int): List<Rute> {
+private fun svarsiffer(skrevet: Map<Rute, String>, svarruter: List<Rute>, nr: Int): List<Rute> {
     val brukt = svarruter.filter { it in skrevet }
-    return if (brukt.isEmpty() || !brukt.henger() || skrevet[brukt[0]] == '0') emptyList() else listOfNotNull(brukt.getOrNull(nr))
+    return if (brukt.isEmpty() || !brukt.henger() || skrevet[brukt[0]] == "0") emptyList() else listOfNotNull(brukt.getOrNull(nr))
 }
 
 private fun Delesteg.kvotientfeil(gitt: Int, deler: Int): String {
