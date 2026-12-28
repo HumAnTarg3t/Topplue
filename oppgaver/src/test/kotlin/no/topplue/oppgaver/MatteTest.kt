@@ -127,6 +127,23 @@ class MatteTest {
     }
 
     @Test
+    fun `prosent regnes i hodet foerst`() {
+        val prosent = matte(Nivaa.EN, "15 % av 120")
+        assertEquals(listOf("120 : 10 = 12", "12 : 2 = 6", "12 + 6 = 18"), prosent.losning.linjer.map { it.regning })
+        assertEquals("10 % er en tidel. Del 120 på 10.", prosent.losning.hint2)
+        assertEquals(listOf("Regn med hundredeler"), prosent.andreMaater.map { it.navn })
+        assertEquals("Du har funnet 10 %. Nå må du legge til 5 %.", prosent.forklaringPaa("12"))
+        assertEquals("Du har funnet 5 %. Nå må du legge til 10 %.", prosent.forklaringPaa("6"))
+        assertEquals("Du har funnet 25 %. 75 % er 3 ganger så mye.", matte(Nivaa.EN, "75 % av 80").forklaringPaa("20"))
+
+        val avslag = finn(Kategori.MATTE, Nivaa.TO) { it.type == "avslag" && "240 kr. Du får 15 %" in it.sporsmal }
+        assertEquals(listOf("240 : 10 = 24", "24 : 2 = 12", "24 + 12 = 36", "240 kr − 36 kr = 204 kr"), avslag.losning.linjer.map { it.regning })
+        assertEquals("0,85 · 240 kr = 204 kr", avslag.andreMaater.single().linjer.last().regning)
+        assertContains(avslag.forklaringPaa("216"), "trakk fra 10 %")
+        assertContains(avslag.forklaringPaa("225"), "trakk fra 15 kr")
+    }
+
+    @Test
     fun `loesningene foelger metodeguiden`() {
         assertEquals(
             listOf("1/4 = 3/12", "1/6 = 2/12", "3/12 + 2/12 = 5/12"),

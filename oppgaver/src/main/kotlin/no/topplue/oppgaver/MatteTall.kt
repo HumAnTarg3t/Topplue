@@ -149,16 +149,19 @@ private fun deleMedFortegn(svarUten: Int, deler: Int, random: Random): Oppgave {
 // Regnerekkefølge
 
 internal fun regnerekkefolge(random: Random): Oppgave {
+    val slag = random.nextInt(6)
     while (true) {
         val a = random.nextInt(2, 13)
         val b = random.nextInt(2, 10)
         val c = random.nextInt(2, 10)
         val d = random.nextInt(2, 10)
-        val valg = when (random.nextInt(6)) {
+        val valg = when (slag) {
             0 -> plussOgGange(a, b, c)
             1 -> minusOgDele(a + 10, b * c, c)
-            2 -> toProdukter(b, c, d, random.nextInt(2, 10))
-            3 -> parentesOgGange(a, b, c)
+            // Produktene skal huskes og legges sammen i hodet.
+            2 -> random.nextInt(2, 10).let { e -> if (b * c + d * e <= 100) toProdukter(b, c, d, e) else null }
+            // Etter parentesen skal det være et stykke fra gangetabellen.
+            3 -> if (a + b <= 10) parentesOgGange(a, b, c) else null
             4 -> minusParentes(a + b + c, b, c)
             else -> fraVenstre(a + b + c, b, c)
         }
@@ -276,9 +279,9 @@ private fun potensAlene(random: Random): Oppgave {
 
 private fun potensIUttrykk(random: Random): Oppgave {
     val a = random.nextInt(2, 13)
-    val b = random.nextInt(2, 6)
     val c = random.nextInt(2, 7)
     val kvadrat = c * c
+    val b = random.tall(2..5) { it * kvadrat <= 100 }
     val svar = a + b * kvadrat
     val p = potens(c, 2)
     return oppgave(
@@ -303,7 +306,7 @@ private fun potensIUttrykk(random: Random): Oppgave {
 }
 
 internal fun kvadratrot(random: Random): Oppgave =
-    if (random.nextInt(3) == 0) rotAvSum(random) else rotAvTall(random.nextInt(4, 16))
+    if (random.nextInt(3) == 0) rotAvSum(random) else rotAvTall(random.nextInt(4, 13))
 
 private fun rotAvTall(rot: Int): Oppgave {
     val n = rot * rot
@@ -326,7 +329,7 @@ private fun rotAvTall(rot: Int): Oppgave {
 }
 
 private fun rotAvSum(random: Random): Oppgave {
-    val (x, y, rot) = listOf(Triple(3, 4, 5), Triple(6, 8, 10), Triple(5, 12, 13), Triple(9, 12, 15), Triple(8, 15, 17)).random(random)
+    val (x, y, rot) = listOf(Triple(3, 4, 5), Triple(6, 8, 10)).random(random)
     val (a, b) = listOf(x * x, y * y).shuffled(random)
     val n = a + b
     return oppgave(

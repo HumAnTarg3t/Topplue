@@ -183,6 +183,21 @@ Hintet foreslår den strategien som passer tallene. [3][4]
 | Halver flere ganger | 92 : 4: 92 : 2 = 46, 46 : 2 = 23 |
 | Del opp det som skal deles | 96 : 6 = 60 : 6 + 36 : 6 = 10 + 6 = 16 |
 
+### Når er en matteoppgave enkel nok for hodet? ⚠️ (vårt valg)
+
+Matteoppgaver uten utregning på skjermen skal kunne løses uten papir. Da gjelder dette for hvert steg i løsningen:
+
+| | Nivå 1 | Nivå 2 og 3 |
+|---|---|---|
+| **Pluss og minus** | Alle tallene er høyst 100 | Høyst 1000, og tallet vi legger til eller trekker fra, har høyst to sifre før nullene: 240 − 36, 900 − 270 |
+| **Gange** | En ensifret faktor, og svaret er høyst 100 eller den andre faktoren er rund: 3 · 25, 3 · 90 | En ensifret faktor, og den andre har høyst to sifre før nullene: 6 · 36 |
+| **Dele** | Vi deler på 10 eller et ensifret tall, og det går opp | Som på nivå 1 |
+| **Kvadrattall** | Ikke med | Opp til 12 · 12 |
+
+- Løsningen har høyst fire steg. Potenser kan ha flere, for der er det bare ett tall å huske.
+- Den første metoden og hintene bruker ikke desimaltall.
+- En test går gjennom alle oppgavetypene og stopper oppgaver som bryter reglene.
+
 ## 5. Regnerekkefølge
 
 1. Parenteser
@@ -248,7 +263,19 @@ Prosent betyr hundredel, og det er alltid prosent **av** noe. [5][9]
 **Hvor mange prosent:** 36 av 240
 36 : 240 = 0,15 = 15 %
 
-**I hodet:** 10 % er 24, 5 % er halvparten, 12. Til sammen 36. ⚠️ (vårt valg)
+**I hodet:** Dette er den første metoden i appen, og hintene følger den. Hundredeler kommer under «Vis en annen måte».
+
+| Prosent | Slik gjør vi det | Eksempel |
+|---|---|---|
+| 10 % | En tidel. Del på 10. [24] | 240 : 10 = 24 |
+| 5 % | Halvparten av 10 %. [24] | 24 : 2 = 12 |
+| 25 % | En firedel. Del på 4. [24] | 240 : 4 = 60 |
+| 15 % | 10 % og 5 % til sammen ⚠️ | 24 + 12 = 36 |
+| 20, 30 og 40 % | 2, 3 og 4 ganger 10 % ⚠️ | 2 · 24 = 48 |
+| 50 % | Halvparten ⚠️ | 240 : 2 = 120 |
+| 75 % | 3 ganger 25 % ⚠️ | 3 · 60 = 180 |
+
+⚠️ Radene uten kilde bygger på de tre første. De er vårt valg.
 
 **Finne den gamle prisen med likning:** 720 kr etter 20 % avslag [22]
 - 100 % − 20 % = 80 %, så 720 kr er 80 % av den gamle prisen, x.
@@ -449,3 +476,4 @@ Lest 28. desember 2026.
 21. NDLA, Sj- og kj-lyden: https://ndla.no/nb/r/norsk-kort-botid-yf/sj--og-kj-lyden/0b9823b226
 22. Store norske leksikon, Prosentregning: https://snl.no/prosentregning
 23. OsloMet, Primtall (forelesningsnotat): https://www.cs.oslomet.no/~evav/DM/Emner/Primtall9.pdf
+24. Matematikksenteret, Tre på rad – brøk og prosent (7. og 8. trinn): https://www.matematikksenteret.no/l%C3%A6ringsressurser/grunnskole/tre-p%C3%A5-rad-%E2%80%93-br%C3%B8k-og-prosent

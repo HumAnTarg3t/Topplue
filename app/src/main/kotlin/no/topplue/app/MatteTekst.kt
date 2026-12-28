@@ -64,6 +64,11 @@ fun opplest(tekst: String): String = tekst
     .replace(", ?", ", og så?")
     .replace("___", "tom plass")
 
+private val mellomromFoerEnhet = Regex("""(?<=\d) (?=%|kr(?!\p{L}))""")
+
+/** Tallet og enheten skal stå på samme linje: aldri «25» på én linje og «%» på den neste. */
+private fun medFastEnhet(tekst: String) = tekst.replace(mellomromFoerEnhet, "\u00A0")
+
 /** Tekst der brøker får vannrett brøkstrek og rottegn dekker hele uttrykket, som i skolebøkene. */
 @Composable
 fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, farge: Color = Color.Unspecified) {
@@ -71,7 +76,7 @@ fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, fa
     val medLesetekst = modifier.semantics { contentDescription = opplest(tekst) }
     val treff = spesielle.findAll(tekst).toList()
     if (treff.isEmpty()) {
-        Text(tekst, medLesetekst, style = stil, color = blekk)
+        Text(medFastEnhet(tekst), medLesetekst, style = stil, color = blekk)
         return
     }
     val maaler = rememberTextMeasurer()
@@ -81,7 +86,7 @@ fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, fa
         var forrige = 0
         with(LocalDensity.current) {
             for ((nr, m) in treff.withIndex()) {
-                append(tekst.substring(forrige, m.range.first))
+                append(medFastEnhet(tekst.substring(forrige, m.range.first)))
                 forrige = m.range.last + 1
                 val (teller, nevner, rot) = m.destructured
                 val id = "del$nr"
@@ -103,7 +108,7 @@ fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, fa
                 appendInlineContent(id, m.value)
             }
         }
-        append(tekst.substring(forrige))
+        append(medFastEnhet(tekst.substring(forrige)))
     }
     // Uten fast linjehøyde får linjer med brøk den plassen de trenger.
     Text(merket, medLesetekst, style = stil.copy(lineHeight = TextUnit.Unspecified), color = blekk, inlineContent = innhold)
