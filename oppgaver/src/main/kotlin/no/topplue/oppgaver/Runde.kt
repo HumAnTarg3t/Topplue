@@ -29,6 +29,9 @@ data class Runde(
     /** Arket med det eleven har skrevet. Null når oppgaven ikke har noe ark. */
     val utregning: Utregning? get() = paabegynt ?: oppgave.ark?.tomt()
 
+    /** Sann når eleven nettopp har svart riktig på arket, og viser en mellomregning uten feil. */
+    internal val regnetPaaArk: Boolean get() = vurdering is Vurdering.Riktig && paabegynt?.let { it.harMellomregning && it.feil == null } == true
+
     fun regn(handling: (Utregning) -> Utregning): Runde =
         if (besvart || ferdig) this else copy(paabegynt = utregning?.let(handling))
 

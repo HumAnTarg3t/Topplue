@@ -22,13 +22,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.Hendelse
+import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Utfall
 import no.topplue.oppgaver.medSvar
 
 @Composable
-fun OppsummeringSkjerm(runde: Runde, nyeNivaaer: List<Hendelse.NyttNivaa>, onNyRunde: (Nivaa) -> Unit, onHjem: () -> Unit) {
+fun OppsummeringSkjerm(runde: Runde, nyeMerker: List<Merke>, nyeNivaaer: List<Hendelse.NyttNivaa>, onNyRunde: (Nivaa) -> Unit, onHjem: () -> Unit) {
     BackHandler(onBack = onHjem)
     val antall = runde.utfall.groupingBy { it }.eachCount()
     val gale = runde.oppgaver.zip(runde.utfall).filter { it.second == Utfall.GALT }.map { it.first }
@@ -50,6 +51,7 @@ fun OppsummeringSkjerm(runde: Runde, nyeNivaaer: List<Hendelse.NyttNivaa>, onNyR
             Rad("Riktig med hjelp", antall[Utfall.RIKTIG_MED_HJELP])
             Rad("Galt", antall[Utfall.GALT])
         }
+        NyeMerker(nyeMerker)
         if (nyeNivaaer.isNotEmpty()) Boks(MaterialTheme.colorScheme.primaryContainer) {
             Text("Nytt nivå neste gang", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             for (ny in nyeNivaaer) Text("${ny.kategori.navn}: nivå ${ny.nivaa.nummer}", style = MaterialTheme.typography.bodyLarge)

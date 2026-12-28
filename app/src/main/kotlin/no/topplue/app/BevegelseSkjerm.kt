@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.min
 import kotlin.math.hypot
 import no.topplue.oppgaver.Bevegelsesrunde
 import no.topplue.oppgaver.HODERADIUS
+import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.Punkt
 import no.topplue.oppgaver.Stilling
@@ -158,7 +159,7 @@ private fun Forklaring(ovelse: Ovelse) {
 }
 
 @Composable
-fun BevegelseFerdig(runde: Bevegelsesrunde, onNyRunde: () -> Unit, onHjem: () -> Unit) {
+fun BevegelseFerdig(runde: Bevegelsesrunde, nyeMerker: List<Merke>, onNyRunde: () -> Unit, onHjem: () -> Unit) {
     BackHandler(onBack = onHjem)
     val gjorte = runde.gjorte
     Menyside {
@@ -184,6 +185,7 @@ fun BevegelseFerdig(runde: Bevegelsesrunde, onNyRunde: () -> Unit, onHjem: () ->
                 Text(ovelse.mengde, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        NyeMerker(nyeMerker)
         Button(onNyRunde, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("En runde til på nivå ${runde.nivaa.nummer}", textAlign = TextAlign.Center) }
         OutlinedButton(onHjem, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Til forsiden") }
     }

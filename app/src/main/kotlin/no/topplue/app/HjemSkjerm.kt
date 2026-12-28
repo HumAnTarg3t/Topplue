@@ -1,6 +1,7 @@
 package no.topplue.app
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,14 +20,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.Kategori
+import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Nivaa
+
+private const val TRYKK_FOR_NYSGJERRIG = 10
 
 @Composable
 fun HjemSkjerm(
@@ -36,14 +45,19 @@ fun HjemSkjerm(
     onSudoku: () -> Unit,
     onBevegelse: () -> Unit,
     onStatistikk: () -> Unit,
+    onPrestasjoner: () -> Unit,
+    nyeMerker: List<Merke>,
+    onNysgjerrig: () -> Unit,
 ) = Menyside {
+    var trykk by remember { mutableIntStateOf(0) }
     Text(
         "Topplue",
         style = MaterialTheme.typography.displaySmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.semantics { heading() },
+        modifier = Modifier.semantics { heading() }.pointerInput(Unit) { detectTapGestures { if (++trykk == TRYKK_FOR_NYSGJERRIG) onNysgjerrig() } },
     )
+    if (trykk >= TRYKK_FOR_NYSGJERRIG) NyeMerker(nyeMerker)
     Menyknapp("Dagens økt", if (oktFerdig) "Ferdig for i dag. Du kan gjerne ta en til." else "Ti blandede oppgaver på ditt nivå", onOkt, framhevet = true)
     Text(
         "Hva vil du øve på?",
@@ -54,6 +68,7 @@ fun HjemSkjerm(
     Menyknapp("Sudoku", "Brett i tre størrelser", onSudoku)
     Menyknapp("Bevegelse", "Fem korte øvelser uten utstyr", onBevegelse)
     Menyknapp("Statistikk", "Hva du har løst, og hva du bør øve på", onStatistikk)
+    Menyknapp("Prestasjoner", "Merker du har fått, og merker du kan få", onPrestasjoner)
 }
 
 @Composable

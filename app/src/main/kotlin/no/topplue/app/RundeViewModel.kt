@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import java.time.LocalDate
+import java.time.LocalDateTime
 import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.MINUS
@@ -20,7 +21,7 @@ import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
 import no.topplue.oppgaver.dagensOkt
-import no.topplue.oppgaver.oppgavetype
+import no.topplue.oppgaver.medSvar
 
 private const val MAKS_TEGN = 8
 private const val MED_PAUSE = "medPause"
@@ -72,7 +73,9 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
         inndata = ""
     }
 
-    fun velgNivaa(kategori: Kategori, nivaa: Nivaa) = historikklager.oppdater { it.medValgtNivaa(kategori, nivaa, LocalDate.now()) }
+    fun velgNivaa(kategori: Kategori, nivaa: Nivaa) {
+        historikklager.oppdater { it.medValgtNivaa(kategori, nivaa, LocalDate.now()) }
+    }
 
     fun velgPause(paa: Boolean) {
         medPause = paa
@@ -135,9 +138,7 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
         endreRunde { it.svar(inndata) }
         val naa = runde ?: return
         if (varBesvart || !naa.besvart) return
-        historikklager.leggTil(Hendelse.Svar(LocalDate.now(), naa.oppgave.oppgavetype, naa.utfall.last()))
-        // Økta er ferdig når den siste oppgaven er besvart, også om eleven lukker appen før resultatet vises.
-        if (iOkt && naa.utfall.size == naa.oppgaver.size) historikklager.leggTil(Hendelse.Oktferdig(LocalDate.now()))
+        historikklager.oppdater { it.medSvar(naa, LocalDateTime.now()) }
     }
 
     fun neste() {
@@ -148,15 +149,14 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
         val naa = runde ?: return
         if (naa.ferdig) {
             oppdaterNivaaer()
+            historikklager.meldMerker()
         } else if (iOkt && medPause && naa.utfall.size == PAUSE_ETTER) {
             pause = historikklager.historikk.nesteOvelse()
         }
     }
 
     private fun oppdaterNivaaer() {
-        val foer = historikklager.historikk.hendelser.size
-        historikklager.oppdater { it.medNyeNivaaer(LocalDate.now()) }
-        nyeNivaaer = historikklager.historikk.hendelser.drop(foer).filterIsInstance<Hendelse.NyttNivaa>()
+        nyeNivaaer = historikklager.oppdater { it.medNyeNivaaer(LocalDate.now()) }.map { it as Hendelse.NyttNivaa }
     }
 
     private fun endreInndata(endring: (String) -> String) {

@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Sudokusjekk
 import no.topplue.oppgaver.Sudokuspill
 import no.topplue.oppgaver.Sudokustorrelse
@@ -66,7 +67,7 @@ private val STOERSTE_RUTE = 72.dp
 private val MINSTE_BRETT = 280.dp
 
 @Composable
-fun SudokuSkjerm(spill: Sudokuspill, onEndre: ((Sudokuspill) -> Sudokuspill) -> Unit, onNyttBrett: () -> Unit, onLukk: () -> Unit) {
+fun SudokuSkjerm(spill: Sudokuspill, nyeMerker: List<Merke>, onEndre: ((Sudokuspill) -> Sudokuspill) -> Unit, onNyttBrett: () -> Unit, onLukk: () -> Unit) {
     BackHandler(onBack = onLukk)
     var spoer by rememberSaveable { mutableStateOf(false) }
     if (spoer) NyttBrettDialog(onNytt = { spoer = false; onNyttBrett() }, onFortsett = { spoer = false })
@@ -86,13 +87,13 @@ fun SudokuSkjerm(spill: Sudokuspill, onEndre: ((Sudokuspill) -> Sudokuspill) -> 
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Tilpasset(spill.storrelse, Modifier.weight(1f).fillMaxHeight()) { Brett(spill, it, velgRute) }
                     Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Melding(spill)
+                        Melding(spill, nyeMerker)
                         Kontroller(spill, onEndre, onNyttBrett, onLukk, medSkrivevalg = false)
                     }
                 }
             } else {
                 Tilpasset(spill.storrelse, Modifier.weight(1f).fillMaxWidth()) { Brett(spill, it, velgRute) }
-                Melding(spill)
+                Melding(spill, nyeMerker)
                 Kontroller(spill, onEndre, onNyttBrett, onLukk, medSkrivevalg = true)
             }
         }
@@ -163,13 +164,13 @@ private fun Skrivevalg(skriverNotat: Boolean, onEndre: ((Sudokuspill) -> Sudokus
 
 /** Det som gjelder nå: svaret på «Sjekk svaret», et hint, eller hva eleven kan gjøre. */
 @Composable
-private fun Melding(spill: Sudokuspill) {
+private fun Melding(spill: Sudokuspill, nyeMerker: List<Merke>) {
     val farger = MaterialTheme.colorScheme
     val hint = spill.hint
     when (val sjekk = spill.sjekk) {
         Sudokusjekk.Riktig -> Meldingsboks(
             farger.tertiaryContainer, "Riktig! Du har løst hele brettet.",
-            when (spill.brukteHint) { 0 -> "Du klarte det uten hint."; 1 -> "Du brukte ett hint."; else -> "Du brukte ${spill.brukteHint} hint." },
+            when (spill.brukteHint) { 0 -> "Du klarte det uten hint."; 1 -> "Du brukte ett hint."; else -> "Du brukte ${spill.brukteHint} hint." } + merketekst(nyeMerker),
         )
         is Sudokusjekk.Uferdig -> Meldingsboks(
             farger.tertiaryContainer, "Alt er riktig så langt",
@@ -182,6 +183,14 @@ private fun Melding(spill: Sudokuspill) {
             Beskjed(veiledning(spill), farger.onSurfaceVariant)
         }
     }
+}
+
+/** Under brettet er det liten plass, så her står bare navnene. */
+private fun merketekst(nye: List<Merke>): String = when (nye.size) {
+    0 -> ""
+    1 -> "\nNytt merke: «${nye[0].navn}»."
+    2 -> "\nNye merker: «${nye[0].navn}» og «${nye[1].navn}»."
+    else -> "\nDu fikk ${nye.size} nye merker. De står under Prestasjoner."
 }
 
 private fun veiledning(spill: Sudokuspill): String {

@@ -54,7 +54,10 @@ class SudokuViewModel(app: Application) : AndroidViewModel(app) {
     private fun nytt(storrelse: Sudokustorrelse) = Sudokuspill(Sudokubrett.nytt(storrelse))
 
     private fun vis(nytt: Sudokuspill) {
-        if (nytt.ferdig && spill?.ferdig == false) historikklager.leggTil(Hendelse.Sudokulost(LocalDate.now(), nytt.storrelse, nytt.brukteHint))
+        if (nytt.ferdig && spill?.ferdig == false) {
+            historikklager.leggTil(Hendelse.Sudokulost(LocalDate.now(), nytt.storrelse, nytt.brukteHint))
+            historikklager.meldMerker()
+        }
         spill = nytt
         val navn = nytt.storrelse.name
         lager.edit { if (nytt.ferdig) remove(navn) else putString(navn, nytt.tilTekst()) }

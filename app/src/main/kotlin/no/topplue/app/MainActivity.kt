@@ -15,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.LocalDate
-import no.topplue.oppgaver.Historikk
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.STOPPREGEL
@@ -29,7 +28,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { TopplueTema { TopplueApp((application as TopplueApplikasjon).historikklager.historikk, idag) } }
+        setContent { TopplueTema { TopplueApp(application.historikklager, idag) } }
     }
 
     /** Appen kan ha ligget åpen siden i går. */
@@ -41,13 +40,15 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TopplueApp(
-    historikk: Historikk,
+    lager: Historikklager,
     idag: LocalDate,
     modell: RundeViewModel = viewModel(),
     sudoku: SudokuViewModel = viewModel(),
     bevegelse: BevegelseViewModel = viewModel(),
 ) {
     var visStatistikk by rememberSaveable { mutableStateOf(false) }
+    var visPrestasjoner by rememberSaveable { mutableStateOf(false) }
+    val historikk = lager.historikk
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val runde = modell.runde
         val kategori = modell.kategori
@@ -55,7 +56,7 @@ private fun TopplueApp(
         val ovelser = bevegelse.runde
         val pause = modell.pause
         when {
-            brett != null -> SudokuSkjerm(brett, onEndre = sudoku::endre, onNyttBrett = sudoku::nyttBrett, onLukk = sudoku::lukk)
+            brett != null -> SudokuSkjerm(brett, lager.nyeMerker, onEndre = sudoku::endre, onNyttBrett = sudoku::nyttBrett, onLukk = sudoku::lukk)
             sudoku.aapen -> NivaaSkjerm(
                 navn = "Sudoku",
                 ingress = "Ett brett uten tidspress. Du kan få hint når du vil.",
@@ -66,7 +67,7 @@ private fun TopplueApp(
                 onStart = sudoku::start,
                 onTilbake = sudoku::tilForsiden,
             )
-            ovelser != null && ovelser.ferdig -> BevegelseFerdig(ovelser, onNyRunde = { bevegelse.start(ovelser.nivaa) }, onHjem = bevegelse::tilForsiden)
+            ovelser != null && ovelser.ferdig -> BevegelseFerdig(ovelser, lager.nyeMerker, onNyRunde = { bevegelse.start(ovelser.nivaa) }, onHjem = bevegelse::tilForsiden)
             ovelser != null -> BevegelseSkjerm(
                 ovelse = ovelser.ovelse,
                 tittel = "Øvelse ${ovelser.nummer} av ${ovelser.ovelser.size}",
@@ -83,6 +84,7 @@ private fun TopplueApp(
                 merknad = STOPPREGEL,
             )
             visStatistikk -> StatistikkSkjerm(historikk, idag, onTilbake = { visStatistikk = false })
+            visPrestasjoner -> PrestasjonSkjerm(historikk, onTilbake = { visPrestasjoner = false })
             pause != null -> Pause(pause, onSvar = modell::svarPaaPause, onAvslutt = modell::avslutt)
             runde == null && modell.iOkt -> OktSkjerm(
                 historikk = historikk,
@@ -100,6 +102,9 @@ private fun TopplueApp(
                 onSudoku = sudoku::aapne,
                 onBevegelse = bevegelse::aapne,
                 onStatistikk = { visStatistikk = true },
+                onPrestasjoner = { visPrestasjoner = true },
+                nyeMerker = lager.nyeMerker,
+                onNysgjerrig = lager::nysgjerrig,
             )
             runde == null -> NivaaSkjerm(
                 navn = kategori!!.navn,
@@ -111,6 +116,7 @@ private fun TopplueApp(
             )
             runde.ferdig -> OppsummeringSkjerm(
                 runde = runde,
+                nyeMerker = lager.nyeMerker,
                 nyeNivaaer = modell.nyeNivaaer,
                 onNyRunde = modell::start,
                 onHjem = modell::tilForsiden,

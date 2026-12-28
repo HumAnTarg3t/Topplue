@@ -1,6 +1,7 @@
 package no.topplue.oppgaver
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 /** Noe som har skjedd i appen. Alt appen husker om eleven, regnes ut fra listen over hendelser. */
 sealed interface Hendelse {
@@ -18,7 +19,46 @@ sealed interface Hendelse {
 
     /** Alle oppgavene i dagens økt er besvart. */
     data class Oktferdig(override val dag: LocalDate) : Hendelse
+
+    /** Alle oppgavene i en runde fra én kategori er besvart. */
+    data class Rundeferdig(override val dag: LocalDate) : Hendelse
+
+    /** En oppgave er løst riktig på arket, med mellomregning og uten feil. */
+    data class PaaArk(override val dag: LocalDate, val type: Oppgavetype) : Hendelse
+
+    /** Eleven har fått beskjed om et nytt merke. */
+    data class NyttMerke(override val dag: LocalDate, val merke: Merke) : Hendelse
+
+    /** Lagres bare første gang. */
+    data class Gjort(override val dag: LocalDate, val paafunn: Paafunn) : Hendelse
 }
+
+/** Noe eleven har gjort som ikke synes i svarene, men som gir et merke. Navnene lagres og må aldri endres. */
+enum class Paafunn { MORGENFUGL, MATPAKKE, SVARET_42, NYSGJERRIG }
+
+/** Det som skal huskes når eleven nettopp har svart på en oppgave i runden. */
+internal fun Runde.hendelser(dag: LocalDate): List<Hendelse> = buildList {
+    add(Hendelse.Svar(dag, oppgave.oppgavetype, utfall.last()))
+    if (regnetPaaArk) add(Hendelse.PaaArk(dag, oppgave.oppgavetype))
+    // Runden er ferdig når den siste oppgaven er besvart, også om eleven lukker appen før resultatet vises.
+    if (utfall.size == oppgaver.size) add(if (kategori == null) Hendelse.Oktferdig(dag) else Hendelse.Rundeferdig(dag))
+}
+
+private fun Runde.paafunn(naa: LocalDateTime): List<Paafunn> = buildList {
+    if (naa.hour in 5..7) add(Paafunn.MORGENFUGL)
+    if (naa.hour == 11) add(Paafunn.MATPAKKE)
+    if (vurdering is Vurdering.Riktig && oppgave.svar == "42") add(Paafunn.SVARET_42)
+}
+
+/** Legger til det som skal huskes når eleven nettopp har svart på en oppgave i [runde]. */
+fun Historikk.medSvar(runde: Runde, naa: LocalDateTime): Historikk {
+    val dag = naa.toLocalDate()
+    return runde.paafunn(naa).fold(runde.hendelser(dag).fold(this, Historikk::plus)) { h, paafunn -> h.medPaafunn(paafunn, dag) }
+}
+
+fun Historikk.medPaafunn(paafunn: Paafunn, dag: LocalDate): Historikk = if (harGjort(paafunn)) this else this + Hendelse.Gjort(dag, paafunn)
+
+internal fun Historikk.harGjort(paafunn: Paafunn): Boolean = hendelser.any { it is Hendelse.Gjort && it.paafunn == paafunn }
 
 /** Én linje i filen på telefonen. */
 fun Hendelse.tilLinje(): String = when (this) {
@@ -27,6 +67,10 @@ fun Hendelse.tilLinje(): String = when (this) {
     is Hendelse.Ovelsesvar -> listOf("ovelse", dag, type, nivaa, gjort)
     is Hendelse.Sudokulost -> listOf("sudoku", dag, storrelse, hint)
     is Hendelse.Oktferdig -> listOf("okt", dag)
+    is Hendelse.Rundeferdig -> listOf("runde", dag)
+    is Hendelse.PaaArk -> listOf("ark", dag, type.id)
+    is Hendelse.NyttMerke -> listOf("merke", dag, merke.id)
+    is Hendelse.Gjort -> listOf("gjort", dag, paafunn)
 }.joinToString(";")
 
 /** Null når linjen er skadet eller kommer fra en nyere utgave av appen. */
@@ -39,6 +83,10 @@ fun lesHendelse(linje: String): Hendelse? = runCatching {
         "ovelse" to 5 -> Hendelse.Ovelsesvar(dag, Ovelsestype.valueOf(felt[2]), Nivaa.valueOf(felt[3]), felt[4].toBooleanStrict())
         "sudoku" to 4 -> Hendelse.Sudokulost(dag, Sudokustorrelse.valueOf(felt[2]), felt[3].toInt())
         "okt" to 2 -> Hendelse.Oktferdig(dag)
+        "runde" to 2 -> Hendelse.Rundeferdig(dag)
+        "ark" to 3 -> Hendelse.PaaArk(dag, Oppgavetype.med(felt[2])!!)
+        "merke" to 3 -> Hendelse.NyttMerke(dag, Merke.med(felt[2])!!)
+        "gjort" to 3 -> Hendelse.Gjort(dag, Paafunn.valueOf(felt[2]))
         else -> null
     }
 }.getOrNull()
@@ -64,8 +112,8 @@ data class Resultat(val riktig: Int, val medHjelp: Int, val galt: Int) {
 /** Dagene det går før en oppgavetype kommer tilbake. */
 private val PAUSER = listOf(1L, 3L, 7L)
 private const val RIKTIGE_FOR_AA_GAA_UT = 2
-private const val SISTE_SVAR = 5
-private const val RIKTIGE_FOR_AA_GAA_OPP = 4
+internal const val SISTE_SVAR = 5
+internal const val RIKTIGE_FOR_AA_GAA_OPP = 4
 private const val GALE_FOR_AA_GAA_NED = 3
 
 data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
@@ -98,14 +146,21 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
     }
 
     /** Oppgavetypene eleven øver på, med den som kommer først, øverst. */
-    fun repetisjoner(): List<Repetisjon> {
+    fun repetisjoner(): List<Repetisjon> = gjennomgaaRepetisjoner().first.sortedBy { it.neste }
+
+    /** Hvor mange ganger en oppgavetype eleven hadde bommet på, har gått ut av repetisjonen. */
+    internal fun ferdigOvd(): Int = gjennomgaaRepetisjoner().second
+
+    /** De som er igjen, og antallet som er ferdige. */
+    private fun gjennomgaaRepetisjoner(): Pair<Collection<Repetisjon>, Int> {
         val aktive = mutableMapOf<Oppgavetype, Repetisjon>()
+        var ferdige = 0
         for (svar in hendelser) if (svar is Hendelse.Svar) {
             val gammel = aktive[svar.type]
             val ny = if (svar.utfall == Utfall.GALT) Repetisjon(svar.type, svar.dag.plusDays(PAUSER.first()), 0, 0) else gammel?.etterRiktig(svar)
-            if (ny == null) aktive.remove(svar.type) else aktive[svar.type] = ny
+            if (ny != null) aktive[svar.type] = ny else if (aktive.remove(svar.type) != null) ferdige++
         }
-        return aktive.values.sortedBy { it.neste }
+        return aktive.values to ferdige
     }
 
     /**
@@ -140,6 +195,6 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
         return Oppgavetype.typer(kategori, nivaa).sortedBy { type -> svar.indexOfLast { it.type == type } }
     }
 
-    private fun svar(kategori: Kategori): Sequence<Hendelse.Svar> =
+    internal fun svar(kategori: Kategori): Sequence<Hendelse.Svar> =
         hendelser.asSequence().filterIsInstance<Hendelse.Svar>().filter { it.type.kategori == kategori }
 }

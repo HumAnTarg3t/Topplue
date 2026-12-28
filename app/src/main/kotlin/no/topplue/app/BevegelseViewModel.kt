@@ -27,14 +27,23 @@ class BevegelseViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun svar(gjort: Boolean) {
-        val naa = runde ?: return
+        val naa = paagaar() ?: return
         historikklager.leggTil(Hendelse.Ovelsesvar(LocalDate.now(), naa.ovelse.type, naa.nivaa, gjort))
-        runde = if (gjort) naa.gjort() else naa.hoppOver()
+        vis(if (gjort) naa.gjort() else naa.hoppOver())
     }
 
     /** Viser det man har gjort. Har man ikke gjort noe ennå, går man tilbake til nivåvalget. */
     fun avslutt() {
-        runde = runde?.avslutt()?.takeIf { it.gjorte.isNotEmpty() }
+        val naa = paagaar() ?: return
+        vis(naa.avslutt().takeIf { it.gjorte.isNotEmpty() })
+    }
+
+    /** Null når runden er ferdig, så to raske trykk ikke teller to ganger. */
+    private fun paagaar() = runde?.takeIf { !it.ferdig }
+
+    private fun vis(ny: Bevegelsesrunde?) {
+        if (ny?.ferdig == true) historikklager.meldMerker()
+        runde = ny
     }
 
     fun tilForsiden() {

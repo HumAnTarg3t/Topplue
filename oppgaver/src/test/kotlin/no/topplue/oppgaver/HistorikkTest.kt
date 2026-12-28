@@ -102,12 +102,18 @@ class HistorikkTest {
         val hendelser = Oppgavetype.alle.flatMap { type -> Utfall.entries.map { Hendelse.Svar(dag, type, it) } } +
             Kategori.entries.flatMap { k -> Nivaa.entries.map { Hendelse.NyttNivaa(dag, k, it) } } +
             Ovelsestype.entries.flatMap { listOf(Hendelse.Ovelsesvar(dag, it, Nivaa.TO, true), Hendelse.Ovelsesvar(dag, it, Nivaa.EN, false)) } +
-            Sudokustorrelse.entries.map { Hendelse.Sudokulost(dag, it, 3) } + Hendelse.Oktferdig(dag)
+            Sudokustorrelse.entries.map { Hendelse.Sudokulost(dag, it, 3) } + Hendelse.Oktferdig(dag) + Hendelse.Rundeferdig(dag) +
+            Oppgavetype.alle.map { Hendelse.PaaArk(dag, it) } + Merke.alle.map { Hendelse.NyttMerke(dag, it) } + Paafunn.entries.map { Hendelse.Gjort(dag, it) }
         for (h in hendelser) assertEquals(h, lesHendelse(h.tilLinje()))
         assertEquals(hendelser.size, hendelser.map { it.tilLinje() }.toSet().size)
         assertTrue(hendelser.none { '\n' in it.tilLinje() })
         assertEquals("svar;2026-12-28;gangetabellen;RIKTIG", Hendelse.Svar(dag, gange, Utfall.RIKTIG).tilLinje(), "formatet må ikke endres")
         assertEquals("ovelse;2026-12-28;ETT_BEIN;TRE;true", Hendelse.Ovelsesvar(dag, Ovelsestype.ETT_BEIN, Nivaa.TRE, true).tilLinje())
+        assertEquals("ark;2026-12-28;gangeSkriftlig", Hendelse.PaaArk(dag, Oppgavetype.med("gangeSkriftlig")!!).tilLinje())
+        assertEquals("merke;2026-12-28;MATTE-TO", Hendelse.NyttMerke(dag, Merke.med("MATTE-TO")!!).tilLinje())
+        assertEquals("runde;2026-12-28", Hendelse.Rundeferdig(dag).tilLinje())
+        assertEquals("gjort;2026-12-28;MATPAKKE", Hendelse.Gjort(dag, Paafunn.MATPAKKE).tilLinje())
+        assertEquals("MORGENFUGL MATPAKKE SVARET_42 NYSGJERRIG", Paafunn.entries.joinToString(" "), "navnene ligger lagret på telefonene")
     }
 
     @Test
@@ -138,7 +144,7 @@ class HistorikkTest {
 
     @Test
     fun `skadde linjer hoppes over`() {
-        for (linje in listOf("", ";", "svar", "svar;2026-12-28;gangetabellen", "svar;2026-12-28;gangetabellen;RIK", "svar;2026-12-28;ukjent;GALT", "svar;2026-13-28;gangetabellen;GALT", "nytt;2026-12-28", "okt;", "okt;2026-12-28;x", "ovelse;2026-12-28;UTFALL;EN;kanskje", "sudoku;2026-12-28;NI;mange")) {
+        for (linje in listOf("", ";", "svar", "svar;2026-12-28;gangetabellen", "svar;2026-12-28;gangetabellen;RIK", "svar;2026-12-28;ukjent;GALT", "svar;2026-13-28;gangetabellen;GALT", "nytt;2026-12-28", "okt;", "okt;2026-12-28;x", "ovelse;2026-12-28;UTFALL;EN;kanskje", "sudoku;2026-12-28;NI;mange", "runde;", "ark;2026-12-28;ukjent", "ark;2026-12-28", "merke;2026-12-28;ukjent", "gjort;2026-12-28;ukjent", "gjort;2026-12-28", "merke;2026-12-28")) {
             assertNull(lesHendelse(linje), linje)
         }
     }
