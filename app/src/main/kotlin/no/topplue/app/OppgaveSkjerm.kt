@@ -50,6 +50,7 @@ import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
+import no.topplue.oppgaver.oppgavetype
 
 @Composable
 fun OppgaveSkjerm(
@@ -112,7 +113,11 @@ fun OppgaveSkjerm(
             IconButton(onClick = { visAvslutt = true }) {
                 Icon(painterResource(R.drawable.ic_lukk), contentDescription = "Avslutt runden")
             }
-            Text("Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", style = MaterialTheme.typography.titleMedium)
+            Text("Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            // I dagens økt er oppgavene blandet.
+            if (runde.kategori == null) {
+                Text(runde.oppgave.oppgavetype.kategori.navn, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            }
         }
         Fremdrift(runde.utfall, runde.oppgaver.size, Modifier.padding(vertical = 8.dp))
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -271,11 +276,11 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
 }
 
 @Composable
-private fun AvsluttDialog(onAvslutt: () -> Unit, onFortsett: () -> Unit) {
+fun AvsluttDialog(onAvslutt: () -> Unit, onFortsett: () -> Unit) {
     AlertDialog(
         onDismissRequest = onFortsett,
-        title = { Text("Avslutte runden?") },
-        text = { Text("Svarene i denne runden blir ikke lagret.") },
+        title = { Text("Avslutte nå?") },
+        text = { Text("Svarene du har gitt, er lagret. Resten av oppgavene forsvinner.") },
         confirmButton = { TextButton(onAvslutt) { Text("Avslutt") } },
         dismissButton = { TextButton(onFortsett) { Text("Fortsett") } },
     )

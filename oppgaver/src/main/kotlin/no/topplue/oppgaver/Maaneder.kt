@@ -16,8 +16,6 @@ internal val maaneder: Map<Nivaa, List<Oppgavelager>> = mapOf(
 
 private fun maaned(nr: Int): String = MAANEDER[nr.mod(12)]
 
-private fun String.storForbokstav() = replaceFirstChar { it.uppercase() }
-
 internal fun antallMaaneder(antall: Int) = if (antall == 1) "1 måned" else "$antall måneder"
 
 private fun rettEtter(random: Random): Oppgave = rettVedSiden(random, steg = 1)
@@ -46,9 +44,9 @@ private fun rettVedSiden(random: Random, steg: Int): Oppgave {
                 hint2 = "Hva mangler her: ${utsnitt.joinToString(SKILLETEGN)}?",
                 linjer = listOf(
                     if (steg > 0) {
-                        Linje("${maaned(start)} → ${maaned(start + 1)}", "${maaned(start + 1).storForbokstav()} kommer rett etter ${maaned(start)}.$aarsskifte")
+                        Linje("${maaned(start)} → ${maaned(start + 1)}", "${storForbokstav(maaned(start + 1))} kommer rett etter ${maaned(start)}.$aarsskifte")
                     } else {
-                        Linje("${maaned(start - 1)} → ${maaned(start)}", "${maaned(start - 1).storForbokstav()} kommer rett før ${maaned(start)}.$aarsskifte")
+                        Linje("${maaned(start - 1)} → ${maaned(start)}", "${storForbokstav(maaned(start - 1))} kommer rett før ${maaned(start)}.$aarsskifte")
                     },
                 ),
             ),
@@ -93,7 +91,7 @@ private fun flereSteg(type: String, nivaa: Nivaa, start: Int, steg: Int, random:
             Losning(
                 navn = "Tell én måned om gangen",
                 hint1 = "Hvilken måned kommer rett $retning ${maaned(start)}?",
-                hint2 = "${maaned(start + vei).storForbokstav()} er 1 måned $retning ${maaned(start)}. Fortsett ${if (steg > 0) "framover" else "bakover"} til du har telt $antall.",
+                hint2 = "${storForbokstav(maaned(start + vei))} er 1 måned $retning ${maaned(start)}. Fortsett ${if (steg > 0) "framover" else "bakover"} til du har telt $antall.",
                 linjer = telling,
                 figur = Figur.Maanedssirkel(start),
             ),
@@ -110,7 +108,7 @@ private fun medMaanedsnummer(start: Int, steg: Int): Losning {
     val sum = fra + steg
     val nummer = (sum - 1).mod(12) + 1
     val linjer = buildList {
-        val forklaring = "${maaned(start).storForbokstav()} er måned nummer $fra."
+        val forklaring = "${storForbokstav(maaned(start))} er måned nummer $fra."
         when {
             steg > 0 -> {
                 add(Linje("$fra + $steg = $sum", forklaring))
@@ -127,7 +125,7 @@ private fun medMaanedsnummer(start: Int, steg: Int): Losning {
     return Losning(
         navn = "Regn med månedsnummer",
         hint1 = "Hvilket nummer har ${maaned(start)} i året?",
-        hint2 = "${maaned(start).storForbokstav()} er måned nummer $fra.",
+        hint2 = "${storForbokstav(maaned(start))} er måned nummer $fra.",
         linjer = linjer,
     )
 }
@@ -165,9 +163,9 @@ private fun maanedsoppgave(
 private fun galMaaned(start: Int, steg: Int, valgt: Int): String {
     val riktigRetning = if (steg > 0) "etter" else "før"
     val valgtRetning = if (valgt > 0) "etter" else "før"
-    val fakta = "${maaned(start + valgt).storForbokstav()} er ${antallMaaneder(abs(valgt))} $valgtRetning ${maaned(start)}."
+    val fakta = "${storForbokstav(maaned(start + valgt))} er ${antallMaaneder(abs(valgt))} $valgtRetning ${maaned(start)}."
     val rad = when {
-        steg * valgt < 0 -> "«${riktigRetning.storForbokstav()}» betyr at du skal ${if (steg > 0) "framover" else "bakover"}."
+        steg * valgt < 0 -> "«${storForbokstav(riktigRetning)}» betyr at du skal ${if (steg > 0) "framover" else "bakover"}."
         abs(valgt) == abs(steg) - 1 -> "Det ser ut som du telte med ${maaned(start)}. Begynn å telle på måneden rett $riktigRetning."
         abs(valgt) > abs(steg) -> "Du gikk for langt. Det skal være ${antallMaaneder(abs(steg))}."
         else -> "Det skal være ${antallMaaneder(abs(steg))}."

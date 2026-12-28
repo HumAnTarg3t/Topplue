@@ -62,7 +62,7 @@ private fun plussLinjer(a: List<Int>, b: List<Int>): List<Linje> {
         val skriv = if (sum >= 10 && !sist) "Vi skriver ${sum % 10} og har 1 i mente." else "Vi skriver $sum."
         val med = if (mente > 0) ", med 1 i mente" else ""
         mente = if (sum >= 10) 1 else 0
-        Linje(regning, "${plasser[i].replaceFirstChar { it.uppercase() }}$med: $skriv")
+        Linje(regning, "${storForbokstav(plasser[i])}$med: $skriv")
     }
 }
 
@@ -126,7 +126,7 @@ private fun minusLinjer(a: List<Int>, b: List<Int>): List<Linje> = minusplasser(
         "Etter vekslingen er det ${antall(p.foer, p.plass)} her.".takeIf { p.vekslet },
         if (p.vekslinger.isEmpty()) null else p.vekseltekst,
     )
-    Linje("${p.oppe} $MINUS ${p.nede} = ${p.svar}", "${plasser[p.plass].replaceFirstChar { it.uppercase() }}: ${tekst.joinToString(" ").ifEmpty { "Vi skriver ${p.svar}." }}")
+    Linje("${p.oppe} $MINUS ${p.nede} = ${p.svar}", "${storForbokstav(plasser[p.plass])}: ${tekst.joinToString(" ").ifEmpty { "Vi skriver ${p.svar}." }}")
 }
 
 internal fun gangeSkriftlig(random: Random): Oppgave {

@@ -29,7 +29,14 @@ import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.Nivaa
 
 @Composable
-fun HjemSkjerm(onVelg: (Kategori) -> Unit, onSudoku: () -> Unit, onBevegelse: () -> Unit) = Menyside {
+fun HjemSkjerm(
+    oktFerdig: Boolean,
+    onOkt: () -> Unit,
+    onVelg: (Kategori) -> Unit,
+    onSudoku: () -> Unit,
+    onBevegelse: () -> Unit,
+    onStatistikk: () -> Unit,
+) = Menyside {
     Text(
         "Topplue",
         style = MaterialTheme.typography.displaySmall,
@@ -37,14 +44,16 @@ fun HjemSkjerm(onVelg: (Kategori) -> Unit, onSudoku: () -> Unit, onBevegelse: ()
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.semantics { heading() },
     )
+    Menyknapp("Dagens økt", if (oktFerdig) "Ferdig for i dag. Du kan gjerne ta en til." else "Ti blandede oppgaver på ditt nivå", onOkt, framhevet = true)
     Text(
         "Hva vil du øve på?",
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.padding(top = 16.dp).semantics { heading() },
     )
-    Kategori.entries.forEach { Menyknapp(it.navn, it.beskrivelse) { onVelg(it) } }
+    Kategori.entries.forEach { Menyknapp(it.navn, it.beskrivelse, { onVelg(it) }) }
     Menyknapp("Sudoku", "Brett i tre størrelser", onSudoku)
     Menyknapp("Bevegelse", "Fem korte øvelser uten utstyr", onBevegelse)
+    Menyknapp("Statistikk", "Hva du har løst, og hva du bør øve på", onStatistikk)
 }
 
 @Composable
@@ -55,28 +64,36 @@ fun NivaaSkjerm(
     onStart: (Nivaa) -> Unit,
     onTilbake: () -> Unit,
     merknad: String? = null,
+    /** Nivået appen foreslår, når den vet nok. */
+    forslag: Nivaa? = null,
 ) {
     BackHandler(onBack = onTilbake)
     Menyside {
-        // Flyttes ut så pilen, og ikke trykkflaten rundt, står på linje med teksten.
-        IconButton(onTilbake, Modifier.offset(x = (-12).dp)) {
-            Icon(painterResource(R.drawable.ic_tilbake), contentDescription = "Tilbake til forsiden")
-        }
-        Text(
-            navn,
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.semantics { heading() },
-        )
+        Sidetopp(navn, onTilbake)
         Text(
             ingress,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Nivaa.entries.forEach { Menyknapp("Nivå ${it.nummer}", innhold(it)) { onStart(it) } }
+        Nivaa.entries.forEach { Menyknapp("Nivå ${it.nummer}", innhold(it) + if (it == forslag) ".\nPasser for deg nå" else "", { onStart(it) }) }
         merknad?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp)) }
     }
+}
+
+/** Tilbakeknapp og overskrift. */
+@Composable
+fun Sidetopp(navn: String, onTilbake: () -> Unit) {
+    // Flyttes ut så pilen, og ikke trykkflaten rundt, står på linje med teksten.
+    IconButton(onTilbake, Modifier.offset(x = (-12).dp)) {
+        Icon(painterResource(R.drawable.ic_tilbake), contentDescription = "Tilbake til forsiden")
+    }
+    Text(
+        navn,
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.semantics { heading() },
+    )
 }
 
 @Composable
@@ -89,11 +106,11 @@ fun Menyside(innhold: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Menyknapp(tittel: String, tekst: String, onClick: () -> Unit) {
+private fun Menyknapp(tittel: String, tekst: String, onClick: () -> Unit, framhevet: Boolean = false) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = if (framhevet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
         modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {

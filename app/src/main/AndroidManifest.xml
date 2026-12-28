@@ -3,6 +3,7 @@
 
     <!-- Appen skal ikke ha internettillatelse. Alt lagres på telefonen. -->
     <application
+        android:name=".TopplueApplikasjon"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"

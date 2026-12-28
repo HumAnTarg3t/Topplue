@@ -1,24 +1,50 @@
 package no.topplue.app
 
+import android.app.Application
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import androidx.core.content.edit
+import androidx.lifecycle.AndroidViewModel
+import java.time.LocalDate
+import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.MINUS
 import no.topplue.oppgaver.Nivaa
+import no.topplue.oppgaver.Ovelse
+import no.topplue.oppgaver.PAUSE_ETTER
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.SKILLETEGN
 import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
+import no.topplue.oppgaver.dagensOkt
+import no.topplue.oppgaver.oppgavetype
 
 private const val MAKS_TEGN = 8
+private const val MED_PAUSE = "medPause"
 
 /** Ordene eleven har valgt så langt i en rekkefølgeoppgave. */
 fun valgteOrd(inndata: String): List<String> = if (inndata.isEmpty()) emptyList() else inndata.split(SKILLETEGN)
 
-class RundeViewModel : ViewModel() {
+class RundeViewModel(app: Application) : AndroidViewModel(app) {
+    private val historikklager = app.historikklager
+    private val innstillinger = app.getSharedPreferences("innstillinger", Context.MODE_PRIVATE)
+
+    /** Startsiden for dagens økt er åpen, eller økta er i gang. */
+    var iOkt by mutableStateOf(false)
+        private set
+
+    /** Øvelsen midt i økta, mens den vises. */
+    var pause by mutableStateOf<Ovelse?>(null)
+        private set
+    var medPause by mutableStateOf(innstillinger.getBoolean(MED_PAUSE, true))
+        private set
+
+    /** Nivåene som ble endret da runden var ferdig. */
+    var nyeNivaaer by mutableStateOf(emptyList<Hendelse.NyttNivaa>())
+        private set
     var kategori by mutableStateOf<Kategori?>(null)
         private set
     var runde by mutableStateOf<Runde?>(null)
@@ -31,19 +57,45 @@ class RundeViewModel : ViewModel() {
     }
 
     fun start(nivaa: Nivaa) {
-        runde = kategori?.let { Runde.ny(it, nivaa) }
+        val valgt = kategori ?: return
+        velgNivaa(valgt, nivaa)
+        runde = Runde.ny(valgt, nivaa)
         inndata = ""
     }
 
-    /** Går tilbake til nivåvalget. */
+    fun aapneOkt() {
+        iOkt = true
+    }
+
+    fun startOkt() {
+        runde = dagensOkt(historikklager.historikk, LocalDate.now())
+        inndata = ""
+    }
+
+    fun velgNivaa(kategori: Kategori, nivaa: Nivaa) = historikklager.oppdater { it.medValgtNivaa(kategori, nivaa, LocalDate.now()) }
+
+    fun velgPause(paa: Boolean) {
+        medPause = paa
+        innstillinger.edit { putBoolean(MED_PAUSE, paa) }
+    }
+
+    fun svarPaaPause(gjort: Boolean) {
+        pause?.let { historikklager.leggTil(Hendelse.Ovelsesvar(LocalDate.now(), it.type, it.nivaa, gjort)) }
+        pause = null
+    }
+
+    /** Går tilbake til siden der runden ble startet. */
     fun avslutt() {
+        if (runde?.ferdig == false) oppdaterNivaaer()
         runde = null
+        pause = null
         inndata = ""
     }
 
     fun tilForsiden() {
         avslutt()
         kategori = null
+        iOkt = false
     }
 
     fun tast(tegn: Char) = endreInndata { gammel ->
@@ -78,11 +130,33 @@ class RundeViewModel : ViewModel() {
         endreInndata { runde?.utregning?.svar ?: it }
     }
 
-    fun sjekk() = endreRunde { it.svar(inndata) }
+    fun sjekk() {
+        val varBesvart = runde?.besvart ?: return
+        endreRunde { it.svar(inndata) }
+        val naa = runde ?: return
+        if (varBesvart || !naa.besvart) return
+        historikklager.leggTil(Hendelse.Svar(LocalDate.now(), naa.oppgave.oppgavetype, naa.utfall.last()))
+        // Økta er ferdig når den siste oppgaven er besvart, også om eleven lukker appen før resultatet vises.
+        if (iOkt && naa.utfall.size == naa.oppgaver.size) historikklager.leggTil(Hendelse.Oktferdig(LocalDate.now()))
+    }
 
     fun neste() {
+        // To raske trykk skal ikke telle to ganger. Da ville beskjeden om nytt nivå bli borte.
+        if (runde?.besvart != true) return
         endreRunde(Runde::neste)
         inndata = ""
+        val naa = runde ?: return
+        if (naa.ferdig) {
+            oppdaterNivaaer()
+        } else if (iOkt && medPause && naa.utfall.size == PAUSE_ETTER) {
+            pause = historikklager.historikk.nesteOvelse()
+        }
+    }
+
+    private fun oppdaterNivaaer() {
+        val foer = historikklager.historikk.hendelser.size
+        historikklager.oppdater { it.medNyeNivaaer(LocalDate.now()) }
+        nyeNivaaer = historikklager.historikk.hendelser.drop(foer).filterIsInstance<Hendelse.NyttNivaa>()
     }
 
     private fun endreInndata(endring: (String) -> String) {

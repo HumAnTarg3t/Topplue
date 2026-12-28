@@ -56,32 +56,30 @@ import no.topplue.oppgaver.Bevegelsesrunde
 import no.topplue.oppgaver.HODERADIUS
 import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.Punkt
-import no.topplue.oppgaver.STOPPREGEL_KORT
 import no.topplue.oppgaver.Stilling
 import no.topplue.oppgaver.Tegning
 
 @Composable
-fun BevegelseSkjerm(runde: Bevegelsesrunde, onGjort: () -> Unit, onHoppOver: () -> Unit, onAvslutt: () -> Unit) {
+fun BevegelseSkjerm(ovelse: Ovelse, tittel: String, stoppregel: String, onSvar: (gjort: Boolean) -> Unit, onAvslutt: () -> Unit) {
     BackHandler(onBack = onAvslutt)
     HoldSkjermenPaa()
-    val ovelse = runde.ovelse
     val rulling = rememberScrollState()
     LaunchedEffect(ovelse) { rulling.scrollTo(0) }
 
     val knapper = @Composable {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Beskjed(STOPPREGEL_KORT, MaterialTheme.colorScheme.onSurfaceVariant)
+            Beskjed(stoppregel, MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onHoppOver, Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Hopp over", textAlign = TextAlign.Center) }
-                Button(onGjort, Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Ferdig", textAlign = TextAlign.Center) }
+                OutlinedButton({ onSvar(false) }, Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Hopp over", textAlign = TextAlign.Center) }
+                Button({ onSvar(true) }, Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Ferdig", textAlign = TextAlign.Center) }
             }
         }
     }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onAvslutt) { Icon(painterResource(R.drawable.ic_lukk), contentDescription = "Avslutt øvelsene") }
-            Text("Øvelse ${runde.nummer} av ${runde.ovelser.size}", style = MaterialTheme.typography.titleMedium)
+            IconButton(onAvslutt) { Icon(painterResource(R.drawable.ic_lukk), contentDescription = "Avslutt") }
+            Text(tittel, style = MaterialTheme.typography.titleMedium)
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (maxWidth > maxHeight) {

@@ -21,12 +21,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import no.topplue.oppgaver.Hendelse
+import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Utfall
 import no.topplue.oppgaver.medSvar
 
 @Composable
-fun OppsummeringSkjerm(runde: Runde, onNyRunde: () -> Unit, onHjem: () -> Unit) {
+fun OppsummeringSkjerm(runde: Runde, nyeNivaaer: List<Hendelse.NyttNivaa>, onNyRunde: (Nivaa) -> Unit, onHjem: () -> Unit) {
     BackHandler(onBack = onHjem)
     val antall = runde.utfall.groupingBy { it }.eachCount()
     val gale = runde.oppgaver.zip(runde.utfall).filter { it.second == Utfall.GALT }.map { it.first }
@@ -41,12 +43,16 @@ fun OppsummeringSkjerm(runde: Runde, onNyRunde: () -> Unit, onHjem: () -> Unit) 
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )
-        Text("${runde.kategori.navn}, nivå ${runde.nivaa.nummer}", style = MaterialTheme.typography.titleMedium)
+        Text(runde.kategori?.let { "${it.navn}, nivå ${runde.nivaa?.nummer}" } ?: "Dagens økt", style = MaterialTheme.typography.titleMedium)
         Fremdrift(runde.utfall, runde.oppgaver.size)
         Boks(MaterialTheme.colorScheme.surface) {
             Rad("Riktig uten hjelp", antall[Utfall.RIKTIG])
             Rad("Riktig med hjelp", antall[Utfall.RIKTIG_MED_HJELP])
             Rad("Galt", antall[Utfall.GALT])
+        }
+        if (nyeNivaaer.isNotEmpty()) Boks(MaterialTheme.colorScheme.primaryContainer) {
+            Text("Nytt nivå neste gang", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            for (ny in nyeNivaaer) Text("${ny.kategori.navn}: nivå ${ny.nivaa.nummer}", style = MaterialTheme.typography.bodyLarge)
         }
         if (gale.isNotEmpty()) {
             Text(
@@ -57,9 +63,15 @@ fun OppsummeringSkjerm(runde: Runde, onNyRunde: () -> Unit, onHjem: () -> Unit) 
             Boks(MaterialTheme.colorScheme.surface) {
                 gale.forEach { LinjeMedForklaring(it.medSvar()) }
             }
+            Text("Slike oppgaver kommer tilbake i dagens økt.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Button(onNyRunde, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Ny runde på nivå ${runde.nivaa.nummer}") }
-        OutlinedButton(onHjem, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Til forsiden") }
+        val neste = nyeNivaaer.firstOrNull { it.kategori == runde.kategori }?.nivaa ?: runde.nivaa
+        if (neste == null) {
+            Button(onHjem, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Til forsiden") }
+        } else {
+            Button({ onNyRunde(neste) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Ny runde på nivå ${neste.nummer}") }
+            OutlinedButton(onHjem, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Til forsiden") }
+        }
     }
 }
 

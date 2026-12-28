@@ -7,10 +7,13 @@ const val ANTALL_HINT = 3
 
 enum class Utfall { RIKTIG, RIKTIG_MED_HJELP, GALT }
 
-/** Tilstanden i en runde. Uforanderlig: hver handling gir en ny runde. */
+/**
+ * Tilstanden i en runde. Uforanderlig: hver handling gir en ny runde.
+ * [kategori] og [nivaa] er null i dagens økt, der oppgavene er blandet.
+ */
 data class Runde(
-    val kategori: Kategori,
-    val nivaa: Nivaa,
+    val kategori: Kategori?,
+    val nivaa: Nivaa?,
     val oppgaver: List<Oppgave>,
     val utfall: List<Utfall> = emptyList(),
     val antallHint: Int = 0,

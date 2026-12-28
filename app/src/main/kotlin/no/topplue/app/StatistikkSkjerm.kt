@@ -1,0 +1,97 @@
+package no.topplue.app
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+import no.topplue.oppgaver.Hendelse
+import no.topplue.oppgaver.Historikk
+import no.topplue.oppgaver.Kategori
+import no.topplue.oppgaver.Resultat
+import no.topplue.oppgaver.fra
+
+@Composable
+fun StatistikkSkjerm(historikk: Historikk, idag: LocalDate, onTilbake: () -> Unit) {
+    BackHandler(onBack = onTilbake)
+    val resultater = remember(historikk) { Kategori.entries.map { it to historikk.resultat(it) }.filter { it.second.antall > 0 } }
+    val repetisjoner = remember(historikk) { historikk.repetisjoner() }
+    val brett = historikk.hendelser.count { it is Hendelse.Sudokulost }
+    val ovelser = historikk.hendelser.count { it is Hendelse.Ovelsesvar && it.gjort }
+
+    Menyside {
+        Sidetopp("Statistikk", onTilbake)
+        if (resultater.isEmpty() && brett == 0 && ovelser == 0) {
+            Text("Her ser du hva du har løst. Ta dagens økt eller en runde først.", style = MaterialTheme.typography.bodyLarge)
+        }
+        for ((kategori, resultat) in resultater) Kategoriresultat(kategori, historikk.nivaa(kategori).nummer, resultat)
+        if (brett > 0 || ovelser > 0) Boks(MaterialTheme.colorScheme.surface) {
+            if (brett > 0) Tall("Sudokubrett løst", brett)
+            if (ovelser > 0) Tall("Øvelser gjort", ovelser)
+        }
+        if (repetisjoner.isNotEmpty()) {
+            Text("Dette bør du øve på", Modifier.padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Oppgaver du har bommet på, kommer tilbake i dagens økt til du klarer dem to ganger på rad uten hjelp.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Boks(MaterialTheme.colorScheme.surface) {
+                for ((type, neste) in repetisjoner) Column(Modifier.semantics(mergeDescendants = true) {}) {
+                    val naar = if (type.nivaa > historikk.nivaa(type.kategori)) "når du er på nivå ${type.nivaa.nummer}" else neste.fra(idag)
+                    Text(type.navn, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text("${type.kategori.navn}, kommer $naar", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Text("Alt ligger bare på denne telefonen.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun Kategoriresultat(kategori: Kategori, nivaa: Int, resultat: Resultat) {
+    Boks(MaterialTheme.colorScheme.surface, Modifier.semantics(mergeDescendants = true) {}) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("${kategori.navn}, nivå $nivaa", Modifier.padding(end = 12.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("${resultat.prosent}\u00A0% riktig", style = MaterialTheme.typography.titleMedium)
+        }
+        val farger = MaterialTheme.colorScheme
+        Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).clearAndSetSemantics {}) {
+            for ((antall, farge) in listOf(resultat.riktig to farger.tertiary, resultat.medHjelp to farger.secondary, resultat.galt to farger.error)) {
+                if (antall > 0) Box(Modifier.weight(antall.toFloat()).fillMaxHeight().background(farge))
+            }
+        }
+        Text(
+            "${resultat.antall} besvart: ${resultat.riktig} riktig, ${resultat.medHjelp} riktig med hjelp og ${resultat.galt} galt",
+            style = MaterialTheme.typography.bodyMedium,
+            color = farger.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun Tall(tekst: String, antall: Int) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(tekst, style = MaterialTheme.typography.bodyLarge)
+        Text("$antall", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+    }
+}

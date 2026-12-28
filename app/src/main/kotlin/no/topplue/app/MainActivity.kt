@@ -8,32 +8,52 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.LocalDate
+import no.topplue.oppgaver.Historikk
 import no.topplue.oppgaver.Nivaa
+import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.STOPPREGEL
+import no.topplue.oppgaver.STOPPREGEL_KORT
 import no.topplue.oppgaver.Sudokustorrelse
 import no.topplue.oppgaver.bevegelse
 
 class MainActivity : ComponentActivity() {
+    private var idag by mutableStateOf(LocalDate.now())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { TopplueTema { TopplueApp() } }
+        setContent { TopplueTema { TopplueApp((application as TopplueApplikasjon).historikklager.historikk, idag) } }
+    }
+
+    /** Appen kan ha ligget åpen siden i går. */
+    override fun onResume() {
+        super.onResume()
+        idag = LocalDate.now()
     }
 }
 
 @Composable
 private fun TopplueApp(
+    historikk: Historikk,
+    idag: LocalDate,
     modell: RundeViewModel = viewModel(),
     sudoku: SudokuViewModel = viewModel(),
     bevegelse: BevegelseViewModel = viewModel(),
 ) {
+    var visStatistikk by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val runde = modell.runde
         val kategori = modell.kategori
         val brett = sudoku.spill
         val ovelser = bevegelse.runde
+        val pause = modell.pause
         when {
             brett != null -> SudokuSkjerm(brett, onEndre = sudoku::endre, onNyttBrett = sudoku::nyttBrett, onLukk = sudoku::lukk)
             sudoku.aapen -> NivaaSkjerm(
@@ -47,7 +67,13 @@ private fun TopplueApp(
                 onTilbake = sudoku::tilForsiden,
             )
             ovelser != null && ovelser.ferdig -> BevegelseFerdig(ovelser, onNyRunde = { bevegelse.start(ovelser.nivaa) }, onHjem = bevegelse::tilForsiden)
-            ovelser != null -> BevegelseSkjerm(ovelser, onGjort = bevegelse::gjort, onHoppOver = bevegelse::hoppOver, onAvslutt = bevegelse::avslutt)
+            ovelser != null -> BevegelseSkjerm(
+                ovelse = ovelser.ovelse,
+                tittel = "Øvelse ${ovelser.nummer} av ${ovelser.ovelser.size}",
+                stoppregel = STOPPREGEL_KORT,
+                onSvar = bevegelse::svar,
+                onAvslutt = bevegelse::avslutt,
+            )
             bevegelse.aapen -> NivaaSkjerm(
                 navn = "Bevegelse",
                 ingress = "Fem korte øvelser uten klokke. Du teller selv, og du kan hoppe over det du vil.",
@@ -56,17 +82,37 @@ private fun TopplueApp(
                 onTilbake = bevegelse::tilForsiden,
                 merknad = STOPPREGEL,
             )
-            kategori == null -> HjemSkjerm(onVelg = modell::velgKategori, onSudoku = sudoku::aapne, onBevegelse = bevegelse::aapne)
+            visStatistikk -> StatistikkSkjerm(historikk, idag, onTilbake = { visStatistikk = false })
+            pause != null -> Pause(pause, onSvar = modell::svarPaaPause, onAvslutt = modell::avslutt)
+            runde == null && modell.iOkt -> OktSkjerm(
+                historikk = historikk,
+                idag = idag,
+                medPause = modell.medPause,
+                onStart = modell::startOkt,
+                onNivaa = modell::velgNivaa,
+                onPause = modell::velgPause,
+                onTilbake = modell::tilForsiden,
+            )
+            runde == null && kategori == null -> HjemSkjerm(
+                oktFerdig = historikk.oktFerdig(idag),
+                onOkt = modell::aapneOkt,
+                onVelg = modell::velgKategori,
+                onSudoku = sudoku::aapne,
+                onBevegelse = bevegelse::aapne,
+                onStatistikk = { visStatistikk = true },
+            )
             runde == null -> NivaaSkjerm(
-                navn = kategori.navn,
+                navn = kategori!!.navn,
                 ingress = "Ti oppgaver uten tidspress. Du kan få hint når du vil.",
                 innhold = kategori::innhold,
                 onStart = modell::start,
                 onTilbake = modell::tilForsiden,
+                forslag = historikk.nivaa(kategori).takeIf { historikk.harSvart(kategori) },
             )
             runde.ferdig -> OppsummeringSkjerm(
                 runde = runde,
-                onNyRunde = { modell.start(runde.nivaa) },
+                nyeNivaaer = modell.nyeNivaaer,
+                onNyRunde = modell::start,
                 onHjem = modell::tilForsiden,
             )
             else -> OppgaveSkjerm(
@@ -83,4 +129,12 @@ private fun TopplueApp(
             )
         }
     }
+}
+
+/** Øvelsen midt i dagens økt. */
+@Composable
+private fun Pause(ovelse: Ovelse, onSvar: (gjort: Boolean) -> Unit, onAvslutt: () -> Unit) {
+    var visAvslutt by rememberSaveable { mutableStateOf(false) }
+    if (visAvslutt) AvsluttDialog(onAvslutt = onAvslutt, onFortsett = { visAvslutt = false })
+    BevegelseSkjerm(ovelse, tittel = "Pause", stoppregel = STOPPREGEL, onSvar = onSvar, onAvslutt = { visAvslutt = true })
 }

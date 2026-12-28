@@ -1,0 +1,87 @@
+package no.topplue.oppgaver
+
+/** En type oppgave. Hver type hører til én kategori og ett nivå. [id] lagres i historikken og må aldri endres. */
+data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa, val navn: String) {
+    /** Står typene i samme rekkefølge som i [Kategori.lagere], er plassen den samme. */
+    internal val lager: Oppgavelager get() = kategori.lagere(nivaa)[typer(kategori, nivaa).indexOf(this)]
+
+    companion object {
+        val alle: List<Oppgavetype> = typer(
+            Kategori.MATTE,
+            listOf(
+                "negativeTall" to "Negative tall",
+                "regnerekkefolge" to "Regnerekkefølge",
+                "prosentAvTall" to "Prosent av et tall",
+                "brokLikNevner" to "Brøk med lik nevner",
+                "plussSkriftlig" to "Pluss på ark",
+                "minusSkriftlig" to "Minus på ark",
+            ),
+            listOf(
+                "brokUlikNevner" to "Brøk med ulike nevnere",
+                "brokGange" to "Gange med brøk",
+                "brokDele" to "Dele med brøk",
+                "primtall" to "Primtall",
+                "potens" to "Potenser",
+                "kvadratrot" to "Kvadratrot",
+                "likningEnSide" to "Likninger med x på én side",
+                "avslag" to "Avslag i prosent",
+                "gangeSkriftlig" to "Gange på ark",
+            ),
+            listOf(
+                "likningBeggeSider" to "Likninger med x på begge sider",
+                "likningMedBrok" to "Likninger med brøk",
+                "ulikhet" to "Ulikheter",
+                "potensregel" to "Regler for potenser",
+                "gammelPris" to "Prisen før avslaget",
+                "deleSkriftlig" to "Deling på ark",
+            ),
+        ) + typer(
+            Kategori.HODEREGNING,
+            listOf("plussTil100" to "Pluss til 100", "minusTil100" to "Minus til 100", "gangetabellen" to "Gangetabellen"),
+            listOf(
+                "plussTresifret" to "Pluss med tresifrede tall",
+                "minusTresifret" to "Minus med tresifrede tall",
+                "gangeTosifret" to "Gange med tosifrede tall",
+                "deling" to "Deling i hodet",
+            ),
+            listOf(
+                "plussDesimaltall" to "Pluss med desimaltall",
+                "minusDesimaltall" to "Minus med desimaltall",
+                "gangeNaerHundre" to "Gange med tall nær 100",
+                "delAvTall" to "Del av et tall",
+            ),
+        ) + typer(
+            Kategori.TALLREKKER,
+            listOf("fastHoppOpp" to "Like store hopp oppover", "fastHoppNed" to "Like store hopp nedover"),
+            listOf("voksendeHopp" to "Hopp som vokser", "dobling" to "Tall som dobles"),
+            listOf("kvadrattall" to "Kvadrattall", "toRegler" to "To regler på skift"),
+        ) + typer(
+            Kategori.NORSK,
+            listOf("stavelser" to "Stavelser", "enkelEllerDobbel" to "Enkel eller dobbel konsonant"),
+            listOf("ettEllerToOrd" to "Ett ord eller to", "kjEllerSj" to "Kj, sj og skj", "etEllerEn" to "Et eller en"),
+            listOf("ogEllerAa" to "Og eller å", "toBetydninger" to "Uttrykk med to betydninger"),
+        ) + typer(
+            Kategori.MAANEDER,
+            listOf("rettEtter" to "Måneden rett etter", "rettFoer" to "Måneden rett før"),
+            listOf("framoverSammeAar" to "Flere måneder fram"),
+            listOf("bakover" to "Flere måneder tilbake", "framoverForbiNyttaar" to "Fram til neste år"),
+        ) + typer(
+            Kategori.ALFABET,
+            listOf("bokstavEtter" to "Bokstaven rett etter", "bokstavFoer" to "Bokstaven rett før"),
+            listOf("bokstavFlereFram" to "Flere bokstaver fram", "sorterTreOrd" to "Sortere tre ord"),
+            listOf("bokstavFlereTilbake" to "Flere bokstaver tilbake", "sorterMedNorskeBokstaver" to "Sortere med æ, ø og å"),
+        )
+
+        private val etterId = alle.associateBy { it.id }
+        private val etterPlass = alle.groupBy { it.kategori to it.nivaa }
+
+        fun med(id: String): Oppgavetype? = etterId[id]
+
+        fun typer(kategori: Kategori, nivaa: Nivaa): List<Oppgavetype> = etterPlass.getValue(kategori to nivaa)
+
+        private fun typer(kategori: Kategori, vararg perNivaa: List<Pair<String, String>>) =
+            Nivaa.entries.zip(perNivaa).flatMap { (nivaa, typer) -> typer.map { (id, navn) -> Oppgavetype(id, kategori, nivaa, navn) } }
+    }
+}
+
+val Oppgave.oppgavetype: Oppgavetype get() = checkNotNull(Oppgavetype.med(type)) { "Ukjent type: $type" }

@@ -192,7 +192,7 @@ internal open class Likningsark(
         val beggeSider = "vi må ${o.gjoere} ${o.med} på begge sider: ${o.regn(d1)}."
         return when {
             b2 == b1 * k -> when {
-                d2 == d1 -> "Det ser ut som du ${o.gjorde} bare $her side ${o.med}. ${beggeSider.replaceFirstChar { it.uppercase() }}"
+                d2 == d1 -> "Det ser ut som du ${o.gjorde} bare $her side ${o.med}. ${storForbokstav(beggeSider)}"
                 b1.erNull && med2.x == EN && d2 == d1.delt(k) -> "Det ser ut som du ${if (o.deler) "ganget $der side med" else "delte $der side på"} ${skriver.tall(o.tall)}. ${betyr(med1.x, o)}, så $beggeSider"
                 b1.erNull && med2.x == EN && (d2 - d1).abs == o.tall.abs ->
                     "Det ser ut som du ${if (d2 < d1) "trakk fra" else "la til"} ${skriver.tall(o.tall.abs)} på $der side. ${betyr(med1.x, o)}, så $beggeSider"

@@ -21,8 +21,6 @@ private fun rekke(type: String, nivaa: Nivaa, tall: List<Int>, svar: Int, losnin
 private fun forskjeller(tall: List<Int>): List<Linje> =
     tall.zipWithNext { a, b -> Linje(if (b > a) "$b $MINUS $a = ${b - a}" else "$a $MINUS $b = ${a - b}") }
 
-private fun ramse(tall: List<Int>) = tall.dropLast(1).joinToString(SKILLETEGN) + " og " + tall.last()
-
 private fun fastHoppOpp(random: Random): Oppgave {
     val hopp = random.nextInt(3, 13)
     val start = random.nextInt(1, 31)
@@ -84,13 +82,13 @@ private fun voksendeHopp(random: Random): Oppgave {
         "voksendeHopp", Nivaa.TO, tall, svar,
         Losning(
             "Hopp som vokser", "$HINT_1 Er hoppet like stort hver gang?",
-            "Hoppene er ${ramse(hopp.take(3))}. Hvor stort blir det neste?",
+            "Hoppene er ${ramseOpp(hopp.take(3))}. Hvor stort blir det neste?",
             forskjeller(tall) + listOf(
                 Linje("${hopp[2]} + $vekst = ${hopp[3]}", "Hoppene øker med $vekst hver gang. Dette er neste hopp."),
                 Linje("$siste + ${hopp[3]} = $svar", "Så legger vi hoppet til det siste tallet."),
             ),
         ),
-        Linje("$svar $MINUS $siste = ${hopp[3]}", "Sjekk: hoppene er ${ramse(hopp)}. De øker med $vekst hver gang."),
+        Linje("$svar $MINUS $siste = ${hopp[3]}", "Sjekk: hoppene er ${ramseOpp(hopp)}. De øker med $vekst hver gang."),
         listOf(
             feil(siste + hopp[2], "Det ser ut som du brukte samme hopp som sist. Hoppene øker med $vekst hver gang."),
             feil(hopp[3], "Du har funnet neste hopp. Nå må du legge det til $siste."),
@@ -136,7 +134,7 @@ private fun kvadrattall(random: Random): Oppgave {
             List(4) { Linje("${foerste + it} · ${foerste + it} = ${tall[it]}") } +
                 Linje("$n · $n = $svar", "Tallene er kvadrattall: et tall ganget med seg selv."),
         ),
-        Linje("$svar $MINUS $siste = ${sisteHopp + 2}", "Sjekk: hoppene er ${ramse((tall + svar).zipWithNext { a, b -> b - a })}. De øker med 2 hver gang."),
+        Linje("$svar $MINUS $siste = ${sisteHopp + 2}", "Sjekk: hoppene er ${ramseOpp((tall + svar).zipWithNext { a, b -> b - a })}. De øker med 2 hver gang."),
         listOf(
             feil(siste + sisteHopp, "Det ser ut som du brukte samme hopp som sist. Hoppene øker med 2 hver gang."),
             feil((n + 1) * (n + 1), "Det er ${n + 1} · ${n + 1}. Du hoppet over $n · $n."),

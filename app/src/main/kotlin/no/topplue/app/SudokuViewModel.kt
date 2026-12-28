@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
+import java.time.LocalDate
+import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Sudokubrett
 import no.topplue.oppgaver.Sudokuspill
@@ -14,6 +16,7 @@ import no.topplue.oppgaver.Sudokustorrelse
 
 /** Holder på brettet eleven løser. Ett brett i hver størrelse ligger lagret på telefonen til det er løst. */
 class SudokuViewModel(app: Application) : AndroidViewModel(app) {
+    private val historikklager = app.historikklager
     private val lager = app.getSharedPreferences("sudoku", Context.MODE_PRIVATE)
 
     var aapen by mutableStateOf(false)
@@ -51,6 +54,7 @@ class SudokuViewModel(app: Application) : AndroidViewModel(app) {
     private fun nytt(storrelse: Sudokustorrelse) = Sudokuspill(Sudokubrett.nytt(storrelse))
 
     private fun vis(nytt: Sudokuspill) {
+        if (nytt.ferdig && spill?.ferdig == false) historikklager.leggTil(Hendelse.Sudokulost(LocalDate.now(), nytt.storrelse, nytt.brukteHint))
         spill = nytt
         val navn = nytt.storrelse.name
         lager.edit { if (nytt.ferdig) remove(navn) else putString(navn, nytt.tilTekst()) }

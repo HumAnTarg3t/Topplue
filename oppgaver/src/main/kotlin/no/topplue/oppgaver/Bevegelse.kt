@@ -17,6 +17,7 @@ enum class Telling(private val en: String, private val flere: String) {
  */
 data class Ovelse(
     val type: Ovelsestype,
+    val nivaa: Nivaa,
     val navn: String,
     val antall: Int,
     val telling: Telling,
@@ -71,7 +72,7 @@ data class Bevegelsesrunde(val nivaa: Nivaa, private val gjennomfort: List<Boole
 private fun Nivaa.velg(en: Int, to: Int, tre: Int): Int = when (this) { Nivaa.EN -> en; Nivaa.TO -> to; Nivaa.TRE -> tre }
 
 private fun kneboy(type: Ovelsestype, nivaa: Nivaa) = Ovelse(
-    type, "Knebøy", nivaa.velg(5, 10, 15), Telling.GANGER,
+    type, nivaa, "Knebøy", nivaa.velg(5, 10, 15), Telling.GANGER,
     steg = listOf(
         "Stå med hoftebredde mellom føttene.",
         "Bøy knærne og senk deg rolig, som om du skal sette deg på en stol.",
@@ -84,7 +85,7 @@ private fun kneboy(type: Ovelsestype, nivaa: Nivaa) = Ovelse(
 
 private fun armhevinger(type: Ovelsestype, nivaa: Nivaa) = when (nivaa) {
     Nivaa.EN -> Ovelse(
-        type, "Armhevinger mot en vegg", 5, Telling.GANGER,
+        type, nivaa, "Armhevinger mot en vegg", 5, Telling.GANGER,
         steg = listOf(
             "Stå et lite skritt fra veggen. Sett hendene på veggen i skulderhøyde.",
             "Bøy albuene og senk kroppen rolig mot veggen.",
@@ -95,7 +96,7 @@ private fun armhevinger(type: Ovelsestype, nivaa: Nivaa) = when (nivaa) {
         tegning = veggtegning,
     )
     Nivaa.TO -> Ovelse(
-        type, "Armhevinger på knærne", 5, Telling.GANGER,
+        type, nivaa, "Armhevinger på knærne", 5, Telling.GANGER,
         steg = listOf(
             "Sett knærne i gulvet, og hendene i gulvet rett under skuldrene.",
             "Bøy albuene og senk deg rolig så langt du klarer.",
@@ -106,7 +107,7 @@ private fun armhevinger(type: Ovelsestype, nivaa: Nivaa) = when (nivaa) {
         tegning = knetegning,
     )
     Nivaa.TRE -> Ovelse(
-        type, "Armhevinger på tærne", 5, Telling.GANGER,
+        type, nivaa, "Armhevinger på tærne", 5, Telling.GANGER,
         steg = listOf(
             "Støtt deg på tærne, og på hendene rett under skuldrene.",
             "Bøy albuene og senk deg rolig så langt du klarer.",
@@ -119,7 +120,7 @@ private fun armhevinger(type: Ovelsestype, nivaa: Nivaa) = when (nivaa) {
 }
 
 private fun taahev(type: Ovelsestype, nivaa: Nivaa) = Ovelse(
-    type, "Tåhev", nivaa.velg(10, 15, 20), Telling.GANGER,
+    type, nivaa, "Tåhev", nivaa.velg(10, 15, 20), Telling.GANGER,
     steg = listOf(
         "Stå med hoftebredde mellom føttene. Støtt deg til en stol eller en vegg hvis du trenger det.",
         "Løft hælene til du står på tå, og vent litt på toppen.",
@@ -131,7 +132,7 @@ private fun taahev(type: Ovelsestype, nivaa: Nivaa) = Ovelse(
 )
 
 private fun utfall(type: Ovelsestype, nivaa: Nivaa) = Ovelse(
-    type, "Utfall", nivaa.velg(3, 5, 8), Telling.GANGER_PER_BEIN,
+    type, nivaa, "Utfall", nivaa.velg(3, 5, 8), Telling.GANGER_PER_BEIN,
     steg = listOf(
         "Stå oppreist, og ta et langt skritt fram.",
         "Når du står stødig, bøyer du begge knærne så det bakerste kneet kommer nærmere gulvet.",
@@ -144,7 +145,7 @@ private fun utfall(type: Ovelsestype, nivaa: Nivaa) = Ovelse(
 
 private fun ettBein(type: Ovelsestype, nivaa: Nivaa) = if (nivaa == Nivaa.TRE) {
     Ovelse(
-        type, "Stå på ett bein med lukkede øyne", 3, Telling.PUST_PER_BEIN,
+        type, nivaa, "Stå på ett bein med lukkede øyne", 3, Telling.PUST_PER_BEIN,
         steg = listOf(
             "Stå ved en vegg, så du har noe å støtte deg til.",
             "Løft den ene foten rolig fra gulvet. Lukk øynene når du står stødig.",
@@ -156,7 +157,7 @@ private fun ettBein(type: Ovelsestype, nivaa: Nivaa) = if (nivaa == Nivaa.TRE) {
     )
 } else {
     Ovelse(
-        type, "Stå på ett bein", nivaa.velg(3, 6, 0), Telling.PUST_PER_BEIN,
+        type, nivaa, "Stå på ett bein", nivaa.velg(3, 6, 0), Telling.PUST_PER_BEIN,
         steg = listOf(
             "Stå ved en vegg eller en stol, så du har noe å støtte deg til.",
             "Løft den ene foten rolig fra gulvet.",
