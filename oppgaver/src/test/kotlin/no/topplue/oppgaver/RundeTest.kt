@@ -8,9 +8,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class RundeTest {
-    private val start = Runde.hoderegning(Nivaa.EN, Random(1))
+    private val start = Runde.ny(Kategori.HODEREGNING, Nivaa.EN, Random(1))
 
-    private fun Runde.svarRiktig() = svar(oppgave.svar.norsk())
+    private fun Runde.svarRiktig() = svar(oppgave.svar)
 
     @Test
     fun `riktig svar teller, og neste gir en ny oppgave`() {
@@ -36,7 +36,7 @@ class RundeTest {
     @Test
     fun `tomt svar bruker ikke opp oppgaven`() {
         val runde = start.svar("")
-        assertEquals(Vurdering.IkkeEtTall, runde.vurdering)
+        assertEquals(Vurdering.Ufullstendig, runde.vurdering)
         assertFalse(runde.besvart)
         assertTrue(runde.utfall.isEmpty())
         assertTrue(runde.svarRiktig().besvart)
@@ -51,13 +51,25 @@ class RundeTest {
     }
 
     @Test
-    fun `runden er ferdig etter siste oppgave`() {
-        var runde = start
-        repeat(OPPGAVER_PER_RUNDE) {
-            assertFalse(runde.ferdig)
-            runde = runde.svarRiktig().neste()
+    fun `alle kategorier og nivaaer kan spilles til slutten`() {
+        for (kategori in Kategori.entries) for (nivaa in Nivaa.entries) {
+            var runde = Runde.ny(kategori, nivaa, Random(2))
+            repeat(OPPGAVER_PER_RUNDE) {
+                assertFalse(runde.ferdig)
+                runde = runde.svarRiktig().neste()
+            }
+            assertTrue(runde.ferdig)
+            assertEquals(List(OPPGAVER_PER_RUNDE) { Utfall.RIKTIG }, runde.utfall)
         }
-        assertTrue(runde.ferdig)
-        assertEquals(OPPGAVER_PER_RUNDE, runde.utfall.size)
+    }
+
+    @Test
+    fun `oppgaven kan vises med svaret`() {
+        assertEquals("46 + 29 = 75", finn(Kategori.HODEREGNING, Nivaa.EN) { it.sporsmal == "46 + 29" }.medSvar().regning)
+        assertEquals("1, 4, 9, 16, 25", finn(Kategori.TALLREKKER, Nivaa.TRE) { it.sporsmal == "1, 4, 9, 16, ?" }.medSvar().regning)
+        assertEquals(
+            Linje("april", "Hvilken måned kommer rett etter mars?"),
+            finn(Kategori.MAANEDER, Nivaa.EN) { it.sporsmal == "Hvilken måned kommer rett etter mars?" }.medSvar(),
+        )
     }
 }

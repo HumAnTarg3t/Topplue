@@ -23,18 +23,21 @@ class MainActivity : ComponentActivity() {
 private fun TopplueApp(modell: RundeViewModel = viewModel()) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val runde = modell.runde
+        val kategori = modell.kategori
         when {
-            runde == null -> HjemSkjerm(onStart = modell::start)
+            kategori == null -> HjemSkjerm(onVelg = modell::velgKategori)
+            runde == null -> NivaaSkjerm(kategori, onStart = modell::start, onTilbake = modell::tilForsiden)
             runde.ferdig -> OppsummeringSkjerm(
                 runde = runde,
                 onNyRunde = { modell.start(runde.nivaa) },
-                onHjem = modell::avslutt,
+                onHjem = modell::tilForsiden,
             )
             else -> OppgaveSkjerm(
                 runde = runde,
                 inndata = modell.inndata,
                 onTast = modell::tast,
                 onSlett = modell::slett,
+                onVelg = modell::velg,
                 onHint = modell::visHint,
                 onSjekk = modell::sjekk,
                 onNeste = modell::neste,

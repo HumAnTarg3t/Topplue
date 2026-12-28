@@ -1,61 +1,85 @@
 package no.topplue.app
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.Nivaa
 
-private val innhold = mapOf(
-    Nivaa.EN to "Pluss og minus til 100, og gangetabellen",
-    Nivaa.TO to "Tresifrede tall, større gangestykker og deling",
-    Nivaa.TRE to "Desimaltall, tall nær 100 og deler av tall",
-)
+@Composable
+fun HjemSkjerm(onVelg: (Kategori) -> Unit) = Menyside {
+    Text(
+        "Topplue",
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.semantics { heading() },
+    )
+    Text(
+        "Hva vil du øve på?",
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.padding(top = 16.dp).semantics { heading() },
+    )
+    Kategori.entries.forEach { Menyknapp(it.navn, it.beskrivelse) { onVelg(it) } }
+}
 
 @Composable
-fun HjemSkjerm(onStart: (Nivaa) -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+fun NivaaSkjerm(kategori: Kategori, onStart: (Nivaa) -> Unit, onTilbake: () -> Unit) {
+    BackHandler(onBack = onTilbake)
+    Menyside {
+        // Flyttes ut så pilen, og ikke trykkflaten rundt, står på linje med teksten.
+        IconButton(onTilbake, Modifier.offset(x = (-12).dp)) {
+            Icon(painterResource(R.drawable.ic_tilbake), contentDescription = "Tilbake til forsiden")
+        }
         Text(
-            "Topplue",
+            kategori.navn,
             style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            "Hoderegning",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(top = 16.dp).semantics { heading() },
-        )
-        Text(
             "Ti oppgaver uten tidspress. Du kan få hint når du vil.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Nivaa.entries.forEach { nivaa -> NivaaKnapp(nivaa) { onStart(nivaa) } }
+        Nivaa.entries.forEach { Menyknapp("Nivå ${it.nummer}", kategori.innhold(it)) { onStart(it) } }
     }
 }
 
 @Composable
-private fun NivaaKnapp(nivaa: Nivaa, onClick: () -> Unit) {
+private fun Menyside(innhold: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = innhold,
+    )
+}
+
+@Composable
+private fun Menyknapp(tittel: String, tekst: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
@@ -63,8 +87,8 @@ private fun NivaaKnapp(nivaa: Nivaa, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text("Nivå ${nivaa.nummer}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Text(innhold.getValue(nivaa), style = MaterialTheme.typography.bodyMedium)
+            Text(tittel, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(tekst, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

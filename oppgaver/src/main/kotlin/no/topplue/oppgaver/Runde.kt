@@ -9,6 +9,7 @@ enum class Utfall { RIKTIG, RIKTIG_MED_HINT, GALT }
 
 /** Tilstanden i en runde. Uforanderlig: hver handling gir en ny runde. */
 data class Runde(
+    val kategori: Kategori,
     val nivaa: Nivaa,
     val oppgaver: List<Oppgave>,
     val utfall: List<Utfall> = emptyList(),
@@ -27,7 +28,7 @@ data class Runde(
     fun svar(tekst: String): Runde {
         if (besvart || ferdig) return this
         return when (val ny = oppgave.vurder(tekst)) {
-            Vurdering.IkkeEtTall -> copy(vurdering = ny)
+            Vurdering.Ufullstendig -> copy(vurdering = ny)
             Vurdering.Riktig -> copy(
                 vurdering = ny,
                 utfall = utfall + if (antallHint == 0) Utfall.RIKTIG else Utfall.RIKTIG_MED_HINT,
@@ -39,7 +40,7 @@ data class Runde(
     fun neste(): Runde = if (besvart) copy(vurdering = null, antallHint = 0) else this
 
     companion object {
-        fun hoderegning(nivaa: Nivaa, random: Random = Random.Default) =
-            Runde(nivaa, Hoderegning.lagRunde(nivaa, OPPGAVER_PER_RUNDE, random))
+        fun ny(kategori: Kategori, nivaa: Nivaa, random: Random = Random.Default) =
+            Runde(kategori, nivaa, kategori.lagOppgaver(nivaa, OPPGAVER_PER_RUNDE, random))
     }
 }

@@ -27,13 +27,16 @@ import no.topplue.oppgaver.Linje
 import no.topplue.oppgaver.Losning
 import no.topplue.oppgaver.Utfall
 
-/** Skjermlesere hopper ofte over regnetegn, så vi skriver dem ut som ord. */
+/** Skjermlesere hopper ofte over regnetegn og piler, så vi skriver dem ut som ord. */
 fun opplest(regning: String): String = regning
     .replace(" · ", " ganger ")
     .replace(" : ", " delt på ")
     .replace(" − ", " minus ")
     .replace(" + ", " pluss ")
     .replace(" = ", " er lik ")
+    .replace(" → ", ", så ")
+    .replace(", ?", ", og så?")
+    .replace("___", "tom plass")
 
 @Composable
 fun Regnestykke(tekst: String, stil: TextStyle, modifier: Modifier = Modifier) {
@@ -55,13 +58,13 @@ fun Boks(farge: Color, modifier: Modifier = Modifier, innhold: @Composable Colum
 fun Utregning(losning: Losning, sjekk: Linje?, modifier: Modifier = Modifier) {
     Boks(MaterialTheme.colorScheme.surface, modifier) {
         Text(losning.navn, style = MaterialTheme.typography.titleMedium)
-        losning.linjer.forEach { UtregningLinje(it) }
-        if (sjekk != null) UtregningLinje(sjekk, Modifier.padding(top = 8.dp))
+        losning.linjer.forEach { LinjeMedForklaring(it) }
+        if (sjekk != null) LinjeMedForklaring(sjekk, Modifier.padding(top = 8.dp))
     }
 }
 
 @Composable
-private fun UtregningLinje(linje: Linje, modifier: Modifier = Modifier) {
+fun LinjeMedForklaring(linje: Linje, modifier: Modifier = Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Regnestykke(linje.regning, MaterialTheme.typography.titleLarge)
         linje.forklaring?.let {

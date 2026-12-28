@@ -1,40 +1,81 @@
 package no.topplue.oppgaver
 
 import java.math.BigDecimal
+import kotlin.random.Random
 
 enum class Nivaa(val nummer: Int) { EN(1), TO(2), TRE(3) }
 
-/** Én linje i en utregning. [regning] er alltid en sann likhet, for eksempel «46 + 30 = 76». */
+/** Hvordan eleven svarer. Svaret er alltid en tekst, slik den skal vises på norsk. */
+sealed interface Svarform {
+    data object Tall : Svarform
+
+    data class Valg(val alternativer: List<String>) : Svarform
+
+    /** Svaret er ordene i riktig rekkefølge, satt sammen med [SKILLETEGN]. */
+    data class Rekkefolge(val ord: List<String>) : Svarform
+}
+
+const val SKILLETEGN = ", "
+
+/** Noe å se på sammen med hint 2. */
+sealed interface Figur {
+    /** Månedene i en sirkel, med [start] (0 er januar) uthevet. */
+    data class Maanedssirkel(val start: Int) : Figur
+
+    /** Et utsnitt av alfabetet, med [start] uthevet. */
+    data class Alfabetutsnitt(val bokstaver: String, val start: Char) : Figur
+}
+
+/** Én linje i en løsning. Er [regning] en likhet, skal den alltid være sann. */
 data class Linje(val regning: String, val forklaring: String? = null)
 
 /**
  * En måte å løse oppgaven på. Hint 1 er et spørsmål som peker mot metoden, hint 2 er første steg,
- * og hint 3 er hele utregningen i [linjer].
+ * og hint 3 er hele løsningen i [linjer].
  */
 data class Losning(
     val navn: String,
     val hint1: String,
     val hint2: String,
     val linjer: List<Linje>,
+    val figur: Figur? = null,
 )
 
-/** Et galt svar vi kjenner igjen, med forklaring på hva som trolig skjedde. */
-data class KjentFeil(val svar: BigDecimal, val forklaring: String)
+/** Et galt svar vi kjenner igjen, med forklaring på hva som er galt eller trolig skjedde. */
+data class KjentFeil(val svar: String, val forklaring: String) {
+    constructor(svar: BigDecimal, forklaring: String) : this(svar.norsk(), forklaring)
+}
 
 data class Oppgave(
     val type: String,
     val nivaa: Nivaa,
     val sporsmal: String,
-    val svar: BigDecimal,
+    val svar: String,
+    val form: Svarform,
     val losning: Losning,
     val andreMaater: List<Losning>,
-    val sjekk: Linje,
+    val sjekk: Linje?,
     val kjenteFeil: List<KjentFeil>,
-)
+    /** Kort beskjed over spørsmålet når det ikke forklarer seg selv. */
+    val instruks: String? = null,
+) {
+    /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare ordene er ulike. */
+    internal val noekkel: String
+        get() = sporsmal + ((form as? Svarform.Rekkefolge)?.ord?.sorted() ?: "")
+}
+
+/** Oppgaven med riktig svar, kort nok til en liste. */
+fun Oppgave.medSvar(): Linje = when (form) {
+    Svarform.Tall -> Linje(if (sporsmal.endsWith("?")) sporsmal.dropLast(1) + svar else "$sporsmal = $svar")
+    is Svarform.Valg -> Linje(svar, sporsmal)
+    is Svarform.Rekkefolge -> Linje(svar, "Alfabetisk rekkefølge")
+}
+
+internal typealias Oppgavelager = (Random) -> Oppgave
 
 /**
- * Setter sammen en oppgave. Fjerner kjente feil som er like det riktige svaret, og beholder den
- * første når to feil gir samme tall. Derfor skal den mest sannsynlige feilen stå først.
+ * Lager en oppgave med tall som svar. Fjerner kjente feil som er like det riktige svaret, og
+ * beholder den første når to feil gir samme tall. Den mest sannsynlige feilen skal derfor stå først.
  */
 internal fun oppgave(
     type: String,
@@ -44,15 +85,20 @@ internal fun oppgave(
     losninger: List<Losning>,
     sjekk: Linje,
     kjenteFeil: List<KjentFeil>,
+    instruks: String? = null,
 ): Oppgave = Oppgave(
     type = type,
     nivaa = nivaa,
     sporsmal = sporsmal,
-    svar = svar,
+    svar = svar.norsk(),
+    form = Svarform.Tall,
     losning = losninger.first(),
     andreMaater = losninger.drop(1),
     sjekk = sjekk,
     kjenteFeil = kjenteFeil
-        .filter { it.svar.compareTo(svar) != 0 && it.svar.signum() > 0 }
-        .distinctBy { it.svar.stripTrailingZeros() },
+        .filter { it.svar != svar.norsk() && it.svar != "0" && it.svar.first() != MINUS }
+        .distinctBy { it.svar },
+    instruks = instruks,
 )
+
+internal fun feil(svar: Int, forklaring: String) = KjentFeil(svar.norsk(), forklaring)

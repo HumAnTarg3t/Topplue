@@ -5,24 +5,11 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 /** Hoderegning etter kapittel 4 i docs/metodeguide.md. */
-object Hoderegning {
-    private val typer: Map<Nivaa, List<(Random) -> Oppgave>> = mapOf(
-        Nivaa.EN to listOf(::plussTil100, ::minusTil100, ::gangetabellen),
-        Nivaa.TO to listOf(::plussTresifret, ::minusTresifret, ::gangeTosifret, ::deling),
-        Nivaa.TRE to listOf(::plussDesimaltall, ::minusDesimaltall, ::gangeNaerHundre, ::delAvTall),
-    )
-
-    /** Lager en runde der oppgavetypene fordeles jevnt og samme spørsmål ikke kommer to ganger. */
-    fun lagRunde(nivaa: Nivaa, antall: Int, random: Random): List<Oppgave> {
-        val lagere = typer.getValue(nivaa)
-        val brukt = mutableSetOf<String>()
-        return List(antall) { nr ->
-            generateSequence { lagere[nr % lagere.size](random) }.first { brukt.add(it.sporsmal) }
-        }.shuffled(random)
-    }
-
-    internal fun typer(nivaa: Nivaa) = typer.getValue(nivaa)
-}
+internal val hoderegning: Map<Nivaa, List<Oppgavelager>> = mapOf(
+    Nivaa.EN to listOf(::plussTil100, ::minusTil100, ::gangetabellen),
+    Nivaa.TO to listOf(::plussTresifret, ::minusTresifret, ::gangeTosifret, ::deling),
+    Nivaa.TRE to listOf(::plussDesimaltall, ::minusDesimaltall, ::gangeNaerHundre, ::delAvTall),
+)
 
 // Pluss
 
@@ -709,11 +696,9 @@ private fun delAvTallOppgave(sporsmal: String, svar: BigDecimal, losning: Losnin
 
 // Hjelpere
 
-private fun Random.tall(omraade: IntRange, krav: (Int) -> Boolean): Int = omraade.filter(krav).random(this)
+internal fun Random.tall(omraade: IntRange, krav: (Int) -> Boolean): Int = omraade.filter(krav).random(this)
 
 private fun Int.tall(): BigDecimal = toBigDecimal()
-
-private fun feil(svar: Int, forklaring: String) = KjentFeil(svar.tall(), forklaring)
 
 private fun motsatt(regning: String) = Linje(regning, "Sjekk med motsatt regneart.")
 

@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -40,9 +41,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.ANTALL_HINT
+import no.topplue.oppgaver.Figur
+import no.topplue.oppgaver.Oppgave
 import no.topplue.oppgaver.Runde
+import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Vurdering
-import no.topplue.oppgaver.norsk
 
 @Composable
 fun OppgaveSkjerm(
@@ -50,6 +53,7 @@ fun OppgaveSkjerm(
     inndata: String,
     onTast: (Char) -> Unit,
     onSlett: () -> Unit,
+    onVelg: (String) -> Unit,
     onHint: () -> Unit,
     onSjekk: () -> Unit,
     onNeste: () -> Unit,
@@ -65,7 +69,14 @@ fun OppgaveSkjerm(
                 Text(if (runde.utfall.size == runde.oppgaver.size) "Se resultatet" else "Neste oppgave")
             }
         } else {
-            Svarkontroller(runde.antallHint, inndata, onTast, onSlett, onHint, onSjekk, modifier)
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HintOgSjekk(runde.antallHint, kanSjekke(runde.oppgave.form, inndata), onHint, onSjekk)
+                when (val form = runde.oppgave.form) {
+                    Svarform.Tall -> Talltaster(onTast, onSlett)
+                    is Svarform.Valg -> Alternativer(form.alternativer, valgt = inndata, onVelg)
+                    is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
+                }
+            }
         }
     }
 
@@ -101,33 +112,39 @@ private fun Innhold(runde: Runde, inndata: String, modifier: Modifier) {
         if (runde.antallHint in 1 until ANTALL_HINT && !runde.besvart) rulling.animateScrollTo(rulling.maxValue)
     }
     Column(modifier.verticalScroll(rulling), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Regnestykke(
-            runde.oppgave.sporsmal,
-            MaterialTheme.typography.displayMedium.copy(textAlign = TextAlign.Center),
-            Modifier.fillMaxWidth().padding(top = 16.dp),
-        )
+        Sporsmal(runde.oppgave)
         if (runde.besvart) Tilbakemelding(runde, inndata) else SvarOgHint(runde, inndata)
     }
 }
 
 @Composable
-private fun SvarOgHint(runde: Runde, inndata: String) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            contentDescription = if (inndata.isEmpty()) "Svaret ditt er tomt" else "Svaret ditt: $inndata"
-        },
-    ) {
-        Text(
-            inndata.ifEmpty { "Skriv svaret" },
-            style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
-            color = if (inndata.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(vertical = 8.dp),
-        )
+private fun Sporsmal(oppgave: Oppgave) {
+    val stil = MaterialTheme.typography
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        oppgave.instruks?.let {
+            Text(it, style = stil.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+        if (oppgave.form == Svarform.Tall) {
+            val stor = if (oppgave.sporsmal.length > 12) stil.headlineLarge else stil.displayMedium
+            Regnestykke(oppgave.sporsmal, stor.copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth())
+        } else {
+            Text(
+                oppgave.sporsmal,
+                style = stil.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
-    if (runde.vurdering == Vurdering.IkkeEtTall) {
+}
+
+@Composable
+private fun SvarOgHint(runde: Runde, inndata: String) {
+    val form = runde.oppgave.form
+    // I flervalg vises valget på knappene.
+    if (form !is Svarform.Valg) Svarfelt(inndata, form)
+    if (runde.vurdering == Vurdering.Ufullstendig) {
         Text(
             "Skriv ferdig tallet før du sjekker svaret.",
             color = MaterialTheme.colorScheme.error,
@@ -136,15 +153,43 @@ private fun SvarOgHint(runde: Runde, inndata: String) {
     }
     val losning = runde.oppgave.losning
     if (runde.antallHint >= 1) Hint(1, losning.hint1)
-    if (runde.antallHint >= 2) Hint(2, losning.hint2)
+    if (runde.antallHint >= 2) Hint(2, losning.hint2, losning.figur)
     if (runde.antallHint >= 3) Utregning(losning, sjekk = null)
 }
 
 @Composable
-private fun Hint(nummer: Int, tekst: String) {
+private fun Svarfelt(inndata: String, form: Svarform) {
+    val erTall = form == Svarform.Tall
+    val hoyde = with(LocalDensity.current) { MaterialTheme.typography.displaySmall.lineHeight.toDp() } + 16.dp
+    val stil = if (erTall && inndata.isNotEmpty()) MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum") else MaterialTheme.typography.titleLarge
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            contentDescription = if (inndata.isEmpty()) "Svaret ditt er tomt" else "Svaret ditt: $inndata"
+        },
+    ) {
+        Text(
+            inndata.ifEmpty { if (erTall) "Skriv svaret" else "Trykk på ordene i riktig rekkefølge" },
+            style = stil,
+            color = if (inndata.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            // Feltet er like høyt med og uten svar, så skjermen ikke hopper når eleven begynner å skrive.
+            modifier = Modifier.heightIn(min = hoyde).wrapContentHeight().padding(horizontal = 12.dp, vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun Hint(nummer: Int, tekst: String, figur: Figur? = null) {
     Boks(MaterialTheme.colorScheme.secondaryContainer, Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
         Text("Hint $nummer", style = MaterialTheme.typography.labelLarge)
-        Text(tekst, style = MaterialTheme.typography.bodyLarge)
+        Text(tekst, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { contentDescription = opplest(tekst) })
+        when (figur) {
+            is Figur.Maanedssirkel -> Maanedssirkel(figur.start)
+            is Figur.Alfabetutsnitt -> Alfabetutsnitt(figur)
+            null -> Unit
+        }
     }
 }
 
@@ -152,6 +197,7 @@ private fun Hint(nummer: Int, tekst: String) {
 private fun Tilbakemelding(runde: Runde, inndata: String) {
     val oppgave = runde.oppgave
     val galt = runde.vurdering as? Vurdering.Galt
+    val hva = if (oppgave.form is Svarform.Rekkefolge) "rekkefølge" else "svar"
     var visUtregning by rememberSaveable(runde.indeks) { mutableStateOf(galt != null) }
     var visAndre by rememberSaveable(runde.indeks) { mutableStateOf(false) }
 
@@ -160,7 +206,7 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Text(
-            if (galt == null) "Riktig! Svaret er ${oppgave.svar.norsk()}." else "Ikke helt. Riktig svar er ${oppgave.svar.norsk()}.",
+            if (galt == null) "Riktig! ${if (hva == "svar") "Svaret" else "Rekkefølgen"} er ${oppgave.svar}." else "Ikke helt. Riktig $hva er ${oppgave.svar}.",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
         )
@@ -177,62 +223,9 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
             TextButton({ visAndre = true }) { Text("Vis en annen måte") }
         }
     } else {
-        TextButton({ visUtregning = true }) { Text("Vis utregningen") }
+        TextButton({ visUtregning = true }) { Text(if (oppgave.form == Svarform.Tall) "Vis utregningen" else "Vis løsningen") }
     }
 }
-
-@Composable
-private fun Svarkontroller(
-    antallHint: Int,
-    inndata: String,
-    onTast: (Char) -> Unit,
-    onSlett: () -> Unit,
-    onHint: () -> Unit,
-    onSjekk: () -> Unit,
-    modifier: Modifier,
-) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onHint, Modifier.weight(1f).heightIn(min = 56.dp), enabled = antallHint < ANTALL_HINT) {
-                Text(
-                    when (antallHint) {
-                        0 -> "Hint"
-                        1 -> "Neste hint"
-                        2 -> "Vis løsningen"
-                        else -> "Ingen flere hint"
-                    },
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Button(onSjekk, Modifier.weight(1f).heightIn(min = 56.dp), enabled = inndata.isNotEmpty()) { Text("Sjekk svaret") }
-        }
-        for (rad in listOf("123", "456", "789")) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (tegn in rad) Tast({ onTast(tegn) }, Modifier.weight(1f)) { TastTekst(tegn.toString()) }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Tast({ onTast(',') }, Modifier.weight(1f).semantics { contentDescription = "Komma" }) { TastTekst(",") }
-            Tast({ onTast('0') }, Modifier.weight(1f)) { TastTekst("0") }
-            Tast(onSlett, Modifier.weight(1f)) { Icon(painterResource(R.drawable.ic_slett), contentDescription = "Slett siste tegn") }
-        }
-    }
-}
-
-@Composable
-private fun Tast(onClick: () -> Unit, modifier: Modifier, innhold: @Composable () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.heightIn(min = 52.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) { innhold() }
-    }
-}
-
-@Composable
-private fun TastTekst(tekst: String) = Text(tekst, style = MaterialTheme.typography.headlineSmall)
 
 @Composable
 private fun AvsluttDialog(onAvslutt: () -> Unit, onFortsett: () -> Unit) {

@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Utfall
-import no.topplue.oppgaver.norsk
+import no.topplue.oppgaver.medSvar
 
 @Composable
 fun OppsummeringSkjerm(runde: Runde, onNyRunde: () -> Unit, onHjem: () -> Unit) {
@@ -41,6 +41,7 @@ fun OppsummeringSkjerm(runde: Runde, onNyRunde: () -> Unit, onHjem: () -> Unit) 
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )
+        Text("${runde.kategori.navn}, nivå ${runde.nivaa.nummer}", style = MaterialTheme.typography.titleMedium)
         Fremdrift(runde.utfall, runde.oppgaver.size)
         Boks(MaterialTheme.colorScheme.surface) {
             Rad("Riktig uten hint", antall[Utfall.RIKTIG])
@@ -54,7 +55,7 @@ fun OppsummeringSkjerm(runde: Runde, onNyRunde: () -> Unit, onHjem: () -> Unit) 
                 modifier = Modifier.semantics { heading() },
             )
             Boks(MaterialTheme.colorScheme.surface) {
-                gale.forEach { Regnestykke("${it.sporsmal} = ${it.svar.norsk()}", MaterialTheme.typography.titleLarge) }
+                gale.forEach { LinjeMedForklaring(it.medSvar()) }
             }
         }
         Button(onNyRunde, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Ny runde på nivå ${runde.nivaa.nummer}") }
