@@ -75,6 +75,11 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             listOf("bokstavEtter" to "Bokstaven rett etter", "bokstavFoer" to "Bokstaven rett før"),
             listOf("bokstavFlereFram" to "Flere bokstaver fram", "sorterTreOrd" to "Sortere tre ord"),
             listOf("bokstavFlereTilbake" to "Flere bokstaver tilbake", "sorterMedNorskeBokstaver" to "Sortere med æ, ø og å"),
+        ) + typer(
+            Kategori.TRAFIKK,
+            listOf("regelEnkel" to "De viktigste reglene", "skiltBetydning" to "Vanlige skilt", "vikepliktTo" to "Vikeplikt med to biler"),
+            listOf("regelVidere" to "Parkering, buss og utkjørsler", "skiltGruppe" to "Skiltgrupper", "vikepliktAndre" to "Vikeplikt for gående, syklende og buss"),
+            listOf("regelForbi" to "Forbikjøring, lys og kjørefelt", "skiltRegel" to "Skilt og regel sammen", "vikepliktTre" to "Kryss med tre kjøretøy"),
         )
 
         private val etterId = alle.associateBy { it.id }

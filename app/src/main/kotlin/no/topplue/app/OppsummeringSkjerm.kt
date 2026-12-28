@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Nivaa
+import no.topplue.oppgaver.OKTFORDELING
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Utfall
 import no.topplue.oppgaver.medSvar
@@ -63,9 +64,14 @@ fun OppsummeringSkjerm(runde: Runde, nyeMerker: List<Merke>, nyeNivaaer: List<He
                 modifier = Modifier.semantics { heading() },
             )
             Boks(MaterialTheme.colorScheme.surface) {
-                gale.forEach { LinjeMedForklaring(it.medSvar()) }
+                for (oppgave in gale) {
+                    oppgave.bilde?.let { Bildevisning(it, hoyde = 130.dp) }
+                    LinjeMedForklaring(oppgave.medSvar())
+                }
             }
-            Text("Slike oppgaver kommer tilbake i dagens økt.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (runde.kategori == null || runde.kategori in OKTFORDELING) {
+                Text("Slike oppgaver kommer tilbake i dagens økt.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         val neste = nyeNivaaer.firstOrNull { it.kategori == runde.kategori }?.nivaa ?: runde.nivaa
         if (neste == null) {

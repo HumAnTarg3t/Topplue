@@ -41,17 +41,18 @@ fun OmAppenSkjerm(onTilbake: () -> Unit) {
             Bokstittel("Dette har vi bestemt selv")
             for (valg in EGNE_VALG) Text(valg, style = MaterialTheme.typography.bodyLarge)
         }
-        for ((navn, kilder) in kildeliste) Kildeboks(navn, kilder)
+        for ((navn, kilder, merknad) in kildeliste) Kildeboks(navn, kilder, merknad)
     }
 }
 
-/** Lenker til sider der brukeren kan sjekke det appen sier. */
+/** Lenker til sider der brukeren kan sjekke det appen sier. [merknad] er noe man bør vite om dem. */
 @Composable
-fun Kildeboks(tittel: String, kilder: List<Kilde>) {
+fun Kildeboks(tittel: String, kilder: List<Kilde>, merknad: String? = null) {
     val nettleser = LocalUriHandler.current
     var manglerNettleser by rememberSaveable(kilder) { mutableStateOf(false) }
     Boks(MaterialTheme.colorScheme.surface) {
         Bokstittel(tittel)
+        merknad?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         for (kilde in kilder) Column(
             Modifier
                 .fillMaxWidth()

@@ -157,7 +157,7 @@ class MatteTest {
             listOf("5 − 2x − 5 < 11 − 5", "−2x < 6", "(−2x)/(−2) > 6/(−2)", "x > −3"),
             matte(Nivaa.TRE, "5 − 2x < 11").losning.linjer.map { it.regning },
         )
-        val hverTekst = Kategori.entries.filter { it != Kategori.NORSK && it != Kategori.ENGELSK }.toTypedArray()
+        val hverTekst = (Kategori.entries - setOf(Kategori.NORSK, Kategori.ENGELSK, Kategori.TRAFIKK)).toTypedArray()
         hverOppgave(*hverTekst) { o -> for (t in o.tekster()) assertTrue("flytt over" !in t && "vekstfaktor" !in t && "låne" !in t, t) }
     }
 }

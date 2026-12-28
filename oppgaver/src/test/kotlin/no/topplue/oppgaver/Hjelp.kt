@@ -56,7 +56,7 @@ fun Oppgave.linjer() = losninger().flatMap { it.linjer } + listOfNotNull(sjekk)
 
 /** All tekst eleven kan få se i oppgaven. */
 fun Oppgave.tekster() = buildList {
-    add(sporsmal); instruks?.let(::add)
+    add(sporsmal); instruks?.let(::add); bilde?.let { add(it.beskrivelse) }
     losninger().forEach { add(it.navn); add(it.hint1); add(it.hint2) }
     linjer().forEach { add(it.regning); it.forklaring?.let(::add) }
     kjenteFeil.forEach { add(it.forklaring) }
@@ -80,6 +80,7 @@ private val likhet = """−?\d+(?:,\d+)?""".let { tall ->
 }
 
 private val brokstrek = Regex("""(\([^()]*\)|[\dx\u00A0]+)/(\([^()]*\)|\d+)""")
+private val skiltnummer = Regex("skilt \\d+\\.\\d+")
 private val feilTegn = Regex("""[×÷*/]|\d\.\d|\d%| - |-\d| {2}|null| [+−·:] −|−brøk|− \)|\(−? """)
 
 /** Alle regnestykker med svar i en tekst skal stemme. */
@@ -91,4 +92,4 @@ fun sjekkLikheter(tekst: String) {
 }
 
 /** Tekster skal bruke norske tegn, med riktige mellomrom. */
-fun sjekkTegn(tekst: String) = assertTrue(!feilTegn.containsMatchIn(tekst.replace(brokstrek, "brøk")), tekst)
+fun sjekkTegn(tekst: String) = assertTrue(!feilTegn.containsMatchIn(tekst.replace("km/t", "fart").replace(skiltnummer, "skilt").replace(brokstrek, "brøk")), tekst)

@@ -43,7 +43,14 @@ class KilderTest {
             assertTrue(oppgave.kilder.isNotEmpty())
             assertEquals(oppgave.kilder.size, oppgave.kilder.toSet().size)
             val oppslag = oppgave.oppslag
-            if (oppgave.type !in ORDTYPER) {
+            if (oppgave.oppgavetype.kategori == Kategori.TRAFIKK) {
+                // Trafikkoppgavene lenker til paragrafen, og den er nevnt i løsningen.
+                assertEquals(checkNotNull(oppslag), oppgave.kilder.first())
+                val paragraf = oppslag.navn.substringBefore(":")
+                assertTrue(oppgave.tekster().any { it.startsWith(paragraf) } || oppgave.svar == INGEN_VIKER || oppgave.type == "vikepliktTre", "$paragraf er ikke nevnt")
+                assertTrue(oppgave.kilder.none { it.navn.startsWith("Lovdata: ") }, "hele regelverket trengs ikke når vi lenker til paragrafen")
+                alle[oppslag.adresse] = oppslag.navn
+            } else if (oppgave.type !in ORDTYPER) {
                 assertNull(oppslag)
             } else if (oppslag != null) {
                 assertEquals(oppslag, oppgave.kilder.first())

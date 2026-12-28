@@ -145,8 +145,8 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
         if (nytt == null) historikk else historikk + Hendelse.NyttNivaa(dag, kategori, nytt)
     }
 
-    /** Oppgavetypene eleven øver på, med den som kommer først, øverst. */
-    fun repetisjoner(): List<Repetisjon> = gjennomgaaRepetisjoner().first.sortedBy { it.neste }
+    /** Oppgavetypene eleven øver på i dagens økt, med den som kommer først, øverst. */
+    fun repetisjoner(): List<Repetisjon> = gjennomgaaRepetisjoner().first.filter { it.type.kategori in OKTFORDELING }.sortedBy { it.neste }
 
     /** Hvor mange ganger en oppgavetype eleven hadde bommet på, har gått ut av repetisjonen. */
     internal fun ferdigOvd(): Int = gjennomgaaRepetisjoner().second

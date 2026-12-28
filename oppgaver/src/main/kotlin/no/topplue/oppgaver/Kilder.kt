@@ -32,6 +32,7 @@ private fun matematikksenteret(navn: String, side: String) = Kilde("Matematikkse
 private fun ndla(navn: String, side: String) = Kilde("NDLA: $navn", "https://ndla.no/$side")
 private fun snl(navn: String, side: String) = Kilde("Store norske leksikon: $navn", "https://snl.no/$side")
 private fun spraakraadet(navn: String, side: String) = Kilde("Språkrådet: $navn", "https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/$side/")
+private fun vegvesenet(navn: String, side: String) = Kilde("Statens vegvesen: $navn", "https://www.vegvesen.no/trafikkinformasjon/$side")
 private fun britishCouncil(navn: String, side: String) = Kilde("British Council: $navn", "https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/$side")
 
 private val REGNESTRATEGIER = matematikksenteret("Barns utvikling av regnestrategier", "2022-11/Barns%20utvikling%20av%20regnestrategier.pdf")
@@ -48,6 +49,13 @@ private val SUBSTANTIV = ndla("Nouns", "r/engelsk-sf/nouns/caa9f7306b")
 private val TELLELIGE = britishCouncil("Count nouns", "count-nouns")
 private val MAANED = snl("Måned", "m%C3%A5ned")
 private val NORSK_ALFABET = snl("Norsk alfabet", "norsk_alfabet")
+
+private val Regelverk.kilde: Kilde get() = Kilde("Lovdata: $navn", adresse)
+private val REGELVERKENE = Regelverk.entries.map { it.kilde }
+private val VIKEPLIKT = snl("Vikeplikt", "vikeplikt")
+/** Oversikten over reglene, med lenker til sidene om lys, kollektivfelt, rundkjøringer og de andre temaene. */
+private val TRAFIKKREGLER = vegvesenet("Trafikkregler", "trafikksikkerhet/trafikkregler/")
+private val TRAFIKKSKILT = vegvesenet("Trafikkskilt", "vei-og-skilt/trafikkskilt/")
 
 /** Etter [Oppgavetype.id]. En type som mangler her, stopper testene. */
 private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
@@ -128,13 +136,23 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "sorterTreOrd" to listOf(NORSK_ALFABET),
     "bokstavFlereTilbake" to listOf(NORSK_ALFABET),
     "sorterMedNorskeBokstaver" to listOf(NORSK_ALFABET),
+
+    "regelEnkel" to listOf(Regelverk.TRAFIKKREGLENE.kilde, Regelverk.VEGTRAFIKKLOVEN.kilde, TRAFIKKREGLER),
+    "skiltBetydning" to listOf(Regelverk.SKILTFORSKRIFTEN.kilde, TRAFIKKSKILT),
+    "vikepliktTo" to listOf(Regelverk.TRAFIKKREGLENE.kilde, VIKEPLIKT),
+    "regelVidere" to listOf(Regelverk.TRAFIKKREGLENE.kilde, TRAFIKKREGLER),
+    "skiltGruppe" to listOf(Regelverk.SKILTFORSKRIFTEN.kilde, TRAFIKKSKILT),
+    "vikepliktAndre" to listOf(Regelverk.TRAFIKKREGLENE.kilde, VIKEPLIKT),
+    "regelForbi" to listOf(Regelverk.TRAFIKKREGLENE.kilde, TRAFIKKREGLER),
+    "skiltRegel" to listOf(Regelverk.SKILTFORSKRIFTEN.kilde, Regelverk.TRAFIKKREGLENE.kilde, TRAFIKKSKILT),
+    "vikepliktTre" to listOf(Regelverk.TRAFIKKREGLENE.kilde, VIKEPLIKT),
 )
 
 val Oppgavetype.kilder: List<Kilde> get() = PER_TYPE.getValue(id)
 
-/** Oppslaget på ordet først, og så sidene om metoden eller regelen. Forsiden til ordboka trengs bare når ordet ikke har et oppslag. */
+/** Oppslaget på ordet eller paragrafen først, og så sidene om metoden eller regelen. Forsiden til ordboka eller hele regelverket trengs bare uten et oppslag. */
 val Oppgave.kilder: List<Kilde>
-    get() = listOfNotNull(oppslag) + oppgavetype.kilder.filter { oppslag == null || !oppslag.adresse.startsWith(it.adresse) }
+    get() = listOfNotNull(oppslag) + oppgavetype.kilder.filter { oppslag == null || !oppslag.adresse.startsWith(it.adresse) && it !in REGELVERKENE }
 
 val sudokukilder: List<Kilde> = listOf(
     matematikkOrg("Sudoku: Tips og strategier", "sudoku/tips_0.html"),
@@ -164,12 +182,16 @@ private val ordlister = listOf(
     Kilde("Språkbanken: NB Uttale. Lisens: CC0", "https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-79/"),
 )
 
-/** Kildene til én del av appen. */
-data class Kildegruppe(val navn: String, val kilder: List<Kilde>)
+/** Kildene til én del av appen. [merknad] er noe man bør vite før man stoler på dem. */
+data class Kildegruppe(val navn: String, val kilder: List<Kilde>, val merknad: String? = null)
+
+/** Regler endrer seg. Det gjør ikke gangetabellen. */
+val Kategori.kildemerknad: String?
+    get() = if (this == Kategori.TRAFIKK) "Vi sjekket reglene på Lovdata $REGLER_SJEKKET. De kan være endret siden da. Appen er repetisjon, og ikke føreropplæring." else null
 
 /** Alle kildene i appen, hver av dem én gang i gruppa. */
 val kildeliste: List<Kildegruppe> =
-    Kategori.entries.map { kategori -> Kildegruppe(kategori.navn, Oppgavetype.alle.filter { it.kategori == kategori }.flatMap { it.kilder }.distinct()) } +
+    Kategori.entries.map { kategori -> Kildegruppe(kategori.navn, Oppgavetype.alle.filter { it.kategori == kategori }.flatMap { it.kilder }.distinct(), kategori.kildemerknad) } +
         Kildegruppe("Sudoku", sudokukilder) +
         Kildegruppe("Bevegelse", Ovelsestype.entries.flatMap { it.kilder }.distinct()) +
         Kildegruppe("Ordlister vi har kontrollert ordene mot", ordlister)
@@ -182,4 +204,5 @@ val EGNE_VALG = listOf(
     "Når en oppgave du har bommet på, kommer tilbake.",
     "Tallrekkene med to regler på skift.",
     "Hvor mange ganger du gjør hver øvelse.",
+    "Tegningene av skilt og kryss. Skiltene er tegnet etter bildene i skiltforskriften, men små detaljer kan være annerledes.",
 )

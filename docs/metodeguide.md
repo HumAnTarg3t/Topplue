@@ -548,7 +548,42 @@ Mangler én bokstav, er én for mye, er én feil eller har to byttet plass, sier
 
 Åtte oversettelser er vurdert for hånd, fordi Wiktionary mangler ordet eller har det under en annen form. De står i skriptet.
 
-## 15. Hva læreplanen sier
+## 15. Trafikkregler
+
+Reglene gjelder den som kjører motorkjøretøy. Vi sjekket dem på Lovdata 28. desember 2026. Da var trafikkreglene sist endret 1. juli 2022, og skiltforskriften 12. august 2026. [52][53]
+
+### Hvem skal vike?
+
+Appen spør i samme rekkefølge hver gang:
+1. **Møtes sporene?** Gjør de ikke det, trenger ingen å vike.
+2. **Er det skilt?** Den som har skiltet *Vikeplikt*, viker for trafikken fra begge sider på vegen som krysser. Skilt gjelder foran regelen om høyre. [52, § 3][53, § 6]
+3. **Hvem har den andre på høyre side?** Den skal vike. Det gjelder også den som svinger til venstre foran en som kommer imot. [52, § 7 nr. 2]
+
+| Situasjon | Hvem viker | Regel |
+|---|---|---|
+| Begge kommer mot hverandre og skal til venstre | Ingen, de svinger foran hverandre | § 6 nr. 4 |
+| Noen svinger, og en gående eller syklende skal rett fram | Den som svinger | § 7 nr. 3 |
+| Noen kjører ut fra parkeringsplass, bensinstasjon, eiendom eller gårdsveg | Den som kjører ut | § 7 nr. 4 |
+| Buss blinker for å kjøre ut fra holdeplass | Bilen når fartsgrensen er 60 eller lavere, ellers bussen | § 7 nr. 4 og 5 |
+| En del av vegen er sperret | Den som har sperringen på sin side | § 7 nr. 6 |
+| Gående i gangfelt eller på veg ut i det, uten trafikklys | Bilen | § 9 nr. 2 |
+
+- **Navn:** Bilene heter A, B og C, og teksten bruker de samme navnene. Bil A er alltid blå og kommer nedenfra.
+- **Hvem som kommer først fram,** har ikke noe å si. Det er et eget galt svar med egen forklaring.
+- **Tre kjøretøy:** Løsningen viser rekkefølgen, én linje for hvert kjøretøy. Kryss der alle må vente på hverandre, blir ikke brukt.
+- **Ordet «veg»:** Vi skriver *veg* og ikke *vei*, som i forskriftene. Begge er riktig bokmål.
+
+### Skilt
+
+Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjørsskilt, forbudsskilt, påbudsskilt og opplysningsskilt. [53, § 4, § 6, § 8, § 10 og § 12][54]
+
+### Valg vi har tatt ⚠️ (vårt valg)
+
+- Trafikkregler er ikke med i dagens økt, fordi appen også er for barn.
+- Tegningene er våre egne. Fargene og detaljene kan avvike litt fra de offisielle skiltene.
+- Appen er repetisjon, og ikke føreropplæring. Det står ved kildene.
+
+## 16. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -565,13 +600,14 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Funksjoner | 8. | Ikke i versjon 1 |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 16. Det vi ikke har sjekket
+## 17. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
 - En lærer på ungdomstrinnet bør lese gjennom hintene før appen slippes.
 - Grensene for å gå opp og ned et nivå, og dagene før en oppgave kommer tilbake (1, 3 og 7), er vårt valg. De er ikke hentet fra skolen eller fra forskning.
 - En fysioterapeut eller kroppsøvingslærer bør se på øvelsene og tegningene før appen slippes.
+- En trafikklærer bør lese gjennom trafikkoppgavene før appen slippes.
 
 ## Kilder
 
@@ -644,3 +680,8 @@ Lest 28. desember 2026.
 49. Store norske leksikon, Norsk alfabet: https://snl.no/norsk_alfabet
 50. British Council, Irregular verbs: https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/irregular-verbs
 51. Språkbanken, Norsk ordbank – bokmål (CC BY): https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-110/ og NB Uttale (CC0): https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-79/
+52. Lovdata, Trafikkreglene: https://lovdata.no/forskrift/1986-03-21-747
+53. Lovdata, Skiltforskriften: https://lovdata.no/forskrift/2005-10-07-1219
+54. Statens vegvesen, Trafikkskilt: https://www.vegvesen.no/trafikkinformasjon/vei-og-skilt/trafikkskilt/
+55. Lovdata, Vegtrafikkloven, § 6 om fartsgrensene 50 og 80 km/t: https://lovdata.no/lov/1965-06-18-4
+56. Statens vegvesen, Trafikkregler: https://www.vegvesen.no/trafikkinformasjon/trafikksikkerhet/trafikkregler/

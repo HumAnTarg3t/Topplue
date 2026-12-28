@@ -3,7 +3,7 @@ package no.topplue.oppgaver
 import java.time.LocalDate
 import kotlin.random.Random
 
-/** Hvor mange oppgaver dagens økt har fra hver kategori. */
+/** Hvor mange oppgaver dagens økt har fra hver kategori. Trafikkregler er for den som kjører, så dem velger man selv. */
 val OKTFORDELING: Map<Kategori, Int> = linkedMapOf(
     Kategori.MATTE to 2,
     Kategori.HODEREGNING to 2,

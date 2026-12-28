@@ -71,6 +71,15 @@ enum class Kategori(
         ),
         alfabet,
     ),
+    TRAFIKK(
+        "Trafikkregler", "Regler, skilt og vikeplikt for deg som kjører",
+        mapOf(
+            Nivaa.EN to "De viktigste reglene, vanlige skilt og to biler i et kryss",
+            Nivaa.TO to "Parkering, buss, skiltgrupper og vikeplikt for gående",
+            Nivaa.TRE to "Forbikjøring, underskilt og tre kjøretøy i et kryss",
+        ),
+        trafikk,
+    ),
     ;
 
     fun innhold(nivaa: Nivaa): String = innhold.getValue(nivaa)

@@ -73,11 +73,13 @@ data class Oppgave(
     val instruks: String? = null,
     /** Arket eleven regner på når oppgaven er for stor for hodet. */
     val ark: Ark? = null,
-    /** Ordboka på det ordet oppgaven handler om. */
+    /** Ordboka på det ordet oppgaven handler om, eller paragrafen svaret bygger på. */
     val oppslag: Kilde? = null,
+    /** Skiltet eller krysset spørsmålet handler om. */
+    val bilde: Bilde? = null,
 ) {
-    /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene er ulike. */
-    internal val noekkel: String get() = "$sporsmal $svar"
+    /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene eller bildet er ulike. */
+    internal val noekkel: String get() = "$sporsmal $svar ${bilde?.beskrivelse.orEmpty()}"
 
     /** Et svar slik det skal vises, med «x =», enhet eller hermetegn. */
     fun vis(svar: String): String = when {
@@ -86,6 +88,9 @@ data class Oppgave(
         else -> svar
     }
 }
+
+/** Om svarene man velger mellom, er hele setninger eller fraser med stor forbokstav, som «Du skal vike». */
+val Oppgave.svarErSetning: Boolean get() = form is Svarform.Valg && form.alternativer.any { it.length > 1 && it.first().isUpperCase() }
 
 /** Oppgaven med riktig svar, kort nok til en liste. */
 fun Oppgave.medSvar(): Linje = when (form) {

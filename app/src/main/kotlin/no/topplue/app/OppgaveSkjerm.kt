@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.ANTALL_HINT
 import no.topplue.oppgaver.Arkutregning
 import no.topplue.oppgaver.Figur
@@ -50,8 +51,10 @@ import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
+import no.topplue.oppgaver.kildemerknad
 import no.topplue.oppgaver.kilder
 import no.topplue.oppgaver.oppgavetype
+import no.topplue.oppgaver.svarErSetning
 
 @Composable
 fun OppgaveSkjerm(
@@ -71,7 +74,10 @@ fun OppgaveSkjerm(
     if (visAvslutt) AvsluttDialog(onAvslutt = onAvslutt, onFortsett = { visAvslutt = false })
 
     val utregning = runde.utregning?.takeIf { !runde.besvart }
-    val kontroller = @Composable { modifier: Modifier ->
+    val valg = (runde.oppgave.form as? Svarform.Valg)?.alternativer.orEmpty()
+    // Trafikkoppgavene har bilder og lange svar. Der ruller svarene sammen med spørsmålet, og bare knappene står fast.
+    val rullendeValg = !runde.besvart && runde.oppgave.oppgavetype.kategori == Kategori.TRAFIKK
+    val kontroller = @Composable { modifier: Modifier, medValg: Boolean ->
         if (runde.besvart) {
             Button(onNeste, modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(if (runde.utfall.size == runde.oppgaver.size) "Se resultatet" else "Neste oppgave")
@@ -92,7 +98,7 @@ fun OppgaveSkjerm(
                 when (val form = runde.oppgave.form) {
                     is Svarform.Tall -> Talltaster(form.ekstratast, onTast, onSlett)
                     is Svarform.Tekst -> Bokstavtaster(onTast, onSlett)
-                    is Svarform.Valg -> Alternativer(form.alternativer, valgt = inndata, onVelg)
+                    is Svarform.Valg -> if (medValg) Alternativer(form.alternativer, valgt = inndata, onVelg)
                     is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
                     // Ulikheter skrives på et linjeark.
                     Svarform.Ulikhet -> Unit
@@ -101,12 +107,12 @@ fun OppgaveSkjerm(
         }
     }
 
-    val innhold = @Composable { modifier: Modifier ->
+    val innhold = @Composable { modifier: Modifier, medValg: Boolean ->
         val uferdig = runde.vurdering == Vurdering.Ufullstendig
         when (utregning) {
             is Arkutregning -> Regneark(utregning, uferdig, onRute = { rute -> onRegn { (it as Arkutregning).trykk(rute) } }, modifier)
             is Linjeutregning -> Regnelinjer(utregning, runde.oppgave.instruks, uferdig, onLinje = { nr -> onRegn { (it as Linjeutregning).velg(nr) } }, modifier)
-            null -> Innhold(runde, inndata, modifier)
+            null -> Innhold(runde, inndata, modifier) { if (medValg) Alternativer(valg, valgt = inndata, onVelg) }
         }
     }
 
@@ -125,13 +131,13 @@ fun OppgaveSkjerm(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (maxWidth > maxHeight) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    innhold(Modifier.weight(1f).fillMaxHeight())
-                    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { kontroller(Modifier) }
+                    innhold(Modifier.weight(1f).fillMaxHeight(), false)
+                    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { kontroller(Modifier, true) }
                 }
             } else {
                 Column {
-                    innhold(Modifier.weight(1f).fillMaxWidth())
-                    kontroller(Modifier.padding(top = 8.dp))
+                    innhold(Modifier.weight(1f).fillMaxWidth(), rullendeValg)
+                    kontroller(Modifier.padding(top = 8.dp), !rullendeValg)
                 }
             }
         }
@@ -139,7 +145,7 @@ fun OppgaveSkjerm(
 }
 
 @Composable
-private fun Innhold(runde: Runde, inndata: String, modifier: Modifier) {
+private fun Innhold(runde: Runde, inndata: String, modifier: Modifier, valg: @Composable () -> Unit) {
     val rulling = rememberScrollState()
     LaunchedEffect(runde.indeks, runde.besvart) { rulling.scrollTo(0) }
     LaunchedEffect(runde.antallHint, rulling.maxValue) {
@@ -147,9 +153,14 @@ private fun Innhold(runde: Runde, inndata: String, modifier: Modifier) {
     }
     Column(modifier.verticalScroll(rulling), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Sporsmal(runde.oppgave)
-        if (runde.besvart) Tilbakemelding(runde, inndata) else SvarOgHint(runde, inndata)
+        if (runde.besvart) Tilbakemelding(runde, inndata) else {
+            valg()
+            SvarOgHint(runde, inndata)
+        }
     }
 }
+
+private const val MAKS_STORT_SPORSMAL = 60
 
 @Composable
 private fun Sporsmal(oppgave: Oppgave) {
@@ -158,7 +169,8 @@ private fun Sporsmal(oppgave: Oppgave) {
         oppgave.instruks?.let {
             Text(it, style = stil.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
-        if (oppgave.form is Svarform.Tall || oppgave.instruks != null) {
+        oppgave.bilde?.let { Bildevisning(it) }
+        if (oppgave.form is Svarform.Tall || oppgave.instruks != null && oppgave.bilde == null) {
             val stor = when (oppgave.sporsmal.length) {
                 in 0..12 -> stil.displayMedium
                 in 13..24 -> stil.headlineLarge
@@ -168,7 +180,8 @@ private fun Sporsmal(oppgave: Oppgave) {
         } else {
             Text(
                 oppgave.sporsmal,
-                style = stil.headlineMedium,
+                // Spørsmål med bilde eller mye tekst trenger plassen til noe annet enn store bokstaver.
+                style = if (oppgave.bilde == null && oppgave.sporsmal.length <= MAKS_STORT_SPORSMAL) stil.headlineMedium else stil.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -246,14 +259,20 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
         if (galt == null) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer,
         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        val fasit = oppgave.vis(oppgave.svar)
+        // Et svar som er en egen setning, står etter kolon og får bare ett punktum.
+        val kolon = if (oppgave.svarErSetning) ":" else ""
+        val vis = { svar: String -> oppgave.vis(svar).removeSuffix(".") }
         MatteTekst(
-            if (galt == null) "Riktig! ${if (hva == "svar") "Svaret" else "Rekkefølgen"} er $fasit." else "Ikke helt. Riktig $hva er $fasit.",
+            when {
+                galt != null -> "Ikke helt. Riktig $hva er$kolon ${vis(oppgave.svar)}."
+                oppgave.svarErSetning -> "Riktig! ${vis(oppgave.svar)}."
+                else -> "Riktig! ${if (hva == "svar") "Svaret" else "Rekkefølgen"} er ${vis(oppgave.svar)}."
+            },
             MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
         )
         (runde.vurdering as? Vurdering.Riktig)?.merknad?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
         if (galt != null) {
-            MatteTekst("Du svarte ${oppgave.vis(inndata)}.", MaterialTheme.typography.bodyLarge)
+            MatteTekst("Du svarte$kolon ${vis(inndata)}.", MaterialTheme.typography.bodyLarge)
             galt.forklaring?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
         }
     }
@@ -275,7 +294,7 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
     } else {
         TextButton({ visUtregning = true }) { Text(if (oppgave.form is Svarform.Tall && egen == null) "Vis utregningen" else "Vis løsningen") }
     }
-    Kildeboks("Sjekk selv", oppgave.kilder)
+    Kildeboks("Sjekk selv", oppgave.kilder, oppgave.oppgavetype.kategori.kildemerknad)
 }
 
 @Composable

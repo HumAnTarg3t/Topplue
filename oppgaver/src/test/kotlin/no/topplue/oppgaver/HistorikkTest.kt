@@ -239,12 +239,12 @@ class HistorikkTest {
     @Test
     fun `nivaaet finner eleven etter noen uker`() {
         val flink = spill(14, 1) { _, _ -> true }
-        assertTrue(Kategori.entries.all { flink.nivaa(it) == Nivaa.TRE } && flink.repetisjoner().isEmpty())
+        assertTrue(OKTFORDELING.keys.all { flink.nivaa(it) == Nivaa.TRE } && flink.repetisjoner().isEmpty())
         val strever = spill(14, 2) { _, _ -> false }
         assertTrue(Kategori.entries.all { strever.nivaa(it) == Nivaa.EN })
         // Klarer alt på nivå 1 og 2, men ikke på nivå 3: går mellom nivå 2 og 3.
         val midt = spill(60, 3) { type, _ -> type.nivaa != Nivaa.TRE }
-        for (k in Kategori.entries) assertTrue(midt.nivaa(k) != Nivaa.EN, k.navn)
+        for (k in OKTFORDELING.keys) assertTrue(midt.nivaa(k) != Nivaa.EN, k.navn)
         // Det man lærer seg, går ut av repetisjonen.
         var laert = spill(10, 4) { _, random -> random.nextInt(3) > 0 }
         assertNotNull(laert.repetisjoner().firstOrNull())

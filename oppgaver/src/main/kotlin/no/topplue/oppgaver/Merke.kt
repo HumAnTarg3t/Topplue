@@ -72,11 +72,11 @@ private fun oving() = "Øving".let { gruppe ->
 
 private val kategorisymbol = mapOf(
     Kategori.MATTE to "√", Kategori.HODEREGNING to "1 + 1", Kategori.TALLREKKER to "1 2 3",
-    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.ALFABET to "ABC",
+    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.ALFABET to "ABC", Kategori.TRAFIKK to "STOP",
 )
 
 /** Alle eller nesten alle oppgavene her har to til fire alternativer. Da må rekken være så lang at det ikke nytter å gjette. */
-private val KAN_GJETTES = setOf(Kategori.NORSK, Kategori.MAANEDER)
+private val KAN_GJETTES = setOf(Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAFIKK)
 
 /** Å velge et vanskelig nivå selv er ikke nok. Klarer man nivå 3, har man også vist at man kan nivå 2. */
 private fun mestring() = "Mestring".let { gruppe ->
