@@ -7,13 +7,17 @@ enum class Nivaa(val nummer: Int) { EN(1), TO(2), TRE(3) }
 
 /** Hvordan eleven svarer. Svaret er alltid en tekst, slik den skal vises på norsk. */
 sealed interface Svarform {
-    data object Tall : Svarform
+    /** [foran] og [bak] vises sammen med svaret, for eksempel «x = 5» og «204 kr». */
+    data class Tall(val ekstratast: Ekstratast = Ekstratast.KOMMA, val foran: String = "", val bak: String = "") : Svarform
 
     data class Valg(val alternativer: List<String>) : Svarform
 
     /** Svaret er ordene i riktig rekkefølge, satt sammen med [SKILLETEGN]. */
     data class Rekkefolge(val ord: List<String>) : Svarform
 }
+
+/** Tasten til venstre for 0. Den følger oppgavetypen, så den ikke røper om akkurat dette svaret er negativt. */
+enum class Ekstratast(val tegn: Char) { KOMMA(','), MINUS(no.topplue.oppgaver.MINUS), BROK('/') }
 
 const val SKILLETEGN = ", "
 
@@ -39,6 +43,8 @@ data class Losning(
     val hint2: String,
     val linjer: List<Linje>,
     val figur: Figur? = null,
+    /** Skriftlig oppstilling, rad for rad. En rad med bare «-» og mellomrom er en strek. */
+    val oppstilling: List<String> = emptyList(),
 )
 
 /** Et galt svar vi kjenner igjen, med forklaring på hva som er galt eller trolig skjedde. */
@@ -58,15 +64,23 @@ data class Oppgave(
     val kjenteFeil: List<KjentFeil>,
     /** Kort beskjed over spørsmålet når det ikke forklarer seg selv. */
     val instruks: String? = null,
+    /** Rutearket eleven regner på når oppgaven er for stor for hodet. */
+    val ark: Ruteark? = null,
 ) {
-    /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare ordene er ulike. */
-    internal val noekkel: String
-        get() = sporsmal + ((form as? Svarform.Rekkefolge)?.ord?.sorted() ?: "")
+    /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene er ulike. */
+    internal val noekkel: String get() = "$sporsmal $svar"
+
+    /** Et svar slik det skal vises, med «x =» eller enhet. */
+    fun vis(svar: String): String = if (form is Svarform.Tall) form.foran + svar + form.bak else svar
 }
 
 /** Oppgaven med riktig svar, kort nok til en liste. */
 fun Oppgave.medSvar(): Linje = when (form) {
-    Svarform.Tall -> Linje(if (sporsmal.endsWith("?")) sporsmal.dropLast(1) + svar else "$sporsmal = $svar")
+    is Svarform.Tall -> when {
+        vis(svar) != svar -> Linje(vis(svar), sporsmal)
+        sporsmal.endsWith("?") -> Linje(sporsmal.dropLast(1) + svar)
+        else -> Linje("$sporsmal = $svar")
+    }
     is Svarform.Valg -> Linje(svar, sporsmal)
     is Svarform.Rekkefolge -> Linje(svar, "Alfabetisk rekkefølge")
 }
@@ -74,9 +88,36 @@ fun Oppgave.medSvar(): Linje = when (form) {
 internal typealias Oppgavelager = (Random) -> Oppgave
 
 /**
- * Lager en oppgave med tall som svar. Fjerner kjente feil som er like det riktige svaret, og
- * beholder den første når to feil gir samme tall. Den mest sannsynlige feilen skal derfor stå først.
+ * Lager en oppgave med tall eller brøk som svar. Fjerner kjente feil som er like det riktige svaret,
+ * og beholder den første når to feil gir samme tall. Den mest sannsynlige feilen skal derfor stå først.
  */
+internal fun oppgave(
+    type: String,
+    nivaa: Nivaa,
+    sporsmal: String,
+    svar: String,
+    losninger: List<Losning>,
+    sjekk: Linje?,
+    kjenteFeil: List<KjentFeil>,
+    instruks: String? = null,
+    form: Svarform.Tall = Svarform.Tall(),
+): Oppgave = Oppgave(
+    type = type,
+    nivaa = nivaa,
+    sporsmal = sporsmal,
+    svar = svar,
+    form = form,
+    losning = losninger.first(),
+    andreMaater = losninger.drop(1),
+    sjekk = sjekk,
+    kjenteFeil = kjenteFeil
+        // Uten minustast kan eleven ikke skrive negative svar.
+        .filter { form.ekstratast == Ekstratast.MINUS || (it.svar != "0" && it.svar.first() != MINUS) }
+        .filter { lesBrok(it.svar) != lesBrok(svar) }
+        .distinctBy { lesBrok(it.svar) },
+    instruks = instruks,
+)
+
 internal fun oppgave(
     type: String,
     nivaa: Nivaa,
@@ -86,18 +127,29 @@ internal fun oppgave(
     sjekk: Linje,
     kjenteFeil: List<KjentFeil>,
     instruks: String? = null,
+): Oppgave = oppgave(type, nivaa, sporsmal, svar.norsk(), losninger, sjekk, kjenteFeil, instruks, Svarform.Tall())
+
+/** Lager en flervalgsoppgave av riktig svar og gale alternativer med forklaring. */
+internal fun flervalg(
+    type: String,
+    nivaa: Nivaa,
+    sporsmal: String,
+    svar: String,
+    gale: List<KjentFeil>,
+    losning: Losning,
+    random: Random,
+    sjekk: Linje? = null,
+    instruks: String? = null,
 ): Oppgave = Oppgave(
     type = type,
     nivaa = nivaa,
     sporsmal = sporsmal,
-    svar = svar.norsk(),
-    form = Svarform.Tall,
-    losning = losninger.first(),
-    andreMaater = losninger.drop(1),
+    svar = svar,
+    form = Svarform.Valg((gale.map { it.svar } + svar).shuffled(random)),
+    losning = losning,
+    andreMaater = emptyList(),
     sjekk = sjekk,
-    kjenteFeil = kjenteFeil
-        .filter { it.svar != svar.norsk() && it.svar != "0" && it.svar.first() != MINUS }
-        .distinctBy { it.svar },
+    kjenteFeil = gale,
     instruks = instruks,
 )
 

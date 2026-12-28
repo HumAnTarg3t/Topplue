@@ -48,7 +48,7 @@ class TallrekkerTest {
         val regel = Regex("""tall nummer n er (.+?)\.""").find(oppgave.sjekk!!.forklaring!!)?.groupValues?.get(1)
         if (oppgave.type.startsWith("fastHopp")) {
             val tall = oppgave.sporsmal.removeSuffix("?").split(", ").filter { it.isNotEmpty() } + oppgave.svar
-            tall.forEachIndexed { i, t -> assertEquals(t, regnUt(regel!!.replace("n", "${i + 1}")).norsk()) }
+            tall.forEachIndexed { i, t -> assertEquals(t, regnUt(regel!!.replace("n", "${i + 1}")).t.toString()) }
         }
     }
 

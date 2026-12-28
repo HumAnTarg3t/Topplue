@@ -5,10 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import no.topplue.oppgaver.Kategori
+import no.topplue.oppgaver.MINUS
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.SKILLETEGN
 import no.topplue.oppgaver.Svarform
+import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
 
 private const val MAKS_TEGN = 8
@@ -46,7 +48,10 @@ class RundeViewModel : ViewModel() {
 
     fun tast(tegn: Char) = endreInndata { gammel ->
         when {
+            // Minus kan trykkes når som helst, og et trykk til tar det bort.
+            tegn == MINUS -> if (gammel.startsWith(MINUS)) gammel.drop(1) else "$MINUS$gammel"
             gammel.length >= MAKS_TEGN -> gammel
+            tegn == '/' && (gammel.isEmpty() || '/' in gammel) -> gammel
             tegn == ',' && ',' in gammel -> gammel
             tegn == ',' && gammel.isEmpty() -> "0,"
             gammel == "0" && tegn != ',' -> tegn.toString()
@@ -66,6 +71,12 @@ class RundeViewModel : ViewModel() {
     }
 
     fun visHint() = endreRunde(Runde::visHint)
+
+    /** Endrer rutearket. Svaret på arket er alltid det som sjekkes. */
+    fun regn(handling: (Utregning) -> Utregning) {
+        endreRunde { it.regn(handling) }
+        endreInndata { runde?.utregning?.svar ?: it }
+    }
 
     fun sjekk() = endreRunde { it.svar(inndata) }
 

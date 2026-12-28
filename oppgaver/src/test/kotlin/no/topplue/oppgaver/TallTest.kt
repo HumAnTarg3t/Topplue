@@ -16,6 +16,14 @@ class TallTest {
     }
 
     @Test
+    fun `leser broeker og forkorter dem`() {
+        assertEquals("1/2", lesBrok("6/12").toString())
+        assertEquals(lesBrok("0,5"), lesBrok("1/2"))
+        assertEquals("−3", lesBrok("−3").toString())
+        for (ugyldig in listOf("3/", "/4", "3/0", "1/2/3", "")) assertNull(lesBrok(ugyldig), ugyldig)
+    }
+
+    @Test
     fun `leser tall slik eleven skriver dem`() {
         assertEquals("2.5".toBigDecimal(), lesTall("2,5"))
         assertEquals("2.5".toBigDecimal(), lesTall(" 2.5 "))

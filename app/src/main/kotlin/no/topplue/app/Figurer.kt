@@ -1,11 +1,16 @@
 package no.topplue.app
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,9 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -82,6 +90,29 @@ fun Maanedssirkel(start: Int, modifier: Modifier = Modifier) {
                 del.place((x - del.width / 2.0).roundToInt(), (y - del.height / 2.0).roundToInt())
             }
             alle.last().let { it.place((midtX - it.width / 2.0).roundToInt(), (hoyde - it.height) / 2) }
+        }
+    }
+}
+
+/** Skriftlig oppstilling. Alle tegn er like brede, så sifrene står under hverandre. */
+@Composable
+fun Oppstilling(rader: List<String>, modifier: Modifier = Modifier) {
+    val stil = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace)
+    val tegnbredde = with(LocalDensity.current) { (rememberTextMeasurer().measure("0".repeat(20), stil).size.width / 20f).toDp() }
+    Column(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp)
+            .clearAndSetSemantics { contentDescription = "Skriftlig oppstilling. Stegene er forklart under." },
+    ) {
+        for (rad in rader) {
+            val strek = rad.trimStart()
+            if (strek.isNotEmpty() && strek.all { it == '-' }) {
+                Box(
+                    Modifier.padding(start = tegnbredde * (rad.length - strek.length), top = 2.dp, bottom = 2.dp)
+                        .size(tegnbredde * strek.length, 2.dp).background(MaterialTheme.colorScheme.onSurface),
+                )
+            } else {
+                Text(rad, style = stil, softWrap = false, maxLines = 1)
+            }
         }
     }
 }

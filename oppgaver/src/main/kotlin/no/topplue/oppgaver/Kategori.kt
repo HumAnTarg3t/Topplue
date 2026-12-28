@@ -8,6 +8,15 @@ enum class Kategori(
     private val innhold: Map<Nivaa, String>,
     private val lagere: Map<Nivaa, List<Oppgavelager>>,
 ) {
+    MATTE(
+        "Matte", "Brøk, prosent, potenser og likninger",
+        mapOf(
+            Nivaa.EN to "Negative tall, regnerekkefølge, prosent og enkel brøk",
+            Nivaa.TO to "Brøk, avslag, primtall, potenser og enkle likninger",
+            Nivaa.TRE to "Større likninger, ulikheter, potensregler og gammel pris",
+        ),
+        matte,
+    ),
     HODEREGNING(
         "Hoderegning", "Pluss, minus, gange og dele",
         mapOf(
@@ -52,7 +61,8 @@ enum class Kategori(
 
     /** Lager oppgaver der typene fordeles jevnt og samme oppgave ikke kommer to ganger. */
     internal fun lagOppgaver(nivaa: Nivaa, antall: Int, random: Random): List<Oppgave> {
-        val lagere = lagere(nivaa)
+        // Stokkes fordi noen typer kommer to ganger når antallet ikke går opp.
+        val lagere = lagere(nivaa).shuffled(random)
         val brukt = mutableSetOf<String>()
         return List(antall) { nr ->
             generateSequence { lagere[nr % lagere.size](random) }.first { brukt.add(it.noekkel) }

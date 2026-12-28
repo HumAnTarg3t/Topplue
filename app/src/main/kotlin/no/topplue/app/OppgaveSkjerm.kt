@@ -42,9 +42,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.ANTALL_HINT
 import no.topplue.oppgaver.Figur
+import no.topplue.oppgaver.HINT_PER_STEG
 import no.topplue.oppgaver.Oppgave
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
+import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
 
 @Composable
@@ -55,6 +57,7 @@ fun OppgaveSkjerm(
     onSlett: () -> Unit,
     onVelg: (String) -> Unit,
     onHint: () -> Unit,
+    onRegn: ((Utregning) -> Utregning) -> Unit,
     onSjekk: () -> Unit,
     onNeste: () -> Unit,
     onAvslutt: () -> Unit,
@@ -63,20 +66,34 @@ fun OppgaveSkjerm(
     BackHandler { visAvslutt = true }
     if (visAvslutt) AvsluttDialog(onAvslutt = onAvslutt, onFortsett = { visAvslutt = false })
 
+    val utregning = runde.utregning?.takeIf { !runde.besvart }
     val kontroller = @Composable { modifier: Modifier ->
         if (runde.besvart) {
             Button(onNeste, modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(if (runde.utfall.size == runde.oppgaver.size) "Se resultatet" else "Neste oppgave")
             }
+        } else if (utregning != null) {
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HintOgSjekk(utregning.antallHint, kanSjekke(runde.oppgave.form, inndata), { onRegn(Utregning::visHint) }, onSjekk, maksHint = HINT_PER_STEG)
+                Talltaster(ekstratast = null, onTast = { siffer -> onRegn { it.tast(siffer) } }, onSlett = { onRegn(Utregning::slett) })
+            }
         } else {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HintOgSjekk(runde.antallHint, kanSjekke(runde.oppgave.form, inndata), onHint, onSjekk)
                 when (val form = runde.oppgave.form) {
-                    Svarform.Tall -> Talltaster(onTast, onSlett)
+                    is Svarform.Tall -> Talltaster(form.ekstratast, onTast, onSlett)
                     is Svarform.Valg -> Alternativer(form.alternativer, valgt = inndata, onVelg)
                     is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
                 }
             }
+        }
+    }
+
+    val innhold = @Composable { modifier: Modifier ->
+        if (utregning != null) {
+            Regneark(utregning, uferdig = runde.vurdering == Vurdering.Ufullstendig, onRute = { rute -> onRegn { it.flytt(rute) } }, modifier)
+        } else {
+            Innhold(runde, inndata, modifier)
         }
     }
 
@@ -91,12 +108,12 @@ fun OppgaveSkjerm(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             if (maxWidth > maxHeight) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Innhold(runde, inndata, Modifier.weight(1f).fillMaxHeight())
+                    innhold(Modifier.weight(1f).fillMaxHeight())
                     Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { kontroller(Modifier) }
                 }
             } else {
                 Column {
-                    Innhold(runde, inndata, Modifier.weight(1f).fillMaxWidth())
+                    innhold(Modifier.weight(1f).fillMaxWidth())
                     kontroller(Modifier.padding(top = 8.dp))
                 }
             }
@@ -124,8 +141,12 @@ private fun Sporsmal(oppgave: Oppgave) {
         oppgave.instruks?.let {
             Text(it, style = stil.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
-        if (oppgave.form == Svarform.Tall) {
-            val stor = if (oppgave.sporsmal.length > 12) stil.headlineLarge else stil.displayMedium
+        if (oppgave.form is Svarform.Tall || oppgave.instruks != null) {
+            val stor = when (oppgave.sporsmal.length) {
+                in 0..12 -> stil.displayMedium
+                in 13..24 -> stil.headlineLarge
+                else -> stil.headlineSmall
+            }
             Regnestykke(oppgave.sporsmal, stor.copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth())
         } else {
             Text(
@@ -159,7 +180,7 @@ private fun SvarOgHint(runde: Runde, inndata: String) {
 
 @Composable
 private fun Svarfelt(inndata: String, form: Svarform) {
-    val erTall = form == Svarform.Tall
+    val erTall = form is Svarform.Tall
     val hoyde = with(LocalDensity.current) { MaterialTheme.typography.displaySmall.lineHeight.toDp() } + 16.dp
     val stil = if (erTall && inndata.isNotEmpty()) MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum") else MaterialTheme.typography.titleLarge
     Surface(
@@ -169,11 +190,14 @@ private fun Svarfelt(inndata: String, form: Svarform) {
             contentDescription = if (inndata.isEmpty()) "Svaret ditt er tomt" else "Svaret ditt: $inndata"
         },
     ) {
-        Text(
-            inndata.ifEmpty { if (erTall) "Skriv svaret" else "Trykk på ordene i riktig rekkefølge" },
-            style = stil,
-            color = if (inndata.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
+        MatteTekst(
+            when {
+                inndata.isEmpty() -> if (erTall) "Skriv svaret" else "Trykk på ordene i riktig rekkefølge"
+                form is Svarform.Tall -> form.foran + (if (inndata.endsWith('/')) inndata + TOM_PLASS else inndata) + form.bak
+                else -> inndata
+            },
+            stil.copy(textAlign = TextAlign.Center),
+            farge = if (inndata.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurface,
             // Feltet er like høyt med og uten svar, så skjermen ikke hopper når eleven begynner å skrive.
             modifier = Modifier.heightIn(min = hoyde).wrapContentHeight().padding(horizontal = 12.dp, vertical = 8.dp),
         )
@@ -184,7 +208,7 @@ private fun Svarfelt(inndata: String, form: Svarform) {
 private fun Hint(nummer: Int, tekst: String, figur: Figur? = null) {
     Boks(MaterialTheme.colorScheme.secondaryContainer, Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
         Text("Hint $nummer", style = MaterialTheme.typography.labelLarge)
-        Text(tekst, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { contentDescription = opplest(tekst) })
+        MatteTekst(tekst, MaterialTheme.typography.bodyLarge)
         when (figur) {
             is Figur.Maanedssirkel -> Maanedssirkel(figur.start)
             is Figur.Alfabetutsnitt -> Alfabetutsnitt(figur)
@@ -205,16 +229,21 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
         if (galt == null) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer,
         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
-        Text(
-            if (galt == null) "Riktig! ${if (hva == "svar") "Svaret" else "Rekkefølgen"} er ${oppgave.svar}." else "Ikke helt. Riktig $hva er ${oppgave.svar}.",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+        val fasit = oppgave.vis(oppgave.svar)
+        MatteTekst(
+            if (galt == null) "Riktig! ${if (hva == "svar") "Svaret" else "Rekkefølgen"} er $fasit." else "Ikke helt. Riktig $hva er $fasit.",
+            MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
         )
+        (runde.vurdering as? Vurdering.Riktig)?.merknad?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
         if (galt != null) {
-            Text("Du svarte $inndata.", style = MaterialTheme.typography.bodyLarge)
-            galt.forklaring?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            MatteTekst("Du svarte ${oppgave.vis(inndata)}.", MaterialTheme.typography.bodyLarge)
+            galt.forklaring?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
         }
     }
+    // Har eleven bare skrevet svaret, er det ingen utregning å vise.
+    val feil = galt?.ruter ?: (runde.vurdering as? Vurdering.Riktig)?.ruter.orEmpty()
+    val egen = runde.utregning?.takeIf { it.svar == inndata && (it.harMellomregning || feil.isNotEmpty()) }
+    if (egen != null) FerdigRegneark(egen, feil)
     if (visUtregning) {
         Utregning(oppgave.losning, oppgave.sjekk)
         if (visAndre) {
@@ -223,7 +252,7 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
             TextButton({ visAndre = true }) { Text("Vis en annen måte") }
         }
     } else {
-        TextButton({ visUtregning = true }) { Text(if (oppgave.form == Svarform.Tall) "Vis utregningen" else "Vis løsningen") }
+        TextButton({ visUtregning = true }) { Text(if (oppgave.form is Svarform.Tall && egen == null) "Vis utregningen" else "Vis løsningen") }
     }
 }
 

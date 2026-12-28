@@ -1,0 +1,140 @@
+package no.topplue.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import kotlin.math.max
+
+/** Står i stedet for tallene i en brøk som ikke er skrevet ferdig. */
+const val TOM_PLASS = '□'
+
+private const val DEL = """\([^()]*\)|[\dx\u00A0□]+"""
+private val spesielle = Regex("""($DEL)/($DEL)|√($DEL)""")
+
+private const val HEVET = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+
+/** Skjermlesere hopper ofte over regnetegn og piler, så vi skriver dem ut som ord. */
+fun opplest(tekst: String): String = tekst
+    .replace(Regex("[$HEVET]+")) { m -> " opphøyd i " + m.value.map { HEVET.indexOf(it) }.joinToString("") }
+    .replace(spesielle) { m ->
+        val (teller, nevner, rot) = m.destructured
+        if (rot.isNotEmpty()) "kvadratroten av ${rot.trim('(', ')')}" else "${teller.trim('(', ')')} delt på ${nevner.trim('(', ')')}"
+    }
+    .replace("$TOM_PLASS", "tom plass")
+    .replace(" · ", " ganger ")
+    .replace(" : ", " delt på ")
+    .replace(" − ", " minus ")
+    .replace(" + ", " pluss ")
+    .replace(" = ", " er lik ")
+    .replace(" < ", " er mindre enn ")
+    .replace(" > ", " er større enn ")
+    .replace("−", "minus ")
+    .replace(" → ", ", så ")
+    .replace(", ?", ", og så?")
+    .replace("___", "tom plass")
+
+/** Tekst der brøker får vannrett brøkstrek og rottegn dekker hele uttrykket, som i skolebøkene. */
+@Composable
+fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, farge: Color = Color.Unspecified) {
+    val blekk = farge.takeOrElse { stil.color.takeOrElse { LocalContentColor.current } }
+    val medLesetekst = modifier.semantics { contentDescription = opplest(tekst) }
+    val treff = spesielle.findAll(tekst).toList()
+    if (treff.isEmpty()) {
+        Text(tekst, medLesetekst, style = stil, color = blekk)
+        return
+    }
+    val maaler = rememberTextMeasurer()
+    val delstil = stil.copy(fontSize = stil.fontSize * 0.85f, lineHeight = TextUnit.Unspecified, textAlign = TextAlign.Center, color = blekk)
+    val innhold = mutableMapOf<String, InlineTextContent>()
+    val merket = buildAnnotatedString {
+        var forrige = 0
+        with(LocalDensity.current) {
+            for ((nr, m) in treff.withIndex()) {
+                append(tekst.substring(forrige, m.range.first))
+                forrige = m.range.last + 1
+                val (teller, nevner, rot) = m.destructured
+                val id = "del$nr"
+                if (rot.isEmpty()) {
+                    val (t, n) = listOf(teller, nevner).map { it.trim('(', ')') }
+                    val (mt, mn) = listOf(t, n).map { maaler.measure(it, delstil, maxLines = 1).size }
+                    val bredde = max(mt.width, mn.width) + 8.dp.roundToPx()
+                    val hoyde = mt.height + mn.height + 2.dp.roundToPx()
+                    innhold[id] = InlineTextContent(Placeholder(bredde.toSp(), hoyde.toSp(), PlaceholderVerticalAlign.TextCenter)) { Brokbilde(t, n, delstil, blekk) }
+                } else {
+                    val r = rot.trim('(', ')')
+                    val rotstil = delstil.copy(fontSize = stil.fontSize)
+                    val mr = maaler.measure(r, rotstil, maxLines = 1).size
+                    val krok = mr.height / 2
+                    innhold[id] = InlineTextContent(Placeholder((mr.width + krok + 4.dp.roundToPx()).toSp(), (mr.height + 4.dp.roundToPx()).toSp(), PlaceholderVerticalAlign.TextCenter)) {
+                        Rotbilde(r, rotstil, krok.toFloat(), blekk)
+                    }
+                }
+                appendInlineContent(id, m.value)
+            }
+        }
+        append(tekst.substring(forrige))
+    }
+    // Uten fast linjehøyde får linjer med brøk den plassen de trenger.
+    Text(merket, medLesetekst, style = stil.copy(lineHeight = TextUnit.Unspecified), color = blekk, inlineContent = innhold)
+}
+
+@Composable
+private fun Brokbilde(teller: String, nevner: String, stil: TextStyle, farge: Color) {
+    // Hele uttrykket leses opp samlet, så delene skal ikke være egne elementer for skjermlesere.
+    Column(Modifier.fillMaxSize().padding(horizontal = 2.dp).clearAndSetSemantics {}, Arrangement.Center, Alignment.CenterHorizontally) {
+        Text(teller, style = stil, maxLines = 1, softWrap = false)
+        Box(Modifier.fillMaxWidth().height(2.dp).background(farge))
+        Text(nevner, style = stil, maxLines = 1, softWrap = false)
+    }
+}
+
+@Composable
+private fun Rotbilde(innhold: String, stil: TextStyle, krok: Float, farge: Color) {
+    val kant = with(LocalDensity.current) { krok.toDp() }
+    Box(
+        Modifier.fillMaxSize().drawBehind {
+            val tykkelse = 2.dp.toPx()
+            val topp = tykkelse
+            val tegn = Path().apply {
+                moveTo(0f, size.height * 0.6f)
+                lineTo(krok * 0.25f, size.height * 0.52f)
+                lineTo(krok * 0.5f, size.height * 0.9f)
+                lineTo(krok * 0.85f, topp)
+                lineTo(size.width, topp)
+            }
+            drawPath(tegn, farge, style = Stroke(tykkelse, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }.padding(start = kant).clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) { Text(innhold, style = stil, maxLines = 1, softWrap = false) }
+}

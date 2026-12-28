@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class HoderegningTest {
     @Test
     fun `svaret stemmer med en uavhengig utregning`() = hverOppgave(Kategori.HODEREGNING) {
-        assertEquals(regnUt(it.sporsmal).norsk(), it.svar)
+        assertEquals(regnUt(it.sporsmal), regnUt(it.svar))
     }
 
     @Test

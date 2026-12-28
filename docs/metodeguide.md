@@ -106,6 +106,29 @@ Svaret står til høyre for likhetstegnet, og utregningen går nedover til venst
 2. Trekk ned 7. 27 : 6 = 4, og 4 · 6 = 24. Rest 3.
 3. Trekk ned 6. 36 : 6 = 6. Rest 0.
 
+Blir resten 0 underveis, skriver vi 0 og trekker ned neste siffer ved siden av. ⚠️ (vårt valg)
+
+#### Rutearket
+
+Eleven skriver opp hele delingen på et ruteark på skjermen, som på papir. ⚠️ (Arket og tekstene er vårt valg. Metoden er fra kilden.)
+
+- Eleven kan skrive i hvilken som helst rute, i den rekkefølgen de vil, og rette så mye de vil.
+- Appen sier ikke noe om riktig eller galt før eleven trykker på «Sjekk svaret». Da setter den to streker under svaret.
+- Det er svaret som avgjør om oppgaven er riktig. Man kan også skrive bare svaret.
+- Er noe galt, merker appen den første feilen i utregningen med rødt og forklarer den. Er svaret riktig, men en mellomregning gal, sier appen fra om begge deler.
+- Hint kommer bare når eleven trykker på «Hint». Da får de hint til neste steg, eller til det første steget som er galt.
+- Å rette seg selv teller ikke som hjelp. Bare hint gjør det.
+
+| Steg | Hint 1 | Hint 2 | Eksempel på forklaring etter sjekk |
+|---|---|---|---|
+| Del | Hvor mange ganger går 7 i 51? | 7-gangen, og «finn det største tallet som ikke er større enn 51» | 8 er for mye. 8 · 7 = 56, og det er mer enn 51. |
+| Gang | Hva er 7 · 7? | Du kan starte med 6 · 7 = 42 og legge til 7. | 42 er 6 · 7. Her skulle du regne ut 7 · 7 = 49. |
+| Trekk fra | Hva er 51 − 49? | Hvor langt er det fra 49 til 51? | Det ser ut som du regnet 9 − 1. Men 1 står øverst, og 1 − 9 går ikke. Da må vi veksle 1 tier til 10 enere. |
+| Trekk ned | Hva gjør du med neste siffer i 5173? | Du har brukt 51. Trekk ned sifferet som kommer rett etter. | Her skulle du trekke ned 7, som er neste siffer i 5173. |
+
+- «Det ser ut som» brukes bare når tallet passer med akkurat den feilen. Ellers viser appen hvorfor tallet ikke stemmer.
+- Er utregningen satt opp på en annen måte enn i kilden, gjetter ikke appen på hva som er galt i den.
+
 Går det ikke opp, skriver vi «med rest», eller setter komma og deler videre med tideler. Eksempel: 75 : 6 = 12 med rest 3, eller 12,5.
 
 ### Gange med desimaltall
@@ -143,6 +166,7 @@ Hintet foreslår den strategien som passer tallene. [3][4]
 **Typisk feil:** 2 + 3 · 4 = 20. Eleven regnet fra venstre. Riktig er 2 + 12 = 14.
 
 ### Negative tall [5]
+- Negative tall ligger til venstre for 0 på tallinja. 7 − 12: Gå 7 til venstre til 0, og så 5 til. Svaret er −5. ⚠️ (Tallinja er fra kilden. Å stoppe på 0 er vårt valg.)
 - Minus et negativt tall blir pluss: 5 − (−3) = 5 + 3 = 8
 - Ulike fortegn i gange og deling gir negativt svar: −6 · 4 = −24
 - To negative gir positivt svar: −12 : (−3) = 4
@@ -151,6 +175,8 @@ Hintet foreslår den strategien som passer tallene. [3][4]
 
 **Primtallsfaktorisering:** Del på primtall til bare primtall er igjen. [5]
 60 = 2 · 30 = 2 · 2 · 15 = 2 · 2 · 3 · 5 = 2² · 3 · 5
+
+**Er tallet et primtall?** Prøv å dele på primtallene opp til kvadratroten av tallet. For tall under 100 holder det med 2, 3, 5 og 7. [23]
 
 **Pluss og minus:** Finn fellesnevneren, utvid brøkene, regn med tellerne og behold nevneren. [5]
 1/4 + 1/6 = 3/12 + 2/12 = 5/12
@@ -181,7 +207,15 @@ Prosent betyr hundredel, og det er alltid prosent **av** noe. [5][9]
 
 **I hodet:** 10 % er 24, 5 % er halvparten, 12. Til sammen 36. ⚠️ (vårt valg)
 
-**Typisk feil:** Gammel pris var ukjent, og eleven tok prosenten av den nye prisen. Hint: «Hvilken pris er 100 %?»
+**Finne den gamle prisen med likning:** 720 kr etter 20 % avslag [22]
+- 100 % − 20 % = 80 %, så 720 kr er 80 % av den gamle prisen, x.
+- 80/100 · x = 720
+- 80x = 72 000
+- x = 900. Den gamle prisen var 900 kr.
+
+Å gå veien om 1 % er ikke med i appen, fordi vi ikke fant metoden i en norsk skolekilde.
+
+**Typisk feil:** Eleven tok prosenten av den nye prisen i stedet for den gamle. Hint: «Hvilken pris er 100 %, den gamle eller den nye?»
 
 Ordet «prosentfaktor» er hentet fra stoff for videregående. Hintene skriver derfor 15/100 først og bruker 0,15 etterpå. «Vekstfaktor» brukes ikke.
 
@@ -214,6 +248,8 @@ Ordet «prosentfaktor» er hentet fra stoff for videregående. Hintene skriver d
 **Rekkefølge når likningen er større:** løs opp parenteser, gang alle ledd med fellesnevneren, samle x på den ene siden og tall på den andre, trekk sammen, del på tallet foran x. [10]
 
 5x − 4 = 2x + 8 gir 3x = 12 og x = 4. Sjekk: 16 = 16.
+
+Når vi deler et negativt tall, står minustegnet i telleren: (−10)/5, ikke −(10/5).
 
 **Typisk feil:** 3x = 25. Eleven la til 5 på høyre side i stedet for å trekke fra.
 
@@ -342,3 +378,5 @@ Lest 28. desember 2026.
 19. NDLA, Lang eller kort vokal: https://ndla.no/nb/r/norsk-kort-botid-yf/lang-eller-kort-vokal/535f118a3d
 20. NDLA, Typiske feil i innlærertekster: https://ndla.no/nb/r/norsk-kort-botid-yf/typiske-feil-i-innlarertekster/bd41cf3758
 21. NDLA, Sj- og kj-lyden: https://ndla.no/nb/r/norsk-kort-botid-yf/sj--og-kj-lyden/0b9823b226
+22. Store norske leksikon, Prosentregning: https://snl.no/prosentregning
+23. OsloMet, Primtall (forelesningsnotat): https://www.cs.oslomet.no/~evav/DM/Emner/Primtall9.pdf

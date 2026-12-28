@@ -44,8 +44,8 @@ fun OppsummeringSkjerm(runde: Runde, onNyRunde: () -> Unit, onHjem: () -> Unit) 
         Text("${runde.kategori.navn}, nivå ${runde.nivaa.nummer}", style = MaterialTheme.typography.titleMedium)
         Fremdrift(runde.utfall, runde.oppgaver.size)
         Boks(MaterialTheme.colorScheme.surface) {
-            Rad("Riktig uten hint", antall[Utfall.RIKTIG])
-            Rad("Riktig med hint", antall[Utfall.RIKTIG_MED_HINT])
+            Rad("Riktig uten hjelp", antall[Utfall.RIKTIG])
+            Rad("Riktig med hjelp", antall[Utfall.RIKTIG_MED_HJELP])
             Rad("Galt", antall[Utfall.GALT])
         }
         if (gale.isNotEmpty()) {

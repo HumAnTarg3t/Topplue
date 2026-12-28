@@ -5,7 +5,7 @@ import kotlin.random.Random
 const val OPPGAVER_PER_RUNDE = 10
 const val ANTALL_HINT = 3
 
-enum class Utfall { RIKTIG, RIKTIG_MED_HINT, GALT }
+enum class Utfall { RIKTIG, RIKTIG_MED_HJELP, GALT }
 
 /** Tilstanden i en runde. Uforanderlig: hver handling gir en ny runde. */
 data class Runde(
@@ -15,12 +15,19 @@ data class Runde(
     val utfall: List<Utfall> = emptyList(),
     val antallHint: Int = 0,
     val vurdering: Vurdering? = null,
+    internal val paabegynt: Utregning? = null,
 ) {
     /** Er oppgaven besvart, peker vi fortsatt på den til eleven går videre. */
     val indeks: Int get() = if (besvart) utfall.size - 1 else utfall.size
     val besvart: Boolean get() = vurdering is Vurdering.Riktig || vurdering is Vurdering.Galt
     val ferdig: Boolean get() = !besvart && utfall.size == oppgaver.size
     val oppgave: Oppgave get() = oppgaver[indeks]
+
+    /** Rutearket med det eleven har skrevet. Null når oppgaven ikke har noe ark. */
+    val utregning: Utregning? get() = paabegynt ?: oppgave.ark?.let { Utregning(it) }
+
+    fun regn(handling: (Utregning) -> Utregning): Runde =
+        if (besvart || ferdig) this else copy(paabegynt = utregning?.let(handling))
 
     fun visHint(): Runde =
         if (besvart || antallHint == ANTALL_HINT) this else copy(antallHint = antallHint + 1)
@@ -29,15 +36,30 @@ data class Runde(
         if (besvart || ferdig) return this
         return when (val ny = oppgave.vurder(tekst)) {
             Vurdering.Ufullstendig -> copy(vurdering = ny)
-            Vurdering.Riktig -> copy(
-                vurdering = ny,
-                utfall = utfall + if (antallHint == 0) Utfall.RIKTIG else Utfall.RIKTIG_MED_HINT,
+            is Vurdering.Riktig -> copy(
+                vurdering = utregningenMed(tekst)?.feil?.let {
+                    Vurdering.Riktig("Men det er en feil i utregningen. ${it.forklaring}", it.ruter)
+                } ?: ny,
+                utfall = utfall + if (antallHint == 0 && paabegynt?.brukteHjelp != true) Utfall.RIKTIG else Utfall.RIKTIG_MED_HJELP,
             )
-            is Vurdering.Galt -> copy(vurdering = ny, utfall = utfall + Utfall.GALT)
+            is Vurdering.Galt -> copy(vurdering = medUtregning(ny, tekst), utfall = utfall + Utfall.GALT)
         }
     }
 
-    fun neste(): Runde = if (besvart) copy(vurdering = null, antallHint = 0) else this
+    /**
+     * Har eleven regnet på arket, peker vi på den første feilen der. Står bare svaret der,
+     * forklarer en kjent feil mer enn det første gale sifferet.
+     */
+    private fun medUtregning(galt: Vurdering.Galt, tekst: String): Vurdering.Galt {
+        val utregning = utregningenMed(tekst) ?: return galt
+        val feil = utregning.feil?.let { Vurdering.Galt(it.forklaring, it.ruter) } ?: return galt
+        return if (utregning.harMellomregning || galt.forklaring == null) feil else galt
+    }
+
+    /** Rutearket, hvis det er svaret på arket som blir sjekket. */
+    private fun utregningenMed(svar: String): Utregning? = paabegynt?.takeIf { it.svar == svar }
+
+    fun neste(): Runde = if (besvart) copy(vurdering = null, antallHint = 0, paabegynt = null) else this
 
     companion object {
         fun ny(kategori: Kategori, nivaa: Nivaa, random: Random = Random.Default) =

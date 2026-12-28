@@ -39,6 +39,7 @@ private fun TopplueApp(modell: RundeViewModel = viewModel()) {
                 onSlett = modell::slett,
                 onVelg = modell::velg,
                 onHint = modell::visHint,
+                onRegn = modell::regn,
                 onSjekk = modell::sjekk,
                 onNeste = modell::neste,
                 onAvslutt = modell::avslutt,
