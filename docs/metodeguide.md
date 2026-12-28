@@ -456,7 +456,32 @@ Hintene velger den enkleste metoden som virker på brettet slik det er nå. ⚠�
 
 **Når et tall er galt:** Appen sier først fra når eleven trykker på «Sjekk svaret». Står det samme tallet to ganger i en rad, kolonne eller boks, sier appen hvor. Bryter tallet ingen regel ennå, sier appen at resten av brettet ikke går opp.
 
-## 13. Hva læreplanen sier
+## 13. Bevegelse
+
+Øvelsene er de samme som i norske hefter og råd for trening hjemme uten utstyr. Teksten er vår egen.
+
+| Øvelse | Kilder for hvordan den gjøres | Kilde for den lettere måten |
+|---|---|---|
+| Knebøy | Hoftebredde mellom føttene, rett rygg, og knærne på linje med tærne [30]. Som å sette seg på en stol [30][31] | Sette seg på en stol og reise seg [27] |
+| Armhevinger mot en vegg | Hendene på veggen i skulderhøyde, og strak kropp [27][29][31] | Lengre avstand er tyngre, så kortere er lettere [27] |
+| Armhevinger på knærne og tærne | Hendene under skuldrene og strak kropp [32]. Så langt ned man klarer, uten å svaie [30] | Fra tærne til knærne [30], og fra gulvet til veggen [27] |
+| Tåhev | Hoftebredde mellom føttene, vent på toppen, og senk hælene langsomt [28]. Ikke len deg på støtten [29] | Hendene på stolryggen [35] |
+| Utfall | Et langt skritt fram, og ned når man står stødig [31]. Det fremste kneet på linje med ankelen, og skyv fra med den fremste foten [34] | Lengre skritt er tyngre, så kortere er lettere [27]. Støtte ved behov [28] |
+| Stå på ett bein | Ved en vegg eller en stol, og løft foten rolig [33]. Støtt deg så lite som mulig [28] | Støtte med fingertuppene [28]. Lukkede øyne er vanskeligere [33][35] |
+
+**Når man skal stoppe:** Et hefte på Helsenorge sier at trening ikke skal gjøre vondt, og at man skal stoppe og snakke med helsepersonell ved smerte, vondt i brystet eller svimmelhet. [29] Heftet er laget for dem som har vært syke. Vi bruker rådet for alle, fordi det er det forsiktigste. ⚠️ (vårt valg) Appen sier det på nivåsiden, og kort på hver øvelse.
+
+**Våre valg:** ⚠️
+
+- **Antall:** Heftene foreslår 8–12 ganger [27] eller 10 ganger [28]. Vi har færre på nivå 1 og flere på nivå 3.
+- **Pust i stedet for klokke:** Kildene sier 10 sekunder [28] og 30 sekunder [35] på ett bein. Vi bruker 3 og 6 rolige pust, som tar omtrent like lang tid.
+- **Ord:** Vi skriver *armhevinger*. Ordboka har *pushup*, men ikke *push-ups*. *Tåhev* står ikke i ordboka, men brukes av NHI og i heftet på Helsenorge. [29]
+- **Lettere måte** vises bare når man trykker på knappen, slik som hint.
+- Appen skriver aldri om vekt, kropp eller kalorier, og sier aldri riktig eller galt.
+
+**Tegningene** er regnet ut fra faste mål på kroppen. Egne tester ser at armer og bein er like lange i begge stillingene, at knærne bøyes riktig vei, og at føttene står på gulvet.
+
+## 14. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -473,11 +498,12 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Funksjoner | 8. | Ikke i versjon 1 |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 14. Det vi ikke har sjekket
+## 15. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
 - En lærer på ungdomstrinnet bør lese gjennom hintene før appen slippes.
+- En fysioterapeut eller kroppsøvingslærer bør se på øvelsene og tegningene før appen slippes.
 
 ## Kilder
 
@@ -523,3 +549,12 @@ Lest 28. desember 2026.
 24. Matematikksenteret, Tre på rad – brøk og prosent (7. og 8. trinn): https://www.matematikksenteret.no/l%C3%A6ringsressurser/grunnskole/tre-p%C3%A5-rad-%E2%80%93-br%C3%B8k-og-prosent
 25. Bokmålsordboka, oppslag for hvert ord: https://ordbokene.no/
 26. matematikk.org, Sudokutips: https://www.matematikk.org/sudoku/tips_0.html og https://www.matematikk.org/student/sudoku/tips_3.html
+27. Helsedirektoratet, 65+ Øvelser som holder deg i form (2016): https://www.helsedirektoratet.no/brosjyrer/65-ovelser-som-holder-deg-i-form/65-ovelser-som-holder-deg-i-form.pdf/_/attachment/inline/31f1e729-94c7-4230-a317-40863fac975a:5940649119ef2d0697a91aaed0e38d0438c61342/65-ovelser-som-holder-deg-i-form.pdf
+28. NTNU og Helsedirektoratet, Øvelser for å forebygge fall (2016): https://www.helsenorge.no/globalassets/dokumenter/ntnu_fallforebygging_1_2016-ny.pdf
+29. Helsenorge, Hjelp til mestring for senfølger etter covid-19 (2021): https://www.helsenorge.no/4ae08a/globalassets/dokumenter/post-covid-brosjyrer/selvmestring-ved-senfolger-etter-covid-19.pdf
+30. ung.no, Styrketrening du kan gjøre hjemme (2022): https://www.ung.no/Trening-og-idrett/3695_Styrketrening_du_kan_gj%C3%B8re_hjemme.html
+31. Bergen kommune, Gode styrkeøvelser du kan gjøre hjemme: https://www.bergen.kommune.no/hvaskjer/tema/senior/bedre-helse/gode-styrkeovelser-du-kan-gjore-hjemme
+32. NHI, Armhevinger: https://nhi.no/trening/aktivitet-og-helse/treningsrad-generelle/armhevinger-den-perfekte-ovelsen
+33. NHI, Eksempler på balanseøvelser: https://nhi.no/trening/aktivitet-og-helse/treningsrad-for-eldre/balansetrening-for-eldre/eksempler-pa-balanseovelser og https://nhi.no/trening/aktivitet-og-helse/ulike-typer-trening/balansetrening/balanseovelser
+34. NHI, Utfall: https://nhi.no/trening/treningsovelser/hoftesete/utfall-korte-steg
+35. START-øvelser, generelt program for bena (2023): https://a.storyblok.com/f/104917/x/54f3ac5f4d/start-generelt-bein-program.pdf
