@@ -56,7 +56,7 @@ private fun komIGang() = "Kom i gang".let { gruppe ->
     listOf(
         Merke("forsteOppgave", gruppe, "1", "Første oppgave", "Løs én oppgave riktig.", 1, tell = Historikk::antallLost),
         Merke("forsteOkt", gruppe, "10", "Første økt", "Svar på alle oppgavene i dagens økt.", 1) { h -> h.hendelser.count { it is Hendelse.Oktferdig } },
-        Merke("littAvAlt", gruppe, "8", "Litt av alt", "Svar på en oppgave i hver kategori, løs et sudokubrett og gjør en øvelse.", Kategori.entries.size + 2) { h ->
+        Merke("littAvAlt", gruppe, "${Kategori.entries.size + 2}", "Litt av alt", "Svar på en oppgave i hver kategori, løs et sudokubrett og gjør en øvelse.", Kategori.entries.size + 2) { h ->
             Kategori.entries.count(h::harSvart) + (if (h.hendelser.any { it is Hendelse.Sudokulost }) 1 else 0) + if (h.gjorteOvelser().isNotEmpty()) 1 else 0
         },
     )
@@ -72,7 +72,7 @@ private fun oving() = "Øving".let { gruppe ->
 
 private val kategorisymbol = mapOf(
     Kategori.MATTE to "√", Kategori.HODEREGNING to "1 + 1", Kategori.TALLREKKER to "1 2 3",
-    Kategori.NORSK to "ord", Kategori.MAANEDER to "mai", Kategori.ALFABET to "ABC",
+    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.ALFABET to "ABC",
 )
 
 /** Alle eller nesten alle oppgavene her har to til fire alternativer. Da må rekken være så lang at det ikke nytter å gjette. */

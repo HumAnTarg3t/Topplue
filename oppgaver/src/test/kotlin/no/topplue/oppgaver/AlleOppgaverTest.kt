@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 class AlleOppgaverTest {
     private val alle = Kategori.entries.toTypedArray()
 
-    private val MED_TO_VALG = setOf("enkelEllerDobbel", "ettEllerToOrd", "etEllerEn", "ogEllerAa", "toBetydninger")
+    private val MED_TO_VALG = setOf("enkelEllerDobbel", "ettEllerToOrd", "etEllerEn", "ogEllerAa", "toBetydninger", "aEllerAn")
 
     @Test
     fun `riktig svar godtas, og formen passer`() = hverOppgave(*alle) { oppgave ->
@@ -31,6 +31,7 @@ class AlleOppgaverTest {
                 if (oppgave.type in MED_TO_VALG) assertEquals(2, form.alternativer.size) else assertEquals(4, form.alternativer.size)
                 assertTrue(oppgave.svar in form.alternativer)
             }
+            is Svarform.Tekst -> assertTrue(oppgave.svar !in form.ogsaaRiktig && form.ogsaaRiktig.toSet().size == form.ogsaaRiktig.size)
             Svarform.Ulikhet -> {
                 assertTrue(Regex("x [<>] −?\\d+").matches(oppgave.svar), oppgave.svar)
                 assertIs<Linjeark>(oppgave.ark)
@@ -61,6 +62,8 @@ class AlleOppgaverTest {
                     assertTrue(!svaret.containsMatchIn(hint), hint)
                 }
                 is Svarform.Rekkefolge, Svarform.Ulikhet -> assertTrue(oppgave.svar !in hint, hint)
+                // EngelskTest sjekker hele ord, for «eat» er en del av «meat».
+                is Svarform.Tekst -> Unit
             }
         }
     }
@@ -70,7 +73,8 @@ class AlleOppgaverTest {
         val svar = oppgave.kjenteFeil.map { it.svar }
         val verdier = if (oppgave.form is Svarform.Tall) svar.map { regnUt(it) } else svar
         assertEquals(svar.size, verdier.toSet().size)
-        assertTrue(svar.isNotEmpty(), "ingen kjente feil")
+        // Når eleven skriver et ord, blir stavefeil forklart selv om de ikke står i lista.
+        if (oppgave.form !is Svarform.Tekst) assertTrue(svar.isNotEmpty(), "ingen kjente feil")
         for (feil in oppgave.kjenteFeil) {
             assertNotEquals(oppgave.svar, feil.svar)
             assertEquals(feil.forklaring, assertIs<Vurdering.Galt>(oppgave.vurder(feil.svar)).forklaring)

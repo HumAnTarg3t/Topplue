@@ -3,9 +3,9 @@ package no.topplue.oppgaver
 // Ordene i norskoppgavene. De er kontrollert mot Norsk ordbank og NB Uttale med verktoy/kontroller_norsk.py.
 // Skriptet leser tabellene her, så hold på formatet: én rad per linje, og felt skilt med « | ».
 
-private fun ord(tekst: String): List<String> = tekst.trimIndent().split(Regex("\\s+"))
+internal fun ord(tekst: String): List<String> = tekst.trimIndent().split(Regex("\\s+"))
 
-private fun tabell(tekst: String): List<List<String>> = tekst.trimIndent().lines().map { it.split(" | ") }
+internal fun tabell(tekst: String): List<List<String>> = tekst.trimIndent().lines().map { it.split(" | ") }
 
 /** Ord med én til fire stavelser. */
 internal val STAVELSESORD = ord("""

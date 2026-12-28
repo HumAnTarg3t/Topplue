@@ -31,13 +31,13 @@ class MerkeTest {
     fun `merkene er komplette, og id-ene er de som ligger lagret paa telefonen`() {
         assertEquals(
             "forsteOppgave forsteOkt littAvAlt oppgaver50 oppgaver250 oppgaver1000 laertAvFeil feilfriRunde " +
-                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE NORSK-TO NORSK-TRE MAANEDER-TO MAANEDER-TRE ALFABET-TO ALFABET-TRE " +
+                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE NORSK-TO NORSK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE ALFABET-TO ALFABET-TRE " +
                 "plussSkriftlig minusSkriftlig gangeSkriftlig deleSkriftlig sudoku4 sudoku6 sudoku9 ovelser10 ovelser50 alleOvelser " +
                 "morgenfugl matpakke helgekos ekstranummer takkForHjelpen gaIkkeOpp uteAvSyne fastInventar " +
                 "nysgjerrig svaret42 sofagris piDagen syttendeMai nyttaar",
             Merke.alle.joinToString(" "), "en id må aldri endres eller fjernes",
         )
-        assertEquals(44, Merke.alle.map { it.navn }.toSet().size)
+        assertEquals(46, Merke.alle.map { it.navn }.toSet().size)
         for (m in Merke.alle) {
             for (tekst in listOfNotNull(m.gruppe, m.navn, m.krav, m.ledetraad) + m.symbol.lines()) sjekkTegn(tekst)
             assertTrue(m.krav.endsWith(".") && m.krav.first().isUpperCase() && !m.navn.endsWith("."), m.krav)

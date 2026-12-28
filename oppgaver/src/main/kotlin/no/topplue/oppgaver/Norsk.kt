@@ -14,7 +14,7 @@ private const val VELG_ORD = "Hvilket ord er skrevet riktig?"
 private const val ORDET_MANGLER = "Hva skal stå i setningen?"
 
 /** Et flervalg der svaret er et ord eller uttrykk. */
-private fun ordvalg(
+internal fun ordvalg(
     type: String,
     nivaa: Nivaa,
     instruks: String,

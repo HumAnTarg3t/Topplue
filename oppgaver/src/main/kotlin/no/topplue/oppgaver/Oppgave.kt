@@ -16,6 +16,9 @@ sealed interface Svarform {
     /** Svaret er en ulikhet som «x < 3», og skrives på et linjeark. */
     data object Ulikhet : Svarform
 
+    /** Svaret er ett engelsk ord, skrevet med små bokstaver. [ogsaaRiktig] er andre ord som godtas. */
+    data class Tekst(val ogsaaRiktig: List<String> = emptyList()) : Svarform
+
     /** Svaret er ordene i riktig rekkefølge, satt sammen med [SKILLETEGN]. */
     data class Rekkefolge(val ord: List<String>) : Svarform
 }
@@ -77,7 +80,7 @@ data class Oppgave(
     /** Et svar slik det skal vises, med «x =», enhet eller hermetegn. */
     fun vis(svar: String): String = when {
         form is Svarform.Tall -> form.foran + svar + form.bak
-        form is Svarform.Valg && form.hermetegn -> "«$svar»"
+        form is Svarform.Tekst || form is Svarform.Valg && form.hermetegn -> "«$svar»"
         else -> svar
     }
 }
@@ -89,7 +92,7 @@ fun Oppgave.medSvar(): Linje = when (form) {
         sporsmal.endsWith("?") -> Linje(sporsmal.dropLast(1) + svar)
         else -> Linje("$sporsmal = $svar")
     }
-    is Svarform.Valg, Svarform.Ulikhet -> Linje(svar, sporsmal)
+    is Svarform.Valg, is Svarform.Tekst, Svarform.Ulikhet -> Linje(svar, sporsmal)
     is Svarform.Rekkefolge -> Linje(svar, "Alfabetisk rekkefølge")
 }
 

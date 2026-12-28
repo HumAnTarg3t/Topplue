@@ -44,6 +44,15 @@ enum class Kategori(
         ),
         norsk,
     ),
+    ENGELSK(
+        "Engelsk", "Oversette, stave og bøye engelske ord",
+        mapOf(
+            Nivaa.EN to "Oversette vanlige ord begge veier",
+            Nivaa.TO to "Staving, flertall, og a eller an",
+            Nivaa.TRE to "Uregelrette ord, og ord som lurer nordmenn",
+        ),
+        engelsk,
+    ),
     MAANEDER(
         "Måneder", "Finn måneden før eller etter",
         mapOf(

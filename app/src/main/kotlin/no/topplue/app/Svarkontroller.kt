@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -86,6 +87,24 @@ fun Talltaster(ekstratast: Ekstratast?, onTast: (Char) -> Unit, onSlett: () -> U
         }
         Tast({ onTast('0') }, Modifier.weight(1f)) { TastTekst("0") }
         Tast(onSlett, Modifier.weight(1f)) { Slettetast() }
+    }
+}
+
+/** De engelske bokstavene. Vi bruker ikke telefonens eget tastatur, for det retter og foreslår ord. */
+@Composable
+fun Bokstavtaster(onTast: (Char) -> Unit, onSlett: () -> Unit) {
+    for (rad in listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            // Hver bokstav er like bred i alle radene, så radene med færre bokstaver får luft på sidene.
+            if (rad.length == 9) Spacer(Modifier.weight(0.5f))
+            for (tegn in rad) {
+                Tast({ onTast(tegn) }, Modifier.weight(1f)) {
+                    Text("$tegn", style = MaterialTheme.typography.titleLarge, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.titleLarge.fontSize))
+                }
+            }
+            if (rad.length == 9) Spacer(Modifier.weight(0.5f))
+            if (rad.length == 7) Tast(onSlett, Modifier.weight(3f)) { Slettetast() }
+        }
     }
 }
 

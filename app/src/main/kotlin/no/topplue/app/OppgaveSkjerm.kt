@@ -90,6 +90,7 @@ fun OppgaveSkjerm(
                 HintOgSjekk(runde.antallHint, kanSjekke(runde.oppgave.form, inndata), onHint, onSjekk)
                 when (val form = runde.oppgave.form) {
                     is Svarform.Tall -> Talltaster(form.ekstratast, onTast, onSlett)
+                    is Svarform.Tekst -> Bokstavtaster(onTast, onSlett)
                     is Svarform.Valg -> Alternativer(form.alternativer, valgt = inndata, onVelg)
                     is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
                     // Ulikheter skrives på et linjeark.
@@ -195,9 +196,9 @@ private fun SvarOgHint(runde: Runde, inndata: String) {
 
 @Composable
 private fun Svarfelt(inndata: String, form: Svarform) {
-    val erTall = form is Svarform.Tall
+    val skrives = form is Svarform.Tall || form is Svarform.Tekst
     val hoyde = with(LocalDensity.current) { MaterialTheme.typography.displaySmall.lineHeight.toDp() } + 16.dp
-    val stil = if (erTall && inndata.isNotEmpty()) MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum") else MaterialTheme.typography.titleLarge
+    val stil = if (skrives && inndata.isNotEmpty()) MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum") else MaterialTheme.typography.titleLarge
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -207,7 +208,7 @@ private fun Svarfelt(inndata: String, form: Svarform) {
     ) {
         MatteTekst(
             when {
-                inndata.isEmpty() -> if (erTall) "Skriv svaret" else "Trykk på ordene i riktig rekkefølge"
+                inndata.isEmpty() -> if (skrives) "Skriv svaret" else "Trykk på ordene i riktig rekkefølge"
                 form is Svarform.Tall -> form.foran + (if (inndata.endsWith('/')) inndata + TOM_PLASS else inndata) + form.bak
                 else -> inndata
             },

@@ -61,6 +61,11 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             listOf("ettEllerToOrd" to "Ett ord eller to", "kjEllerSj" to "Kj, sj og skj", "etEllerEn" to "Et eller en"),
             listOf("ogEllerAa" to "Og eller å", "toBetydninger" to "Uttrykk med to betydninger"),
         ) + typer(
+            Kategori.ENGELSK,
+            listOf("oversettTilEngelsk" to "Oversette til engelsk", "oversettTilNorsk" to "Oversette til norsk"),
+            listOf("engelskStaving" to "Stave engelske ord", "engelskFlertall" to "Engelsk flertall", "aEllerAn" to "A eller an"),
+            listOf("engelskUregelrett" to "Uregelrett flertall på engelsk", "engelskFortid" to "Engelske verb i fortid", "falskeVenner" to "Engelske ord som lurer oss"),
+        ) + typer(
             Kategori.MAANEDER,
             listOf("rettEtter" to "Måneden rett etter", "rettFoer" to "Måneden rett før"),
             listOf("framoverSammeAar" to "Flere måneder fram"),

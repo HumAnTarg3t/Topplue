@@ -20,6 +20,7 @@ sealed interface Vurdering {
 fun Oppgave.vurder(tekst: String): Vurdering = when (form) {
     is Svarform.Tall -> vurderTall(tekst)
     is Svarform.Valg -> vurderTekst(tekst, ferdig = tekst in form.alternativer)
+    is Svarform.Tekst -> vurderOrd(tekst, form.ogsaaRiktig)
     is Svarform.Ulikhet -> vurderUlikhet(tekst)
     is Svarform.Rekkefolge -> vurderTekst(tekst, ferdig = tekst.split(SKILLETEGN).size == form.ord.size)
 }
@@ -28,6 +29,16 @@ private fun Oppgave.vurderTekst(tekst: String, ferdig: Boolean): Vurdering = whe
     !ferdig -> Vurdering.Ufullstendig
     tekst == svar -> Vurdering.Riktig()
     else -> Vurdering.Galt(kjenteFeil.firstOrNull { it.svar == tekst }?.forklaring)
+}
+
+/** Er bare én bokstav feil, sier vi hvilken. */
+private fun Oppgave.vurderOrd(tekst: String, ogsaaRiktig: List<String>): Vurdering = when (tekst) {
+    "" -> Vurdering.Ufullstendig
+    in ogsaaRiktig -> Vurdering.Riktig("«${storForbokstav(tekst)}» er også riktig.")
+    else -> when (val vurdering = vurderTekst(tekst, ferdig = true)) {
+        is Vurdering.Galt -> Vurdering.Galt(vurdering.forklaring ?: (listOf(svar) + ogsaaRiktig).firstNotNullOfOrNull { stavefeil(tekst, it) })
+        else -> vurdering
+    }
 }
 
 /** Godtar også −3 < x når svaret er x > −3. */

@@ -8,7 +8,8 @@ val OKTFORDELING: Map<Kategori, Int> = linkedMapOf(
     Kategori.MATTE to 2,
     Kategori.HODEREGNING to 2,
     Kategori.TALLREKKER to 1,
-    Kategori.NORSK to 3,
+    Kategori.NORSK to 2,
+    Kategori.ENGELSK to 1,
     Kategori.MAANEDER to 1,
     Kategori.ALFABET to 1,
 )
