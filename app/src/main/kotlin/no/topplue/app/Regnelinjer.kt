@@ -27,27 +27,26 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import no.topplue.oppgaver.Linjeark
+import no.topplue.oppgaver.Linjetaster
 import no.topplue.oppgaver.Linjeutregning
 import no.topplue.oppgaver.Rute
-import no.topplue.oppgaver.visLinje
 
 /** Arket der eleven skriver utregningen linje for linje. Arket sier ikke fra om noe er riktig eller galt. */
 @Composable
 fun Regnelinjer(utregning: Linjeutregning, instruks: String?, uferdig: Boolean, onLinje: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val mangel = when {
-        !uferdig -> null
-        utregning.linjer.any { it.isNotEmpty() && !it.last().isDigit() } -> "En av linjene er ikke skrevet ferdig."
-        else -> "Den siste linja er ikke ferdig regnet ut. Trykk på = og fortsett."
-    }
-    Arkramme(utregning, mangel, utregning.hinttekster, utregning.valgt to utregning.linjer.size, modifier) { markert ->
+    val ark = utregning.ark
+    Arkramme(utregning, if (uferdig) utregning.mangel else null, utregning.hinttekster, utregning.valgt to utregning.linjer.size, modifier) { markert ->
         instruks?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        MatteTekst(utregning.ark.stykke, MaterialTheme.typography.headlineMedium, Modifier.padding(horizontal = 12.dp))
+        Stykke(ark)
         for ((nr, linje) in utregning.linjer.withIndex()) {
             val valgt = nr == utregning.valgt
             val farger = MaterialTheme.colorScheme
             val form = RoundedCornerShape(8.dp)
             Regnelinje(
+                ark,
                 linje,
                 farge = if (valgt) farger.onPrimaryContainer else farger.onSurface,
                 Modifier
@@ -57,7 +56,7 @@ fun Regnelinjer(utregning: Linjeutregning, instruks: String?, uferdig: Boolean, 
                     .then(if (valgt) Modifier.background(farger.primaryContainer).border(2.dp, farger.primary, form) else Modifier.border(1.dp, farger.outlineVariant, form))
                     .clickable { onLinje(nr) }
                     .clearAndSetSemantics {
-                        contentDescription = "Linje ${nr + 1}, ${if (linje.isEmpty()) "tom" else "er lik " + opplest(visLinje(linje, TOM_PLASS))}"
+                        contentDescription = "Linje ${nr + 1}, ${if (linje.isEmpty()) "tom" else (if (ark.medLikhetstegn) "er lik " else "") + opplest(ark.vis(linje, TOM_PLASS))}"
                         selected = valgt
                         role = Role.Button
                         onClick { onLinje(nr); true }
@@ -73,11 +72,12 @@ fun FerdigeRegnelinjer(utregning: Linjeutregning, feil: List<Rute>) {
     val farger = MaterialTheme.colorScheme
     val brukte = utregning.linjer.withIndex().filter { it.value.isNotEmpty() }
     FerdigArk(feil.isNotEmpty()) {
-        MatteTekst(utregning.ark.stykke, MaterialTheme.typography.headlineSmall, Modifier.padding(horizontal = 12.dp))
+        Stykke(utregning.ark)
         for ((nr, linje) in brukte) {
             val gal = feil.any { it.rad == nr }
             val form = RoundedCornerShape(8.dp)
             Regnelinje(
+                utregning.ark,
                 linje,
                 farge = if (gal) farger.onErrorContainer else farger.onSurface,
                 if (gal) Modifier.background(farger.errorContainer, form).border(2.dp, farger.error, form) else Modifier,
@@ -87,13 +87,30 @@ fun FerdigeRegnelinjer(utregning: Linjeutregning, feil: List<Rute>) {
     }
 }
 
+/** På brøkark står likhetstegnene under hverandre. En likning har likhetstegnet inni linja. */
+private val Linjeark.medLikhetstegn get() = taster == Linjetaster.BROK
+
+/** Likninger har lengre linjer enn brøk, og får mindre skrift så de får plass i bredden. */
+private val Linjeark.stil: TextStyle
+    @Composable get() = if (taster == Linjetaster.BROK) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge
+
 @Composable
-private fun Regnelinje(linje: String, farge: Color, modifier: Modifier, toStreker: Boolean = false) {
-    val stil = MaterialTheme.typography.headlineMedium
-    // Linja har plass til en brøk fra starten, så arket ikke hopper når eleven skriver brøkstreken.
-    val hoyde = with(LocalDensity.current) { stil.lineHeight.toDp() } * 2
+private fun Stykke(ark: Linjeark) {
+    val erTekst = ark.stykke.endsWith('?')
+    MatteTekst(
+        ark.stykke,
+        if (erTekst) MaterialTheme.typography.titleMedium else ark.stil,
+        if (erTekst) Modifier else Modifier.padding(horizontal = 12.dp),
+    )
+}
+
+@Composable
+private fun Regnelinje(ark: Linjeark, linje: String, farge: Color, modifier: Modifier, toStreker: Boolean = false) {
+    val stil = ark.stil
+    // På brøkark har linja plass til en brøk fra starten, så arket ikke hopper når eleven skriver brøkstreken.
+    val hoyde = if (ark.taster == Linjetaster.BROK) with(LocalDensity.current) { stil.lineHeight.toDp() } * 2 else 48.dp
     Row(modifier.heightIn(min = hoyde).padding(horizontal = 12.dp, vertical = 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        Text("=", if (toStreker) Modifier.padding(bottom = 8.dp) else Modifier, style = stil, color = farge)
+        if (ark.medLikhetstegn) Text("=", if (toStreker) Modifier.padding(bottom = 8.dp) else Modifier, style = stil, color = farge)
         Column(
             if (!toStreker) Modifier else Modifier.drawWithContent {
                 drawContent()
@@ -101,7 +118,7 @@ private fun Regnelinje(linje: String, farge: Color, modifier: Modifier, toStreke
                 for (y in listOf(size.height - 3 * tykk, size.height)) drawLine(farge, Offset(0f, y), Offset(size.width, y), tykk)
             }.padding(bottom = 8.dp),
         ) {
-            if (linje.isNotEmpty()) MatteTekst(visLinje(linje, TOM_PLASS), stil, farge = farge)
+            if (linje.isNotEmpty()) MatteTekst(ark.vis(linje, TOM_PLASS), stil, farge = farge)
         }
     }
 }

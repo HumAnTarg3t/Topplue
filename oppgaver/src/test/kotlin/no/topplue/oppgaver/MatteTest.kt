@@ -53,7 +53,7 @@ class MatteTest {
         val fasit = proever.map { stemmer(o.sporsmal, it) }
         assertTrue(true in fasit && false in fasit)
         for (linje in o.losning.linjer) assertEquals(fasit, proever.map { stemmer(linje.regning, it) }, linje.regning)
-        for (a in (o.form as Svarform.Valg).alternativer) assertEquals(a == o.svar, fasit == proever.map { stemmer(a, it) }, a)
+        for (a in o.kjenteFeil.map { it.svar } + o.svar) assertEquals(a == o.svar, fasit == proever.map { stemmer(a, it) }, a)
         assertTrue(stemmer(o.sjekk!!.regning, verdi(0)), o.sjekk!!.regning)
         assertContains(o.losning.linjer.last().regning, o.svar)
     }

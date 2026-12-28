@@ -20,6 +20,7 @@ sealed interface Vurdering {
 fun Oppgave.vurder(tekst: String): Vurdering = when (form) {
     is Svarform.Tall -> vurderTall(tekst)
     is Svarform.Valg -> vurderTekst(tekst, ferdig = tekst in form.alternativer)
+    is Svarform.Ulikhet -> vurderUlikhet(tekst)
     is Svarform.Rekkefolge -> vurderTekst(tekst, ferdig = tekst.split(SKILLETEGN).size == form.ord.size)
 }
 
@@ -27,6 +28,13 @@ private fun Oppgave.vurderTekst(tekst: String, ferdig: Boolean): Vurdering = whe
     !ferdig -> Vurdering.Ufullstendig
     tekst == svar -> Vurdering.Riktig()
     else -> Vurdering.Galt(kjenteFeil.firstOrNull { it.svar == tekst }?.forklaring)
+}
+
+/** Godtar også −3 < x når svaret er x > −3. */
+private fun Oppgave.vurderUlikhet(tekst: String): Vurdering {
+    val gitt = lesLosning(tekst) ?: return Vurdering.Ufullstendig
+    if (gitt == lesLosning(svar)) return Vurdering.Riktig()
+    return Vurdering.Galt(kjenteFeil.firstOrNull { lesLosning(it.svar) == gitt }?.forklaring)
 }
 
 /** Sammenligner verdien, så 2,50 er like riktig som 2,5, og 2/4 like riktig som 1/2. */

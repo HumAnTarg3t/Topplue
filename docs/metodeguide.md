@@ -256,6 +256,12 @@ Prosent betyr hundredel, og det er alltid prosent **av** noe. [5][9]
 - 80x = 72 000
 - x = 900. Den gamle prisen var 900 kr.
 
+**Utregning på skjermen:** Eleven skriver utregningen linje for linje, som i kapittel 9. x er den gamle prisen. ⚠️ (Arket og tekstene er vårt valg.)
+
+- Appen krever ikke likning. 720 : 0,8 = 900 godtas også, og det gjør mellomregninger uten x, så lenge de stemmer.
+- Hint før eleven har skrevet noe: «Hvilken pris er 100 %, den gamle eller den nye?» og så «Den gamle prisen er 100 %. Da er 720 kr det samme som 80 % av x, altså 80/100 · x.»
+- Eksempel på forklaring til 0,2x = 720: «Det ser ut som du regnet med 20 %. Det er avslaget. 720 kr er 80 % av den gamle prisen.»
+
 Å gå veien om 1 % er ikke med i appen, fordi vi ikke fant metoden i en norsk skolekilde.
 
 **Typisk feil:** Eleven tok prosenten av den nye prisen i stedet for den gamle. Hint: «Hvilken pris er 100 %, den gamle eller den nye?»
@@ -302,6 +308,26 @@ Vi gjør som i likninger, men **snur tegnet når vi ganger eller deler med et ne
 5 − 2x < 11 gir −2x < 6 og x > −3. Sjekk med x = 0: 5 < 11 stemmer.
 
 **Typisk feil:** x < −3. Eleven glemte å snu tegnet.
+
+### Utregning på skjermen
+Eleven skriver én likning eller ulikhet på hver linje. ⚠️ (Arket og tekstene er vårt valg. Metodene er fra kildene.) Det samme gjelder som på rutearket i kapittel 3: ingen beskjed før «Sjekk svaret», hint bare når eleven trykker på «Hint», og den første feilen blir merket. I tillegg:
+
+- En linje er riktig når den har den samme løsningen som oppgaven. Derfor godtas alle riktige veier, også x på høyre side og flere steg i én linje.
+- Den siste linja er svaret, for eksempel x = 5 eller x > −3. I likninger holder det å skrive tallet. 15/3 må regnes ut.
+- Et regnestykke uten x er kladd. Det må stemme, men teller ikke som et steg.
+- Negative tall får parentes av seg selv etter gange og dele: 6 : (−2).
+- Ulikheter skrives på samme måte som likninger. De har ikke lenger svaralternativer.
+
+| Linje | Hint 1 | Hint 2 | Eksempel på forklaring etter sjekk |
+|---|---|---|---|
+| 3x + 5 = 20 | Hva må bort for at 3x skal stå alene? | Trekk fra 5 på begge sider. | 3x = 25: Det ser ut som du trakk fra 5 på venstre side, men la til 5 på høyre side. Vi må gjøre det samme på begge sider. |
+| 3x + 5 − 5 = 20 − 5 | Kan du regne ut hver side for seg? | 3x + 5 − 5 = 3x. 20 − 5 = 15. | 3x = 14: 20 − 5 = 15, ikke 14. |
+| 3x = 15 | 3x betyr 3 · x. Hvordan får du x alene? | Del på 3 på begge sider. | x = 12: Det ser ut som du trakk fra 3 på høyre side. 3x betyr 3 · x, så vi må dele på 3 på begge sider: 15 : 3 = 5. |
+| 5x − 4 = 2x + 8 | Hvordan kan du få alle leddene med x på samme side? | Trekk fra 2x på begge sider. | 5x − 4 = 8: Det ser ut som du trakk fra 2x bare på høyre side. Vi må gjøre det samme på begge sider. |
+| x/2 + x/3 = 5 | Hva kan du gange med for å bli kvitt brøkene? | Fellesnevneren er 6. Gang alle ledd med 6. | 3x + 2x = 5: Det ser ut som du ganget bare venstre side med 6. Vi må gange med 6 på begge sider: 5 · 6 = 30. |
+| −2x < 6 | −2x betyr −2 · x. Hvordan får du x alene? | Del på −2 på begge sider. Da må du snu tegnet. | x < −3: Det ser ut som du glemte å snu tegnet. Når vi ganger eller deler med et negativt tall, må vi snu tegnet. |
+
+Passer tallet ikke med en feil vi kjenner igjen, setter appen svaret inn i linja over og viser at sidene ikke blir like.
 
 ## 10. Tallrekker
 

@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 class LinjearkTest {
     private val typer = listOf("brokUlikNevner", "brokGange", "brokDele")
 
-    private fun ark(stykke: String) = Linjeutregning(brokark(stykke, emptyList()))
+    private fun ark(stykke: String) = Linjeutregning(Brokark(stykke, emptyList()))
 
     private fun String.taster() = replace(" ", "")
 
@@ -47,8 +47,8 @@ class LinjearkTest {
 
     @Test
     fun `hele utregningen er riktig, og hintene leder til svaret`() = hverOppgave(Kategori.MATTE) { o ->
-        assertEquals(o.type in typer, o.ark is Linjeark)
-        val ark = o.ark as? Linjeark ?: return@hverOppgave
+        assertEquals(o.type in typer, o.ark is Brokark)
+        val ark = o.ark as? Brokark ?: return@hverOppgave
         assertEquals(o.sporsmal, ark.stykke)
         val steg = utregning(o.sporsmal)
         val u = Linjeutregning(ark).skriv(*steg.drop(1).toTypedArray())
@@ -267,10 +267,10 @@ class LinjearkTest {
         assertEquals(listOf("3/12+2/12"), tom.slett().linjer)
         assertEquals(u, u.slett())
         val full = u.skriv("5/12", "5/12", "5/12", "5/12", "5/12", "5/12")
-        assertEquals(MAKS_LINJER, full.nyLinje().linjer.size)
-        assertEquals(MAKS_LINJER, full.slett().visHint().linjer.size)
-        assertEquals("3/12 + □", visLinje("3/12+", '□') + "□")
-        assertEquals("3/□", visLinje("3/", '□'))
+        assertEquals(6, full.nyLinje().linjer.size)
+        assertEquals(6, full.slett().visHint().linjer.size)
+        assertEquals("3/12 + □", u.ark.vis("3/12+", '□') + "□")
+        assertEquals("3/□", u.ark.vis("3/", '□'))
     }
 
     @Test

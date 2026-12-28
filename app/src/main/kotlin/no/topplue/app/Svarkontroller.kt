@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.ANTALL_HINT
 import no.topplue.oppgaver.Ekstratast
+import no.topplue.oppgaver.Linjetaster
 import no.topplue.oppgaver.MINUS
 import no.topplue.oppgaver.Svarform
 
@@ -88,41 +89,70 @@ fun Talltaster(ekstratast: Ekstratast?, onTast: (Char) -> Unit, onSlett: () -> U
     }
 }
 
-/** Tastene til å skrive en hel utregning. Tasten «=» gir en ny linje. */
+/**
+ * Tastene til å skrive en hel utregning. På brøkark gir «=» en ny linje.
+ * I likninger står likhetstegnet inni linja, så der er «ny linje» en egen tast.
+ */
 @Composable
-fun Regnetaster(onTast: (Char) -> Unit, onSlett: () -> Unit, onNyLinje: () -> Unit) {
+fun Regnetaster(taster: Linjetaster, onTast: (Char) -> Unit, onSlett: () -> Unit, onNyLinje: () -> Unit) {
     val luft = 8.dp
     val mellomrom = Arrangement.spacedBy(luft)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // Fem like brede taster i bredden. «=» dekker to i bredden og to i høyden.
-        val tast = Modifier.width((maxWidth - luft * 4) / 5)
-        val siffer = @Composable { t: Char -> Tast({ onTast(t) }, tast) { TastTekst("$t") } }
+        // Fem like brede taster i bredden.
+        val bredde = (maxWidth - luft * 4) / 5
+        val enkel = Modifier.width(bredde)
+        val dobbel = Modifier.width(bredde * 2 + luft)
+        val siffer = @Composable { t: Char -> Tast({ onTast(t) }, enkel) { TastTekst("$t") } }
+        val tegn = @Composable { t: Char, bred: Modifier -> Tast({ onTast(t) }, bred.medNavn(tegnnavn.getValue(t)) { onTast(t) }) { TastTekst("$t") } }
+        val nederst = @Composable {
+            Tast({ onTast('/') }, enkel.medNavn("Brøkstrek") { onTast('/') }) { Broktast() }
+            siffer('0')
+            Tast(onSlett, enkel) { Slettetast() }
+        }
         Column(verticalArrangement = mellomrom) {
-            for ((sifre, tegn) in listOf("123" to "+$MINUS", "456" to "·:")) {
+            for ((sifre, regnetegn) in listOf("123" to "+$MINUS", "456" to "·:")) {
                 Row(horizontalArrangement = mellomrom) {
                     for (t in sifre) siffer(t)
-                    for (t in tegn) Tast({ onTast(t) }, tast.medNavn(tegnnavn.getValue(t)) { onTast(t) }) { TastTekst("$t") }
+                    for (t in regnetegn) tegn(t, enkel)
                 }
             }
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = mellomrom) {
-                Column(verticalArrangement = mellomrom) {
-                    Row(horizontalArrangement = mellomrom) { for (t in "789") siffer(t) }
-                    Row(horizontalArrangement = mellomrom) {
-                        Tast({ onTast('/') }, tast.medNavn("Brøkstrek") { onTast('/') }) { Broktast() }
-                        siffer('0')
-                        Tast(onSlett, tast) { Slettetast() }
+            if (taster == Linjetaster.BROK) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = mellomrom) {
+                    Column(verticalArrangement = mellomrom) {
+                        Row(horizontalArrangement = mellomrom) { for (t in "789") siffer(t) }
+                        Row(horizontalArrangement = mellomrom) { nederst() }
+                    }
+                    Tast(onNyLinje, dobbel.fillMaxHeight().medNavn("Er lik, ny linje", onNyLinje)) {
+                        TastTekst("=")
+                        NyLinje()
                     }
                 }
-                Tast(onNyLinje, Modifier.weight(1f).fillMaxHeight().medNavn("Er lik, ny linje", onNyLinje)) {
-                    TastTekst("=")
-                    Text("ny linje", style = MaterialTheme.typography.labelMedium)
+            } else {
+                Row(horizontalArrangement = mellomrom) {
+                    for (t in "789") siffer(t)
+                    when (taster) {
+                        Linjetaster.ULIKHET -> for (t in "<>") tegn(t, enkel)
+                        Linjetaster.GAMMEL_PRIS -> for (t in ",=") tegn(t, enkel)
+                        else -> tegn('=', dobbel)
+                    }
+                }
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = mellomrom) {
+                    nederst()
+                    tegn('x', enkel)
+                    Tast(onNyLinje, enkel.fillMaxHeight().medNavn("Ny linje", onNyLinje)) { NyLinje() }
                 }
             }
         }
     }
 }
 
-private val tegnnavn = mapOf('+' to "Pluss", MINUS to "Minus", '·' to "Gange", ':' to "Dele")
+@Composable
+private fun NyLinje() = Text("ny linje", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+
+private val tegnnavn = mapOf(
+    '+' to "Pluss", MINUS to "Minus", '·' to "Gange", ':' to "Dele",
+    '=' to "Er lik", '<' to "Er mindre enn", '>' to "Er større enn", ',' to "Komma", 'x' to "x",
+)
 
 /** Skjermlesere leser ofte ikke regnetegn, så tasten får et navn i ord. */
 private fun Modifier.medNavn(navn: String, handling: () -> Unit) =

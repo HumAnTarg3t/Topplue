@@ -27,6 +27,10 @@ class AlleOppgaverTest {
                 assertEquals(4, form.alternativer.toSet().size, form.alternativer.toString())
                 assertTrue(oppgave.svar in form.alternativer)
             }
+            Svarform.Ulikhet -> {
+                assertTrue(Regex("x [<>] −?\\d+").matches(oppgave.svar), oppgave.svar)
+                assertIs<Linjeark>(oppgave.ark)
+            }
             is Svarform.Rekkefolge -> {
                 assertEquals(form.ord.size, form.ord.toSet().size)
                 assertEquals(form.ord.sorted(), oppgave.svar.split(SKILLETEGN).sorted())
@@ -52,7 +56,7 @@ class AlleOppgaverTest {
                     val svaret = Regex("(?<![\\p{L}\\d])${Regex.escape(oppgave.svar)}(?![\\p{L}\\d])", valg)
                     assertTrue(!svaret.containsMatchIn(hint), hint)
                 }
-                is Svarform.Rekkefolge -> assertTrue(oppgave.svar !in hint, hint)
+                is Svarform.Rekkefolge, Svarform.Ulikhet -> assertTrue(oppgave.svar !in hint, hint)
             }
         }
     }

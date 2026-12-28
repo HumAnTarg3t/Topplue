@@ -26,7 +26,7 @@ private fun brokoppgave(type: String, nivaa: Nivaa, sporsmal: String, svar: Brok
     oppgave(type, nivaa, sporsmal, svar.toString(), losninger, sjekk, feil, REGN_UT, medBrok)
 
 /** Oppgaven med et ark der eleven kan skrive utregningen linje for linje. */
-private fun Oppgave.medArk() = copy(ark = brokark(sporsmal, kjenteFeil))
+private fun Oppgave.medArk() = copy(ark = Brokark(sporsmal, kjenteFeil))
 
 private const val MOTSATT = "Sjekk med motsatt regneart."
 

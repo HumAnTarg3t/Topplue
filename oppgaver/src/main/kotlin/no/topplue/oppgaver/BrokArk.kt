@@ -2,17 +2,92 @@ package no.topplue.oppgaver
 
 // Utregning av brøk linje for linje, etter kapittel 6 i docs/metodeguide.md.
 
-/** [kjenteFeil] er gale svar på hele oppgaven, for elever som hopper rett til svaret. */
-internal fun brokark(stykke: String, kjenteFeil: List<KjentFeil>): Linjeark {
-    val start = lesUttrykk(stykke)
-    return Linjeark(
-        stykke,
-        forklar = { forrige, linje ->
-            val kjent = if (forrige == start && linje.ledd.size == 1) kjenteFeil.firstOrNull { lesBrok(it.svar) == linje.verdi } else null
-            kjent?.forklaring ?: brokfeil(forrige, linje)
-        },
-        hint = ::brokhint,
-    )
+private const val MAKS_SIFRE = 3
+private const val MAKS_LEDD = 3
+
+private val tegnnavn = mapOf('+' to "pluss", MINUS to "minus", '·' to "gange", ':' to "deling")
+
+private fun navnPaaTegn(tegn: Char): String = tegnnavn.getValue(tegn)
+
+/** Et tall eller en brøk slik eleven har skrevet det. Hele tall har ingen nevner. */
+internal data class Broktall(val teller: Int, val nevner: Int?) {
+    val verdi: Brok get() = Brok.av(teller, nevner ?: 1)
+
+    override fun toString() = if (nevner == null) "$teller" else "$teller/$nevner"
+}
+
+/** Ett eller flere ledd med regnetegn mellom, for eksempel 3/12 + 2/12. */
+internal data class Uttrykk(val ledd: List<Broktall>, val tegn: List<Char>) {
+    /** Null når vi deler på 0. */
+    val verdi: Brok? by lazy {
+        // Gange og deling først, og så pluss og minus.
+        val summer = mutableListOf(ledd[0].verdi)
+        val fortegn = mutableListOf('+')
+        for ((nr, t) in tegn.withIndex()) {
+            val neste = ledd[nr + 1].verdi
+            when (t) {
+                '·' -> summer[summer.lastIndex] = summer.last() * neste
+                ':' -> summer[summer.lastIndex] = summer.last().delt(neste) ?: return@lazy null
+                else -> { summer += neste; fortegn += t }
+            }
+        }
+        summer.zip(fortegn).fold(Brok.av(0, 1)) { sum, (s, t) -> if (t == '+') sum + s else sum - s }
+    }
+
+    override fun toString() = ledd.drop(1).zip(tegn).fold("${ledd[0]}") { tekst, (l, t) -> "$tekst $t $l" }
+}
+
+private val gyldigUttrykk = Regex("""\d+(/\d+)?([+−·:]\d+(/\d+)?)*""")
+
+/** Leser en linje. Gir null hvis den ikke er skrevet ferdig, eller hvis en nevner er 0. */
+internal fun lesUttrykk(linje: String): Uttrykk? {
+    val tekst = linje.replace(" ", "")
+    if (!gyldigUttrykk.matches(tekst)) return null
+    val ledd = tekst.split('+', MINUS, '·', ':').map { l -> Broktall(l.substringBefore('/').toInt(), l.substringAfter('/', "").ifEmpty { null }?.toInt()) }
+    return if (ledd.any { it.nevner == 0 }) null else Uttrykk(ledd, tekst.filter { it in tegnnavn }.toList())
+}
+
+/** Hver linje skal være lik linja over. [kjenteFeil] er gale svar på hele oppgaven, for elever som hopper rett til svaret. */
+internal class Brokark(override val stykke: String, private val kjenteFeil: List<KjentFeil>) : Linjeark() {
+    private val fasit = les(stykke).verdi
+    override val veiledning = "Skriv utregningen, og trykk på = for ny linje. Den siste linja er svaret."
+    override val taster = Linjetaster.BROK
+    override val start = stykke
+    override val maksLinjer = 6
+    override val uferdigSvar = "Den siste linja er ikke ferdig regnet ut. Trykk på = og fortsett."
+
+    private fun les(linje: String): Uttrykk = checkNotNull(lesUttrykk(linje)) { "Kan ikke lese $linje" }
+
+    override fun skriv(linje: String, tegn: Char): String {
+        val ledd = linje.takeLastWhile { it !in tegnnavn }
+        val tall = ledd.substringAfter('/')
+        return when {
+            // En nevner kan ikke begynne med 0.
+            tegn == '0' && ledd.endsWith('/') -> linje
+            tegn in '0'..'9' && tall == "0" -> linje.dropLast(1) + tegn
+            tegn in '0'..'9' -> if (tall.length < MAKS_SIFRE) linje + tegn else linje
+            tegn == '/' -> if (ledd.isEmpty() || '/' in ledd) linje else linje + tegn
+            tegn !in tegnnavn || linje.isEmpty() || linje.endsWith('/') -> linje
+            // Et nytt regnetegn erstatter det forrige.
+            linje.last() in tegnnavn -> linje.dropLast(1) + tegn
+            else -> if (linje.count { it in tegnnavn } < MAKS_LEDD - 1) linje + tegn else linje
+        }
+    }
+
+    override fun erFerdig(linje: String) = lesUttrykk(linje) != null
+
+    override fun erRiktig(linje: String) = les(linje).verdi == fasit
+
+    override fun forklar(forrige: String, linje: String): String {
+        val ny = les(linje)
+        val kjent = if (forrige == start && ny.ledd.size == 1) kjenteFeil.firstOrNull { lesBrok(it.svar) == ny.verdi } else null
+        return kjent?.forklaring ?: brokfeil(les(forrige), ny)
+    }
+
+    override fun hint(forrige: String) = brokhint(les(forrige))
+
+    override fun vis(linje: String, tomPlass: Char) =
+        linje.map { if (it in tegnnavn) " $it " else "$it" }.joinToString("") + if (linje.endsWith('/')) "$tomPlass" else ""
 }
 
 /** Forklarer hvorfor [ny] ikke er lik [forrige]. Kjenner vi ikke igjen feilen, sier vi bare at de ikke er like. */

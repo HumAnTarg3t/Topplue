@@ -14,6 +14,7 @@ private fun fjern(tall: Int): String = if (tall > 0) "Vi trekker fra $tall på b
 
 private fun likning(type: String, nivaa: Nivaa, sporsmal: String, x: Int, losninger: List<Losning>, sjekk: Linje, feil: List<KjentFeil>) =
     oppgave(type, nivaa, sporsmal, x.norsk(), losninger, sjekk, feil, LOES_LIKNINGEN, medX)
+        .let { it.copy(ark = Likningsark(sporsmal, it.kjenteFeil)) }
 
 /** 3x + 5 = 20 */
 internal fun likningEnSide(random: Random): Oppgave {
@@ -178,17 +179,22 @@ internal fun ulikhet(random: Random): Oppgave {
     val verdi = a * proeve + b
     val regel = "Når vi deler på et negativt tall, må vi snu tegnet."
     val deling = "${rest.norsk()} : ${iParentes(a)} = ${grense.norsk()}"
-    return flervalg(
-        "ulikhet", Nivaa.TRE, "${venstre("x")} $tegn ${c.norsk()}", "x $riktig ${grense.norsk()}",
-        listOf(
-            KjentFeil(
-                "x $galt ${grense.norsk()}",
-                if (negativ) "Det ser ut som du glemte å snu tegnet. $regel" else "Det ser ut som du snudde tegnet. Det gjør vi bare når vi ganger eller deler med et negativt tall.",
-            ),
-            KjentFeil("x $riktig ${(-grense).norsk()}", "Tegnet er riktig, men sjekk fortegnet på tallet: $deling."),
-            KjentFeil("x $galt ${(-grense).norsk()}", "Sjekk fortegnet på tallet: $deling. " + if (negativ) regel else "Vi deler på et positivt tall, så tegnet skal ikke snus."),
+    val sporsmal = "${venstre("x")} $tegn ${c.norsk()}"
+    val kjenteFeil = listOf(
+        KjentFeil(
+            "x $galt ${grense.norsk()}",
+            if (negativ) "Det ser ut som du glemte å snu tegnet. $regel" else "Det ser ut som du snudde tegnet. Det gjør vi bare når vi ganger eller deler med et negativt tall.",
         ),
-        Losning(
+        KjentFeil("x $riktig ${(-grense).norsk()}", "Tegnet er riktig, men sjekk fortegnet på tallet: $deling."),
+        KjentFeil("x $galt ${(-grense).norsk()}", "Sjekk fortegnet på tallet: $deling. " + if (negativ) regel else "Vi deler på et positivt tall, så tegnet skal ikke snus."),
+    )
+    return Oppgave(
+        type = "ulikhet",
+        nivaa = Nivaa.TRE,
+        sporsmal = sporsmal,
+        svar = "x $riktig ${grense.norsk()}",
+        form = Svarform.Ulikhet,
+        losning = Losning(
             "Løs som en likning, men pass på tegnet",
             "Hva må bort for at ${a.norsk()}x skal stå alene?",
             (if (b > 0) "Trekk fra $b på begge sider." else "Legg til ${-b} på begge sider.") + " Pass på tegnet når du deler.",
@@ -202,8 +208,10 @@ internal fun ulikhet(random: Random): Oppgave {
                 Linje("x $riktig ${grense.norsk()}"),
             ),
         ),
-        random,
+        andreMaater = emptyList(),
         sjekk = Linje("${venstre(" · ${iParentes(proeve)}")} $tegn ${c.norsk()}", "Sjekk med x = ${proeve.norsk()}, som passer i svaret: ${verdi.norsk()} $tegn ${c.norsk()} stemmer."),
+        kjenteFeil = kjenteFeil,
         instruks = "Løs ulikheten",
+        ark = Likningsark(sporsmal, kjenteFeil, Linjetaster.ULIKHET),
     )
 }

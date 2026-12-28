@@ -116,5 +116,5 @@ internal fun gammelPris(random: Random): Oppgave {
             KjentFeil(BigDecimal.valueOf(naa.toLong() * betaler, 2), "Det ser ut som du trakk fra $p % en gang til. Den gamle prisen skal være høyere."),
         ),
         form = kroner,
-    )
+    ).let { it.copy(ark = Prisark(it.sporsmal, p, naa, svar, it.kjenteFeil)) }
 }

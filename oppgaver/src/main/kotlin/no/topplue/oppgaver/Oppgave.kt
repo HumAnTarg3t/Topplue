@@ -12,6 +12,9 @@ sealed interface Svarform {
 
     data class Valg(val alternativer: List<String>) : Svarform
 
+    /** Svaret er en ulikhet som «x < 3», og skrives på et linjeark. */
+    data object Ulikhet : Svarform
+
     /** Svaret er ordene i riktig rekkefølge, satt sammen med [SKILLETEGN]. */
     data class Rekkefolge(val ord: List<String>) : Svarform
 }
@@ -81,7 +84,7 @@ fun Oppgave.medSvar(): Linje = when (form) {
         sporsmal.endsWith("?") -> Linje(sporsmal.dropLast(1) + svar)
         else -> Linje("$sporsmal = $svar")
     }
-    is Svarform.Valg -> Linje(svar, sporsmal)
+    is Svarform.Valg, Svarform.Ulikhet -> Linje(svar, sporsmal)
     is Svarform.Rekkefolge -> Linje(svar, "Alfabetisk rekkefølge")
 }
 

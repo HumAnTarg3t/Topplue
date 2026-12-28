@@ -81,7 +81,7 @@ fun OppgaveSkjerm(
                 val onArkslett = { onRegn(Utregning::slett) }
                 when (utregning) {
                     is Arkutregning -> Talltaster(ekstratast = null, onArktast, onArkslett)
-                    is Linjeutregning -> Regnetaster(onArktast, onArkslett, onNyLinje = { onRegn { (it as Linjeutregning).nyLinje() } })
+                    is Linjeutregning -> Regnetaster(utregning.ark.taster, onArktast, onArkslett, onNyLinje = { onRegn { (it as Linjeutregning).nyLinje() } })
                 }
             }
         } else {
@@ -91,6 +91,8 @@ fun OppgaveSkjerm(
                     is Svarform.Tall -> Talltaster(form.ekstratast, onTast, onSlett)
                     is Svarform.Valg -> Alternativer(form.alternativer, valgt = inndata, onVelg)
                     is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
+                    // Ulikheter skrives på et linjeark.
+                    Svarform.Ulikhet -> Unit
                 }
             }
         }
