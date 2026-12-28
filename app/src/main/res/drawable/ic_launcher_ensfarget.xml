@@ -1,0 +1,30 @@
+<!-- Til temaikoner, der telefonen velger fargen. Plusstegnene er hull. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="50"
+        android:rotation="-7">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M49,26 a5,5 0 1 0 10,0 a5,5 0 1 0 -10,0 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M33.5,46 C33.5,37 42,28.5 54,28.5 C66,28.5 74.5,37 74.5,46 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M35,48.5 H73 A7,7 0 0 1 73,62.5 H35 A7,7 0 0 1 35,48.5 Z M38.7,51.3 H41.3 V54.2 H44.2 V56.8 H41.3 V59.7 H38.7 V56.8 H35.8 V54.2 H38.7 Z M52.7,51.3 H55.3 V54.2 H58.2 V56.8 H55.3 V59.7 H52.7 V56.8 H49.8 V54.2 H52.7 Z M66.7,51.3 H69.3 V54.2 H72.2 V56.8 H69.3 V59.7 H66.7 V56.8 H63.8 V54.2 H66.7 Z" />
+    </group>
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z M60.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z" />
+    <path
+        android:pathData="M48,79 C52,79 56,78.5 60,76.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.7" />
+</vector>

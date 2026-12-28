@@ -1,17 +1,24 @@
 package no.topplue.app
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -24,9 +31,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -50,13 +60,20 @@ fun HjemSkjerm(
     onNysgjerrig: () -> Unit,
 ) = Menyside {
     var trykk by remember { mutableIntStateOf(0) }
-    Text(
-        "Topplue",
-        style = MaterialTheme.typography.displaySmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.semantics { heading() }.pointerInput(Unit) { detectTapGestures { if (++trykk == TRYKK_FOR_NYSGJERRIG) onNysgjerrig() } },
-    )
+    Row(
+        Modifier.pointerInput(Unit) { detectTapGestures { if (++trykk == TRYKK_FOR_NYSGJERRIG) onNysgjerrig() } },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Logo()
+        Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
     if (trykk >= TRYKK_FOR_NYSGJERRIG) NyeMerker(nyeMerker)
     Menyknapp("Dagens økt", if (oktFerdig) "Ferdig for i dag. Du kan gjerne ta en til." else "Ti blandede oppgaver på ditt nivå", onOkt, framhevet = true)
     Text(
@@ -69,6 +86,16 @@ fun HjemSkjerm(
     Menyknapp("Bevegelse", "Fem korte øvelser uten utstyr", onBevegelse)
     Menyknapp("Statistikk", "Hva du har løst, og hva du bør øve på", onStatistikk)
     Menyknapp("Prestasjoner", "Merker du har fått, og merker du kan få", onPrestasjoner)
+}
+
+/** Appikonet som rundt merke. Skjermleseren hopper over det, for navnet står ved siden av. */
+@Composable
+private fun Logo() = Box(
+    Modifier.size(48.dp).background(colorResource(R.color.ikon_bakgrunn), CircleShape),
+    contentAlignment = Alignment.Center,
+) {
+    // Ikontegningen er 108 bred, men bare de 72 i midten synes. Derfor er den halvannen gang så stor som sirkelen.
+    Image(painterResource(R.drawable.ic_launcher_forgrunn), contentDescription = null, Modifier.requiredSize(72.dp))
 }
 
 @Composable

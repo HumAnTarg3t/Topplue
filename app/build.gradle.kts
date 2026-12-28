@@ -13,7 +13,7 @@ android {
     }
 
     defaultConfig {
-        // Arbeidsnavn. Må bestemmes før første utgivelse, for den kan ikke endres etterpå.
+        // Kan ikke endres etter første utgivelse.
         applicationId = "no.topplue.app"
         minSdk = 26
         targetSdk = 36
