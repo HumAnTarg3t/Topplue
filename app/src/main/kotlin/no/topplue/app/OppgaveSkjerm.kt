@@ -41,8 +41,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.ANTALL_HINT
+import no.topplue.oppgaver.Arkutregning
 import no.topplue.oppgaver.Figur
 import no.topplue.oppgaver.HINT_PER_STEG
+import no.topplue.oppgaver.Linjeutregning
 import no.topplue.oppgaver.Oppgave
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
@@ -75,7 +77,12 @@ fun OppgaveSkjerm(
         } else if (utregning != null) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HintOgSjekk(utregning.antallHint, kanSjekke(runde.oppgave.form, inndata), { onRegn(Utregning::visHint) }, onSjekk, maksHint = HINT_PER_STEG)
-                Talltaster(ekstratast = null, onTast = { siffer -> onRegn { it.tast(siffer) } }, onSlett = { onRegn(Utregning::slett) })
+                val onArktast = { tegn: Char -> onRegn { it.tast(tegn) } }
+                val onArkslett = { onRegn(Utregning::slett) }
+                when (utregning) {
+                    is Arkutregning -> Talltaster(ekstratast = null, onArktast, onArkslett)
+                    is Linjeutregning -> Regnetaster(onArktast, onArkslett, onNyLinje = { onRegn { (it as Linjeutregning).nyLinje() } })
+                }
             }
         } else {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,10 +97,11 @@ fun OppgaveSkjerm(
     }
 
     val innhold = @Composable { modifier: Modifier ->
-        if (utregning != null) {
-            Regneark(utregning, uferdig = runde.vurdering == Vurdering.Ufullstendig, onRute = { rute -> onRegn { it.trykk(rute) } }, modifier)
-        } else {
-            Innhold(runde, inndata, modifier)
+        val uferdig = runde.vurdering == Vurdering.Ufullstendig
+        when (utregning) {
+            is Arkutregning -> Regneark(utregning, uferdig, onRute = { rute -> onRegn { (it as Arkutregning).trykk(rute) } }, modifier)
+            is Linjeutregning -> Regnelinjer(utregning, runde.oppgave.instruks, uferdig, onLinje = { nr -> onRegn { (it as Linjeutregning).velg(nr) } }, modifier)
+            null -> Innhold(runde, inndata, modifier)
         }
     }
 
@@ -243,7 +251,11 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
     // Har eleven bare skrevet svaret, er det ingen utregning å vise.
     val feil = galt?.ruter ?: (runde.vurdering as? Vurdering.Riktig)?.ruter.orEmpty()
     val egen = runde.utregning?.takeIf { it.svar == inndata && (it.harMellomregning || feil.isNotEmpty()) }
-    if (egen != null) FerdigRegneark(egen, feil)
+    when (egen) {
+        is Arkutregning -> FerdigRegneark(egen, feil)
+        is Linjeutregning -> FerdigeRegnelinjer(egen, feil)
+        null -> Unit
+    }
     if (visUtregning) {
         Utregning(oppgave.losning, oppgave.sjekk)
         if (visAndre) {

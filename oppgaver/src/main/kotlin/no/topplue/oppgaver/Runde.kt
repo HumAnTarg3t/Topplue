@@ -23,8 +23,8 @@ data class Runde(
     val ferdig: Boolean get() = !besvart && utfall.size == oppgaver.size
     val oppgave: Oppgave get() = oppgaver[indeks]
 
-    /** Rutearket med det eleven har skrevet. Null når oppgaven ikke har noe ark. */
-    val utregning: Utregning? get() = paabegynt ?: oppgave.ark?.let { Utregning(it) }
+    /** Arket med det eleven har skrevet. Null når oppgaven ikke har noe ark. */
+    val utregning: Utregning? get() = paabegynt ?: oppgave.ark?.tomt()
 
     fun regn(handling: (Utregning) -> Utregning): Runde =
         if (besvart || ferdig) this else copy(paabegynt = utregning?.let(handling))
@@ -56,7 +56,7 @@ data class Runde(
         return if (utregning.harMellomregning || galt.forklaring == null) feil else galt.copy(ruter = feil.ruter)
     }
 
-    /** Rutearket, hvis det er svaret på arket som blir sjekket. */
+    /** Arket, hvis det er svaret på arket som blir sjekket. */
     private fun utregningenMed(svar: String): Utregning? = paabegynt?.takeIf { it.svar == svar }
 
     fun neste(): Runde = if (besvart) copy(vurdering = null, antallHint = 0, paabegynt = null) else this

@@ -34,31 +34,31 @@ class SkriftligArkTest {
         for (b in 11..99) if (b % 10 != 0 && b < a) medStykke("$a · $b") { sjekk(a, b) }
     }
 
-    private fun Utregning.riktig(fasit: Int): Utregning {
+    private fun Arkutregning.riktig(fasit: Int): Arkutregning {
         assertNull(feil?.forklaring)
         assertEquals("$fasit", svar)
         return this
     }
 
     /** Fyller i tillegg ut menten på de stegene man kan hoppe over. */
-    private fun Utregning.medAlleMenter() = ark.steg.filter { it.valgfri && kanSkriveI(it.ruter[0]) && it.ruter[0] in ark.smaa }
+    private fun Arkutregning.medAlleMenter() = ark.steg.filter { it.valgfri && kanSkriveI(it.ruter[0]) && it.ruter[0] in ark.smaa }
         .fold(this) { u, s -> u.skriv(s.ruter[0], "${s.svar}") }
 
     @Test
     fun `utfylte ark er riktige`() {
         hverPluss { a, b ->
-            val u = Utregning(plussark(a, b)).fyllUt().riktig(a + b)
+            val u = Arkutregning(plussark(a, b)).fyllUt().riktig(a + b)
             assertEquals(listOf("$a", "+$b", "=${a + b}"), (1..3).map(u::tekst))
             assertEquals("$a".indices.map { 2 + it }, u.rad(1).keys.map { it.kolonne })
             assertEquals(u.rad(1).keys.map { it.kolonne }, u.rad(2).keys.drop(1).map { it.kolonne })
             u.medAlleMenter().riktig(a + b)
         }
         hverMinus { a, b ->
-            val u = Utregning(minusark(a, b)).fyllUt().riktig(a - b)
+            val u = Arkutregning(minusark(a, b)).fyllUt().riktig(a - b)
             assertEquals(listOf("$a", "$MINUS$b", "=${a - b}"), (1..3).map(u::tekst))
         }
         hverGange { a, b ->
-            val u = Utregning(gangeark(a, b)).fyllUt().riktig(a * b)
+            val u = Arkutregning(gangeark(a, b)).fyllUt().riktig(a * b)
             assertEquals(listOf("$a·$b", "${b % 10 * a}", "${b / 10 * a}", "=${a * b}"), listOf(1, 3, 4, 5).map(u::tekst))
             // Det andre delsvaret står én plass til venstre for det første.
             val ener = u.ark.kolonner - 1
@@ -87,8 +87,8 @@ class SkriftligArkTest {
      * Prøver alle gale tall på alle steg i [ark]. Feilen skal bli funnet i riktig rute, og [erSann] regner etter forklaringen.
      * Like steg går igjen i mange stykker, så hvert av dem prøves bare én gang.
      */
-    private fun proevAlleFeil(ark: Ruteark, sett: MutableSet<String>, tvetydig: (Utregning) -> Boolean = { false }, erSann: (Steg, Int, String) -> Boolean) {
-        val riktig by lazy { Utregning(ark).fyllUt() }
+    private fun proevAlleFeil(ark: Ruteark, sett: MutableSet<String>, tvetydig: (Arkutregning) -> Boolean = { false }, erSann: (Steg, Int, String) -> Boolean) {
+        val riktig by lazy { Arkutregning(ark).fyllUt() }
         for (steg in ark.steg) {
             val rute = steg.ruter.first()
             if (rute !in ark.navn || steg.valgfri && rute !in ark.smaa) continue
@@ -191,22 +191,23 @@ class SkriftligArkTest {
 
     @Test
     fun `utfylt ark er likt oppstillingen i loesningen`() = hverOppgave(Kategori.MATTE) { o ->
-        assertEquals(o.type in listOf("plussSkriftlig", "minusSkriftlig", "gangeSkriftlig", "deleSkriftlig"), o.ark != null)
-        if (o.ark != null && o.type != "deleSkriftlig") {
-            val u = Utregning(o.ark).fyllUt()
+        assertEquals(o.type in listOf("plussSkriftlig", "minusSkriftlig", "gangeSkriftlig", "deleSkriftlig"), o.ruteark != null)
+        val ark = o.ruteark
+        if (ark != null && o.type != "deleSkriftlig") {
+            val u = Arkutregning(ark).fyllUt()
             assertEquals(regnUt(o.svar), regnUt(u.svar))
-            assertEquals(o.sporsmal, o.ark.stykke)
+            assertEquals(o.sporsmal, ark.stykke)
             assertNull(o.instruks)
             // Streken kommer under de samme radene, og tallene er de samme.
-            val rader = (1 until o.ark.rader).filter { it !in o.ark.smaarader }.flatMap { listOfNotNull(u.tekst(it), "-".takeIf { _ -> it in u.streker }) }
+            val rader = (1 until ark.rader).filter { it !in ark.smaarader }.flatMap { listOfNotNull(u.tekst(it), "-".takeIf { _ -> it in u.streker }) }
             assertEquals(o.losning.oppstilling.map { it.replace(Regex("-{3,}"), "-").replace(" ", "") }, rader)
             if (o.type == "gangeSkriftlig") assertTrue(regnUt(o.sporsmal.substringBefore(" ")) > regnUt(o.sporsmal.substringAfterLast(" ")), "det største tallet skal stå først")
         }
     }
 
-    private val pluss = Utregning(plussark(478, 356))
-    private val minus = Utregning(minusark(3024, 1457))
-    private val gange = Utregning(gangeark(134, 26))
+    private val pluss = Arkutregning(plussark(478, 356))
+    private val minus = Arkutregning(minusark(3024, 1457))
+    private val gange = Arkutregning(gangeark(134, 26))
 
     @Test
     fun `stegene foelger metodeguiden`() {
@@ -218,7 +219,7 @@ class SkriftligArkTest {
             ),
             pluss.ark.steg.filter { !it.valgfri }.map { it.sporsmal to it.svar },
         )
-        val m = Utregning(minusark(3024, 1457)).ark.steg
+        val m = Arkutregning(minusark(3024, 1457)).ark.steg
         assertEquals(
             listOf(
                 "Start med enerne. Kan du trekke 7 fra 4, eller må du veksle?" to 7,
@@ -248,11 +249,11 @@ class SkriftligArkTest {
 
     @Test
     fun `forklarer de typiske feilene`() {
-        fun Utregning.forklaring(vararg skrevet: Pair<Rute, String>) = skrevet.fold(fyllUt()) { u, (rute, tall) -> u.skriv(rute, tall) }.feil!!.forklaring
+        fun Arkutregning.forklaring(vararg skrevet: Pair<Rute, String>) = skrevet.fold(fyllUt()) { u, (rute, tall) -> u.skriv(rute, tall) }.feil!!.forklaring
         assertEquals("Det ser ut som du glemte det du hadde i mente. 1 + 7 + 5 = 13. Vi skriver 3 og har 1 i mente.", pluss.forklaring(Rute(3, 3) to "2"))
         assertEquals("8 + 6 = 14. Det er 4 som skal stå her, og 1 som skal i mente.", pluss.forklaring(Rute(3, 4) to "1"))
         assertEquals("8 + 6 = 14. Da er det 1 i mente, ikke 4.", pluss.forklaring(Rute(0, 3) to "4"))
-        val m = Utregning(minusark(3024, 1457))
+        val m = Arkutregning(minusark(3024, 1457))
         assertEquals("Det ser ut som du regnet 7 − 4. Men det er 7 som skal trekkes fra 4, og da må vi veksle. Etter vekslingen er det 14 enere her, og 14 − 7 = 7.", m.forklaring(Rute(3, 4) to "3"))
         assertEquals("Det ser ut som du glemte at du har vekslet. Etter vekslingen er det 9 hundrere her, og 9 − 4 = 5.", m.forklaring(Rute(3, 2) to "6"))
         assertEquals("Etter vekslingen er det 11 tiere her. 11 − 5 er 6, ikke 8. Du kan sjekke med pluss: 5 + 6 = 11.", m.forklaring(Rute(3, 3) to "8"))
@@ -268,7 +269,7 @@ class SkriftligArkTest {
         assertEquals((3..5).map { Rute(4, it) }, glemt.feil!!.ruter)
         assertEquals("Hvor skal den andre raden begynne?", glemt.visHint().hintsteg!!.sporsmal)
         // 5 · 134 = 670 slutter på 0, og 6700 har en riktig 0 under enerne.
-        val femti = Utregning(gangeark(134, 52)).let { it.fyllUt(it.ark.steg.take(3)) }
+        val femti = Arkutregning(gangeark(134, 52)).let { it.fyllUt(it.ark.steg.take(3)) }
         assertContains(femti.skriv(Rute(4, 3), "670").feil!!.forklaring, "glemte å flytte")
         assertNull(femti.skriv(Rute(4, 2), "6700").feil)
         assertNull(femti.skriv(Rute(4, 2), "670").feil)
@@ -307,10 +308,10 @@ class SkriftligArkTest {
         assertEquals("Til sammen er det 13 tiere. Hva har du i mente?", pluss.tast('4').tast('3').visHint().hintsteg!!.sporsmal)
         // Et galt siffer kommer først, og steg som kan hoppes over, blir hoppet over.
         assertEquals("Start med enerne. Hva er 8 + 6?", pluss.tast('5').tast('3').visHint().hintsteg!!.sporsmal)
-        val uten = Utregning(plussark(123, 245)).tast('8')
+        val uten = Arkutregning(plussark(123, 245)).tast('8')
         assertEquals("Hva er 2 + 4?", uten.visHint().hintsteg!!.sporsmal)
         // Et svar med to sifre til slutt er ett steg.
-        val sist = Utregning(plussark(78, 56)).tast('4').visHint().tast('1').visHint()
+        val sist = Arkutregning(plussark(78, 56)).tast('4').visHint().tast('1').visHint()
         assertNotNull(sist.tast('3').hintsteg)
         assertNull(sist.tast('3').tast('1').hintsteg)
         assertEquals("134", sist.tast('3').tast('1').svar)

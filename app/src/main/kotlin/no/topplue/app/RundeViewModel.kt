@@ -72,7 +72,7 @@ class RundeViewModel : ViewModel() {
 
     fun visHint() = endreRunde(Runde::visHint)
 
-    /** Endrer rutearket. Svaret på arket er alltid det som sjekkes. */
+    /** Endrer arket. Svaret på arket er alltid det som sjekkes. */
     fun regn(handling: (Utregning) -> Utregning) {
         endreRunde { it.regn(handling) }
         endreInndata { runde?.utregning?.svar ?: it }

@@ -218,6 +218,20 @@ Hintet foreslår den strategien som passer tallene. [3][4]
 3/4 : 1/8 = 3/4 · 8/1 = 24/4 = 6
 **Typisk feil:** 3/32. Eleven glemte å snu den andre brøken.
 
+**Utregning på skjermen:** Eleven skriver utregningen linje for linje, med likhetstegnene under hverandre. ⚠️ (Arket og tekstene er vårt valg. Metodene er fra kildene.) Det samme gjelder som på rutearket i kapittel 3: ingen beskjed før «Sjekk svaret», hint bare når eleven trykker på «Hint», og den første feilen blir merket. I tillegg:
+
+- Hver linje skal være lik linja over. Alle riktige veier godtas, for eksempel 24 som fellesnevner i 1/4 + 1/6, eller å forkorte i flere steg.
+- Den siste linja er svaret. Den må være ett tall eller én brøk.
+- Man kan også skrive bare svaret.
+- Et hint lager en ny linje når den forrige er riktig. Er en linje gal, peker hintet på den.
+
+| Linje | Hint 1 | Hint 2 | Eksempel på forklaring etter sjekk |
+|---|---|---|---|
+| 1/4 + 1/6 | Hvilket tall går både 4 og 6 opp i? | Fellesnevneren er 12. Utvid brøkene så begge får nevneren 12. | Det ser ut som du bare utvidet nevneren. Når vi ganger nevneren med 3, må vi gange telleren med 3 også: 1/4 = 3/12. |
+| 3/12 + 2/12 | Nevnerne er like. Hva gjør du med tellerne? | Regn 3 + 2, og behold nevneren 12. | 3 + 2 = 5, ikke 6. |
+| 3/4 : 1/8 | Hvordan kan du gjøre om delingen til gange? | Snu den andre brøken: 1/8 blir 8/1. Så ganger du. | Det ser ut som du snudde den første brøken. Det er den andre som skal snus: 1/8 blir til 8/1. |
+| 18/30 | Finnes det et tall som går opp i både 18 og 30? | 6 går opp i begge. Del telleren og nevneren med 6. | Når vi deler nevneren med 6, må vi dele telleren med 6 også: 18 : 6 = 3, ikke 4. |
+
 I appen vises brøker alltid med vannrett brøkstrek.
 
 ## 7. Prosent

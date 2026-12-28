@@ -27,23 +27,28 @@ fun hverOppgave(vararg kategorier: Kategori, sjekk: (Oppgave) -> Unit) {
     }
 }
 
+/** Rutearket i oppgaven, hvis den har et slikt ark. */
+val Oppgave.ruteark: Ruteark? get() = ark as? Ruteark
+
+fun Runde.regnRuter(handling: (Arkutregning) -> Arkutregning): Runde = regn { handling(it as Arkutregning) }
+
 /** Skriver [tall] på arket med det første sifferet i [start]. Sifrene tastes i den rekkefølgen arket legger opp til. */
-fun Utregning.skriv(start: Rute, tall: String): Utregning =
+fun Arkutregning.skriv(start: Rute, tall: String): Arkutregning =
     if (ark.motVenstre && start !in ark.smaa) {
-        tall.reversed().fold(flytt(start.copy(kolonne = start.kolonne + tall.length - 1)), Utregning::tast)
+        tall.reversed().fold(flytt(start.copy(kolonne = start.kolonne + tall.length - 1)), Arkutregning::tast)
     } else {
-        tall.fold(flytt(start), Utregning::tast)
+        tall.fold(flytt(start), Arkutregning::tast)
     }
 
 /** Skriver det riktige svaret på hvert steg, der det skal stå. */
-fun Utregning.fyllUt(steg: List<Steg> = ark.steg.filter { !it.valgfri }): Utregning =
+fun Arkutregning.fyllUt(steg: List<Steg> = ark.steg.filter { !it.valgfri }): Arkutregning =
     steg.fold(this) { u, s -> u.skriv(s.ruter.minBy { it.kolonne }, "${s.svar}") }
 
 /** Radene med det som står der, uten tomme ruter. */
-fun Utregning.rad(nr: Int): Map<Rute, String> =
+fun Arkutregning.rad(nr: Int): Map<Rute, String> =
     (ark.faste.mapValues { "${it.value}" } + skrevet).filterKeys { it.rad == nr }.toSortedMap(compareBy { it.kolonne })
 
-fun Utregning.tekst(rad: Int): String = rad(rad).values.joinToString("")
+fun Arkutregning.tekst(rad: Int): String = rad(rad).values.joinToString("")
 
 fun Oppgave.losninger() = listOf(losning) + andreMaater
 
@@ -55,7 +60,7 @@ fun Oppgave.tekster() = buildList {
     losninger().forEach { add(it.navn); add(it.hint1); add(it.hint2) }
     linjer().forEach { add(it.regning); it.forklaring?.let(::add) }
     kjenteFeil.forEach { add(it.forklaring) }
-    ark?.steg?.forEach { add(it.sporsmal); add(it.tips) }
+    ruteark?.steg?.forEach { add(it.sporsmal); add(it.tips) }
 }
 
 fun finn(kategori: Kategori, nivaa: Nivaa, krav: (Oppgave) -> Boolean): Oppgave {

@@ -64,8 +64,8 @@ data class Oppgave(
     val kjenteFeil: List<KjentFeil>,
     /** Kort beskjed over spørsmålet når det ikke forklarer seg selv. */
     val instruks: String? = null,
-    /** Rutearket eleven regner på når oppgaven er for stor for hodet. */
-    val ark: Ruteark? = null,
+    /** Arket eleven regner på når oppgaven er for stor for hodet. */
+    val ark: Ark? = null,
 ) {
     /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene er ulike. */
     internal val noekkel: String get() = "$sporsmal $svar"

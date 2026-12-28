@@ -21,11 +21,11 @@ class DelingTest {
         }
     }
 
-    private fun Utregning.tall(rad: Int) = tekst(rad).toInt()
+    private fun Arkutregning.tall(rad: Int) = tekst(rad).toInt()
 
     @Test
     fun `alle delinger ender med riktig oppstilling`() = hverDeling { tall, deler ->
-        val tomt = Utregning(deleark(tall, deler))
+        val tomt = Arkutregning(deleark(tall, deler))
         val steg = tomt.ark.steg
         assertEquals(steg.sumOf { it.ruter.size }, steg.flatMap { it.ruter }.toSet().size, "to steg bruker samme rute")
         assertTrue(steg.flatMap { it.ruter }.all(tomt::kanSkriveI))
@@ -72,7 +72,7 @@ class DelingTest {
         val sett = ConcurrentHashMap.newKeySet<String>()
         hverDeling { tall, deler ->
             val ark = deleark(tall, deler)
-            val riktig by lazy { Utregning(ark).fyllUt() }
+            val riktig by lazy { Arkutregning(ark).fyllUt() }
             for (steg in ark.steg) {
                 val trekkNed = "neste siffer i" in steg.sporsmal
                 if (trekkNed && tall % 97 > 4 || !sett.add(steg.sporsmal.substringAfter(". ") + steg.svar + if (trekkNed) steg.tips else "")) continue
@@ -126,8 +126,8 @@ class DelingTest {
     @Test
     fun `utfylt ark er likt oppstillingen i loesningen`() = hverOppgave(Kategori.MATTE) { o ->
         if (o.type == "deleSkriftlig") {
-            val ark = o.ark!!
-            val u = Utregning(ark).fyllUt()
+            val ark = o.ruteark!!
+            val u = Arkutregning(ark).fyllUt()
             assertEquals(o.svar, u.svar)
             assertTrue(ark.kolonner <= 11, "for bredt for skjermen")
             val rader = (1..u.skrevet.keys.maxOf { it.rad }).flatMap { nr ->
@@ -141,7 +141,7 @@ class DelingTest {
         }
     }
 
-    private val tomt = Utregning(deleark(5173, 7))
+    private val tomt = Arkutregning(deleark(5173, 7))
     private val svar = Rute(0, 7)
 
     @Test
@@ -194,7 +194,7 @@ class DelingTest {
         )
         for (u in uvanlige) assertNull(u.feil, "${u.skrevet}")
         // I 4836 : 4 er den første resten 0, og den trenger man ikke å skrive.
-        val utenNull = Utregning(deleark(4836, 4)).skriv(Rute(1, 0), "4")
+        val utenNull = Arkutregning(deleark(4836, 4)).skriv(Rute(1, 0), "4")
         assertNull(utenNull.skriv(Rute(2, 1), "8").feil)
         assertNull(utenNull.skriv(Rute(2, 0), "8").feil)
         assertNull(utenNull.skriv(Rute(2, 0), "08").feil)

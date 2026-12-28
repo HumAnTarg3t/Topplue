@@ -43,30 +43,40 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import no.topplue.oppgaver.Arkutregning
 import no.topplue.oppgaver.Rute
 import no.topplue.oppgaver.Utregning
 
+/** Rutearket eleven regner på. Arket sier ikke fra om noe er riktig eller galt. */
+@Composable
+fun Regneark(utregning: Arkutregning, uferdig: Boolean, onRute: (Rute) -> Unit, modifier: Modifier = Modifier) {
+    val hint = utregning.hintsteg?.let { listOf(it.sporsmal, it.tips) }.orEmpty()
+    Arkramme(utregning, if (uferdig) "Det er en tom rute i svaret." else null, hint, utregning.markor, modifier) { markert ->
+        Ruter(utregning, 0 until utregning.ark.rader, markert, onRute)
+    }
+}
+
 /**
- * Rutearket eleven regner på. Arket sier ikke fra om noe er riktig eller galt.
- * Under arket står det hvordan man skriver, eller hintet eleven har bedt om.
+ * Arket med rulling, og med veiledningen under. Er det en [mangel] ved svaret eller har eleven bedt om et hint,
+ * står det der i stedet. Når [plass] endrer seg, ruller vi til stedet eleven skriver på.
  */
 @Composable
-fun Regneark(utregning: Utregning, uferdig: Boolean, onRute: (Rute) -> Unit, modifier: Modifier = Modifier) {
+fun Arkramme(utregning: Utregning, mangel: String?, hint: List<String>, plass: Any, modifier: Modifier, innhold: @Composable (BringIntoViewRequester) -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val markert = remember { BringIntoViewRequester() }
-            LaunchedEffect(utregning.markor, maxHeight) {
-                // Vi venter ett bilde, så ruta har fått plassen sin først.
+            LaunchedEffect(plass, maxHeight) {
+                // Vi venter ett bilde, så det nye stedet har fått plassen sin først.
                 withFrameNanos {}
                 markert.bringIntoView()
             }
             Box(Modifier.verticalScroll(rememberScrollState())) {
-                Boks(MaterialTheme.colorScheme.surface) { Ruter(utregning, 0 until utregning.ark.rader, markert, onRute) }
+                Boks(MaterialTheme.colorScheme.surface) { innhold(markert) }
             }
         }
         when {
-            uferdig -> Beskjed("Det er en tom rute i svaret.", MaterialTheme.colorScheme.error)
-            utregning.antallHint > 0 -> Steghint(utregning)
+            mangel != null -> Beskjed(mangel, MaterialTheme.colorScheme.error)
+            utregning.antallHint > 0 -> Steghint(hint.take(utregning.antallHint).ifEmpty { listOf("Alle stegene er på plass. Trykk på «Sjekk svaret».") })
             else -> Beskjed(utregning.ark.veiledning, MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -74,15 +84,20 @@ fun Regneark(utregning: Utregning, uferdig: Boolean, onRute: (Rute) -> Unit, mod
 
 /** Utregningen etter at svaret er sjekket, med to streker under svaret og den første feilen i rødt. */
 @Composable
-fun FerdigRegneark(utregning: Utregning, feil: List<Rute>) {
+fun FerdigRegneark(utregning: Arkutregning, feil: List<Rute>) {
     val ark = utregning.ark
     val brukte = utregning.skrevet.keys.map { it.rad }.toSet()
     // Tomme rader nederst og tomme rader til mente og veksling trenger ikke å vises.
     val rader = (0..(brukte + ark.faste.keys.map { it.rad }).max()).filter { it in brukte || it !in ark.smaarader }
+    FerdigArk(feil.isNotEmpty()) { Ruter(utregning, rader, feil = feil) }
+}
+
+@Composable
+fun FerdigArk(harFeil: Boolean, innhold: @Composable () -> Unit) {
     Boks(MaterialTheme.colorScheme.surface) {
         Text("Utregningen din", style = MaterialTheme.typography.titleMedium)
-        Ruter(utregning, rader, feil = feil)
-        if (feil.isNotEmpty()) {
+        innhold()
+        if (harFeil) {
             Text("Den første feilen er merket med rødt.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -100,18 +115,16 @@ private fun Beskjed(tekst: String, farge: Color) {
 }
 
 @Composable
-private fun Steghint(utregning: Utregning) {
-    val steg = utregning.hintsteg
+private fun Steghint(tekster: List<String>) {
     Boks(MaterialTheme.colorScheme.secondaryContainer, Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
-        MatteTekst(steg?.sporsmal ?: "Alle stegene er på plass. Trykk på «Sjekk svaret».", MaterialTheme.typography.bodyLarge)
-        if (steg != null && utregning.antallHint > 1) MatteTekst(steg.tips, MaterialTheme.typography.bodyLarge)
+        for (tekst in tekster) MatteTekst(tekst, MaterialTheme.typography.bodyLarge)
     }
 }
 
 /** Med [onRute] kan eleven velge ruter og skrive. Uten er arket ferdig, og svaret får to streker under seg. */
 @Composable
 private fun Ruter(
-    utregning: Utregning,
+    utregning: Arkutregning,
     rader: Iterable<Int>,
     markert: BringIntoViewRequester? = null,
     onRute: ((Rute) -> Unit)? = null,
@@ -220,7 +233,7 @@ private fun Enkeltrute(tegn: String?, stil: TextStyle, strok: Boolean, utseende:
 }
 
 /** Svaret og delsvarene eleven har skrevet. Mente og veksling er bare kladd og leses ikke opp. */
-private fun opplestArk(utregning: Utregning): String {
+private fun opplestArk(utregning: Arkutregning): String {
     val ark = utregning.ark
     val rader = utregning.skrevet.toSortedMap(compareBy({ it.rad }, { it.kolonne })).entries.groupBy({ it.key.rad }, { it.value })
     val svarrad = ark.svarruter.first().rad

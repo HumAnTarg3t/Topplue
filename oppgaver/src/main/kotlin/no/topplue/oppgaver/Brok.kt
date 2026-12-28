@@ -4,6 +4,15 @@ import java.math.BigInteger
 
 /** En brøk som alltid er forkortet, med positiv nevner. To like store tall er derfor alltid like. */
 class Brok private constructor(val teller: BigInteger, val nevner: BigInteger) {
+    operator fun plus(b: Brok) = av(teller * b.nevner + b.teller * nevner, nevner * b.nevner)
+
+    operator fun minus(b: Brok) = av(teller * b.nevner - b.teller * nevner, nevner * b.nevner)
+
+    operator fun times(b: Brok) = av(teller * b.teller, nevner * b.nevner)
+
+    /** Null når [b] er 0. */
+    fun delt(b: Brok): Brok? = if (b.teller.signum() == 0) null else av(teller * b.nevner, nevner * b.teller)
+
     override fun equals(other: Any?) = other is Brok && teller == other.teller && nevner == other.nevner
 
     override fun hashCode() = 31 * teller.hashCode() + nevner.hashCode()

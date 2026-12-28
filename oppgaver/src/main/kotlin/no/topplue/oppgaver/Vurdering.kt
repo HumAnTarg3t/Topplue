@@ -3,13 +3,13 @@ package no.topplue.oppgaver
 sealed interface Vurdering {
     /**
      * [merknad] er et tips, for eksempel at brøken kan forkortes.
-     * [ruter] er plassen til en feil i utregningen på rutearket. Svaret er riktig likevel.
+     * [ruter] er plassen til en feil i utregningen på arket. Svaret er riktig likevel.
      */
     data class Riktig(val merknad: String? = null, val ruter: List<Rute> = emptyList()) : Vurdering
 
     /**
      * [forklaring] er null når vi ikke kjenner igjen feilen. Da skal appen ikke gjette på årsaken.
-     * [ruter] er plassen til feilen når den ble funnet i utregningen på rutearket.
+     * [ruter] er plassen til feilen når den ble funnet i utregningen på arket.
      */
     data class Galt(val forklaring: String?, val ruter: List<Rute> = emptyList()) : Vurdering
 

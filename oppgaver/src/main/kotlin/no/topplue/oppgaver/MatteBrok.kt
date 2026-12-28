@@ -25,6 +25,9 @@ private fun Random.brok(nevnere: IntRange): Pair<Int, Int> {
 private fun brokoppgave(type: String, nivaa: Nivaa, sporsmal: String, svar: Brok, losninger: List<Losning>, sjekk: Linje, feil: List<KjentFeil>) =
     oppgave(type, nivaa, sporsmal, svar.toString(), losninger, sjekk, feil, REGN_UT, medBrok)
 
+/** Oppgaven med et ark der eleven kan skrive utregningen linje for linje. */
+private fun Oppgave.medArk() = copy(ark = brokark(sporsmal, kjenteFeil))
+
 private const val MOTSATT = "Sjekk med motsatt regneart."
 
 internal fun brokLikNevner(random: Random): Oppgave {
@@ -107,10 +110,10 @@ private fun brokUlikNevner(a: Int, b: Int, c: Int, d: Int, felles: Int, pluss: B
         listOfNotNull(
             if (pluss) KjentFeil("${a + c}/${b + d}", "Det ser ut som du la sammen nevnerne også. Vi må finne fellesnevneren først.") else null,
             if (!pluss && a > c && b > d) KjentFeil("${a - c}/${b - d}", "Det ser ut som du trakk nevnerne fra hverandre også. Vi må finne fellesnevneren først.") else null,
-            if (sammen > 0) KjentFeil("$sammen/$felles", "Fellesnevneren er riktig, men tellerne må utvides like mye som nevnerne.") else null,
+            if (sammen > 0) KjentFeil("$sammen/$felles", "Det ser ut som du brukte fellesnevneren $felles uten å utvide tellerne. Vi må gange teller og nevner med det samme tallet.") else null,
             if (!pluss) KjentFeil("${a2 + c2}/$felles", "Det ser ut som du la sammen. Her står det minus.") else null,
         ),
-    )
+    ).medArk()
 }
 
 internal fun brokGange(random: Random): Oppgave {
@@ -138,7 +141,7 @@ internal fun brokGange(random: Random): Oppgave {
             KjentFeil("$teller/${b + d}", "Det ser ut som du la sammen nevnerne. De skal ganges: $b · $d = $nevner."),
             KjentFeil("${a + c}/${b + d}", "Det ser ut som du la sammen. Her skal vi gange."),
         ),
-    )
+    ).medArk()
 }
 
 internal fun brokDele(random: Random): Oppgave {
@@ -163,5 +166,5 @@ internal fun brokDele(random: Random): Oppgave {
             KjentFeil("${a * c}/${b * d}", "Det ser ut som du ganget uten å snu den andre brøken."),
             KjentFeil("$nevner/$teller", "Det ser ut som du snudde den første brøken. Det er den andre som skal snus."),
         ),
-    )
+    ).medArk()
 }

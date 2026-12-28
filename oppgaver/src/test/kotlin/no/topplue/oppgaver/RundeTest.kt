@@ -46,11 +46,11 @@ class RundeTest {
     private val delerunde = Runde(Kategori.MATTE, Nivaa.TRE, listOf(deling, deling))
 
     /** Endrer arket og sjekker svaret som står der. */
-    private fun Runde.regnOgSjekk(handling: (Utregning) -> Utregning) = regn(handling).let { it.svar(it.utregning!!.svar) }
+    private fun Runde.regnOgSjekk(handling: (Arkutregning) -> Arkutregning) = regnRuter(handling).let { it.svar(it.utregning!!.svar) }
 
     @Test
     fun `rutearket sier ingenting foer svaret sjekkes`() {
-        val galt = delerunde.regn { it.skriv(Rute(0, 7), "8").skriv(Rute(1, 0), "56") }
+        val galt = delerunde.regnRuter { it.skriv(Rute(0, 7), "8").skriv(Rute(1, 0), "56") }
         assertEquals(null, galt.vurdering)
         assertTrue(galt.utfall.isEmpty())
         assertEquals(0, galt.utregning!!.antallHint)
@@ -70,7 +70,7 @@ class RundeTest {
         assertEquals(listOf(Utfall.GALT), runde.utfall)
         // En besvart oppgave kan ikke endres, og neste oppgave får et tomt ark.
         assertEquals(runde, runde.regn(Utregning::visHint))
-        assertEquals(Utregning(deling.ark!!), runde.neste().utregning)
+        assertEquals(Arkutregning(deling.ruteark!!), runde.neste().utregning)
     }
 
     @Test
@@ -95,7 +95,7 @@ class RundeTest {
 
     @Test
     fun `kjent feil i svaret blir merket paa arket`() {
-        val pluss = finn(Kategori.MATTE, Nivaa.EN) { it.type == "plussSkriftlig" && it.ark!!.steg[0].svar + 1 < 10 }
+        val pluss = finn(Kategori.MATTE, Nivaa.EN) { it.type == "plussSkriftlig" && it.ruteark!!.steg[0].svar + 1 < 10 }
         val glemte = pluss.kjenteFeil.first()
         val runde = Runde(Kategori.MATTE, Nivaa.EN, listOf(pluss)).regnOgSjekk { it.skriv(Rute(3, it.ark.kolonner - glemte.svar.length), glemte.svar) }
         val galt = assertIs<Vurdering.Galt>(runde.vurdering)
