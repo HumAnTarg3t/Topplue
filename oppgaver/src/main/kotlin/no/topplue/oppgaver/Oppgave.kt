@@ -162,3 +162,9 @@ internal fun flervalg(
 )
 
 internal fun feil(svar: Int, forklaring: String) = KjentFeil(svar.norsk(), forklaring)
+
+internal fun storForbokstav(tekst: String): String = tekst.replaceFirstChar { it.uppercaseChar() }
+
+/** «1, 3 og 8» */
+internal fun ramseOpp(deler: List<Any>): String =
+    if (deler.size < 2) deler.joinToString("") else deler.dropLast(1).joinToString(SKILLETEGN) + " og " + deler.last()

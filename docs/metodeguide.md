@@ -433,11 +433,28 @@ Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt h
 
 *I så fall* og *så klart* er ikke egne oppslag i Bokmålsordboka. De er hentet fra lista til Språkrådet. [15]
 
-## 12. Måneder, alfabet og sudoku ⚠️ (vårt valg)
+## 12. Måneder, alfabet og sudoku
+
+### Måneder og alfabet ⚠️ (vårt valg)
 
 - **Måneder:** Hint viser månedene i en sirkel, slik at januar kommer etter desember. Små forbokstaver: *januar*.
 - **Alfabet:** 29 bokstaver, der de siste er æ, ø, å i den rekkefølgen. Hint viser et utsnitt av alfabetet.
-- **Sudoku:** Hint peker først på en rad, kolonne eller boks, så på ruta, og til slutt på tallet og grunnen.
+
+### Sudoku
+
+Hver rad, kolonne og boks skal ha alle tallene én gang. Metodene er de samme som i sudokutipsene på matematikk.org. [26]
+
+| Metode | Slik tenker man | Slik sier hintene det |
+|---|---|---|
+| Siste tomme rute | Bare ett tall mangler i raden, kolonnen eller boksen | *Rad 2 har bare én tom rute. Hvilket tall mangler?* |
+| Kryss ut | Kryss ut rutene der tallet ikke kan stå. Da er det bare én plass igjen. | *Hvor kan 2 stå i boksen i midten til venstre?* |
+| Bare ett tall passer | Stryk tallene som står i raden, kolonnen og boksen til ruta. Da er det bare ett tall igjen. | *Hvilke tall kan stå i ruta?* |
+
+Hintene velger den enkleste metoden som virker på brettet slik det er nå. ⚠️ (vårt valg) Hint 1 er et spørsmål, hint 2 viser hva som utelukker de andre rutene eller tallene, og hint 3 sier tallet og plassen.
+
+**Ord:** *rute, rad, kolonne* og *boks*. matematikk.org sier *rektangel* der vi sier *boks*. ⚠️ (vårt valg) Vi bruker *boks* fordi den er kvadratisk på brettene med 16 og 81 ruter. Plassen skrives med raden først: *rad 3, kolonne 5*.
+
+**Når et tall er galt:** Appen sier først fra når eleven trykker på «Sjekk svaret». Står det samme tallet to ganger i en rad, kolonne eller boks, sier appen hvor. Bryter tallet ingen regel ennå, sier appen at resten av brettet ikke går opp.
 
 ## 13. Hva læreplanen sier
 
@@ -505,3 +522,4 @@ Lest 28. desember 2026.
 23. OsloMet, Primtall (forelesningsnotat): https://www.cs.oslomet.no/~evav/DM/Emner/Primtall9.pdf
 24. Matematikksenteret, Tre på rad – brøk og prosent (7. og 8. trinn): https://www.matematikksenteret.no/l%C3%A6ringsressurser/grunnskole/tre-p%C3%A5-rad-%E2%80%93-br%C3%B8k-og-prosent
 25. Bokmålsordboka, oppslag for hvert ord: https://ordbokene.no/
+26. matematikk.org, Sudokutips: https://www.matematikk.org/sudoku/tips_0.html og https://www.matematikk.org/student/sudoku/tips_3.html

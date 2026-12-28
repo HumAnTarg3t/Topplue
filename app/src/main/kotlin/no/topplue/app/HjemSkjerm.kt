@@ -29,7 +29,7 @@ import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.Nivaa
 
 @Composable
-fun HjemSkjerm(onVelg: (Kategori) -> Unit) = Menyside {
+fun HjemSkjerm(onVelg: (Kategori) -> Unit, onSudoku: () -> Unit) = Menyside {
     Text(
         "Topplue",
         style = MaterialTheme.typography.displaySmall,
@@ -43,10 +43,11 @@ fun HjemSkjerm(onVelg: (Kategori) -> Unit) = Menyside {
         modifier = Modifier.padding(top = 16.dp).semantics { heading() },
     )
     Kategori.entries.forEach { Menyknapp(it.navn, it.beskrivelse) { onVelg(it) } }
+    Menyknapp("Sudoku", "Brett i tre størrelser", onSudoku)
 }
 
 @Composable
-fun NivaaSkjerm(kategori: Kategori, onStart: (Nivaa) -> Unit, onTilbake: () -> Unit) {
+fun NivaaSkjerm(navn: String, ingress: String, innhold: (Nivaa) -> String, onStart: (Nivaa) -> Unit, onTilbake: () -> Unit) {
     BackHandler(onBack = onTilbake)
     Menyside {
         // Flyttes ut så pilen, og ikke trykkflaten rundt, står på linje med teksten.
@@ -54,18 +55,18 @@ fun NivaaSkjerm(kategori: Kategori, onStart: (Nivaa) -> Unit, onTilbake: () -> U
             Icon(painterResource(R.drawable.ic_tilbake), contentDescription = "Tilbake til forsiden")
         }
         Text(
-            kategori.navn,
+            navn,
             style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            "Ti oppgaver uten tidspress. Du kan få hint når du vil.",
+            ingress,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Nivaa.entries.forEach { Menyknapp("Nivå ${it.nummer}", kategori.innhold(it)) { onStart(it) } }
+        Nivaa.entries.forEach { Menyknapp("Nivå ${it.nummer}", innhold(it)) { onStart(it) } }
     }
 }
 

@@ -46,7 +46,7 @@ fun kanSjekke(form: Svarform, inndata: String): Boolean =
     if (form is Svarform.Rekkefolge) valgteOrd(inndata).size == form.ord.size else inndata.isNotEmpty()
 
 @Composable
-fun HintOgSjekk(antallHint: Int, kanSjekke: Boolean, onHint: () -> Unit, onSjekk: () -> Unit, maksHint: Int = ANTALL_HINT) {
+fun HintOgSjekk(antallHint: Int, kanSjekke: Boolean, onHint: () -> Unit, onSjekk: () -> Unit, maksHint: Int = ANTALL_HINT, sisteHint: String = "Vis løsningen") {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilledTonalButton(onHint, Modifier.weight(1f).heightIn(min = 56.dp), enabled = antallHint < maksHint) {
             Text(
@@ -54,7 +54,7 @@ fun HintOgSjekk(antallHint: Int, kanSjekke: Boolean, onHint: () -> Unit, onSjekk
                     antallHint >= maksHint -> "Ingen flere hint"
                     antallHint == 0 -> "Hint"
                     antallHint == 1 -> "Neste hint"
-                    else -> "Vis løsningen"
+                    else -> sisteHint
                 },
                 textAlign = TextAlign.Center,
             )
@@ -162,10 +162,10 @@ private fun Modifier.medNavn(navn: String, handling: () -> Unit) =
 private fun Broktast() = MatteTekst("$TOM_PLASS/$TOM_PLASS", MaterialTheme.typography.titleSmall)
 
 @Composable
-private fun Slettetast() = Icon(painterResource(R.drawable.ic_slett), contentDescription = "Slett siste tegn")
+fun Slettetast(navn: String = "Slett siste tegn") = Icon(painterResource(R.drawable.ic_slett), contentDescription = navn)
 
 @Composable
-private fun Tast(onClick: () -> Unit, modifier: Modifier, innhold: @Composable () -> Unit) {
+fun Tast(onClick: () -> Unit, modifier: Modifier, innhold: @Composable () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
@@ -177,7 +177,7 @@ private fun Tast(onClick: () -> Unit, modifier: Modifier, innhold: @Composable (
 }
 
 @Composable
-private fun TastTekst(tekst: String) = Text(tekst, style = MaterialTheme.typography.headlineSmall)
+fun TastTekst(tekst: String) = Text(tekst, style = MaterialTheme.typography.headlineSmall)
 
 /** Lengre svar enn dette får ikke plass på én linje når knappene står i to kolonner. */
 private const val MAKS_I_KOLONNE = 12

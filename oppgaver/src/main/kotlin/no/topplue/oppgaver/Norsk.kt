@@ -28,8 +28,6 @@ private fun ordvalg(
     return oppgave.copy(form = (oppgave.form as Svarform.Valg).copy(hermetegn = true))
 }
 
-private fun storForbokstav(tekst: String) = tekst.replaceFirstChar { it.uppercaseChar() }
-
 // Stavelser
 
 private val diftonger = listOf("ei", "ai", "au", "øy")
@@ -70,8 +68,6 @@ private fun stavelser(random: Random): Oppgave {
         instruks = "Hvor mange stavelser har ordet?",
     ).copy(form = Svarform.Valg((1..4).map { "$it" }))
 }
-
-private fun ramseOpp(deler: List<String>) = deler.dropLast(1).joinToString(SKILLETEGN) + " og " + deler.last()
 
 // Enkel eller dobbel konsonant
 

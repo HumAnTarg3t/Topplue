@@ -104,7 +104,7 @@ fun FerdigArk(harFeil: Boolean, innhold: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Beskjed(tekst: String, farge: Color) {
+fun Beskjed(tekst: String, farge: Color) {
     Text(
         tekst,
         style = MaterialTheme.typography.bodyMedium,
