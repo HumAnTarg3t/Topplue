@@ -38,7 +38,7 @@ class NorskTest {
         val sett = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
         hverOppgave(Kategori.NORSK) { sett.add(it.sporsmal) }
         val ventet = STAVELSESORD + (INTETKJONN + HANKJONN + HUNKJONN).map { "___ $it" } +
-            listOf(KONSONANTER, SAMMENSATTE, FASTE_UTTRYKK, KJ_OG_SJ, OG_ELLER_AA, TO_BETYDNINGER).flatten().flatten().filter { "___" in it }
+            listOf(KONSONANTER, SAMMENSATTE, FASTE_UTTRYKK, KJ_OG_SJ, OG_ELLER_AA, TO_BETYDNINGER).flatten().flatten().filter { "___" in it } + NYE_ORD.map { it[1] }
         assertEquals(ventet.toSet(), sett.toSet())
     }
 
@@ -119,5 +119,21 @@ class NorskTest {
         assertEquals("«Over alt» betyr «mer enn alt annet». Her er betydningen «alle steder».", alle.forklaringPaa("over alt"))
         assertEquals("«overalt»", alle.vis(alle.svar))
         assertEquals("Er betydningen «alle steder» eller «mer enn alt annet»?", alle.losning.hint2)
+    }
+
+    @Test
+    fun `nye ord har hver sin betydning, og setningen bruker ordet uten aa forklare det`() {
+        assertEquals(31, NYE_ORD.size)
+        assertTrue(NYE_ORD.all { rad -> rad.size == 5 && rad.all { it.isNotBlank() && it == it.trim() } })
+        for (kolonne in 1..3) assertEquals(31, NYE_ORD.map { it[kolonne] }.toSet().size)
+        // Alle klassene må ha nok ord til tre gale svar.
+        assertTrue(NYE_ORD.groupBy { it[0] }.values.all { it.size >= 4 })
+        for ((_, ord, betyr, setning, opphav) in NYE_ORD) {
+            assertTrue(ord in setning.split(Regex("[^\\p{L}]+")), setning)
+            assertTrue(betyr !in setning && betyr !in opphav, ord)
+        }
+        val klein = finnNorsk(Nivaa.TRE, "nyeOrd") { it.sporsmal == "klein" }
+        assertEquals("Hva må ordet bety i «Det ble en klein stillhet etter vitsen hans.»?", klein.losning.hint1)
+        assertEquals("Det er forklaringen på «digg».", finnNorsk(Nivaa.TRE, "nyeOrd") { "svært god" in (it.form as Svarform.Valg).alternativer && it.svar != "svært god" }.forklaringPaa("svært god"))
     }
 }

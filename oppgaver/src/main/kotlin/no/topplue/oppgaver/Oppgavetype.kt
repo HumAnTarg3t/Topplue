@@ -59,7 +59,7 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             Kategori.NORSK,
             listOf("stavelser" to "Stavelser", "enkelEllerDobbel" to "Enkel eller dobbel konsonant"),
             listOf("ettEllerToOrd" to "Ett ord eller to", "kjEllerSj" to "Kj, sj og skj", "etEllerEn" to "Et eller en"),
-            listOf("ogEllerAa" to "Og eller å", "toBetydninger" to "Uttrykk med to betydninger"),
+            listOf("ogEllerAa" to "Og eller å", "toBetydninger" to "Uttrykk med to betydninger", "nyeOrd" to "Nye ord og slang"),
         ) + typer(
             Kategori.ENGELSK,
             listOf("oversettTilEngelsk" to "Oversette til engelsk", "oversettTilNorsk" to "Oversette til norsk"),

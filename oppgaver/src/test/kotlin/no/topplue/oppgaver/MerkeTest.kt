@@ -33,11 +33,11 @@ class MerkeTest {
             "forsteOppgave forsteOkt littAvAlt oppgaver50 oppgaver250 oppgaver1000 laertAvFeil feilfriRunde " +
                 "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE NORSK-TO NORSK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE ALFABET-TO ALFABET-TRE " +
                 "plussSkriftlig minusSkriftlig gangeSkriftlig deleSkriftlig sudoku4 sudoku6 sudoku9 ovelser10 ovelser50 alleOvelser " +
-                "morgenfugl matpakke helgekos ekstranummer takkForHjelpen gaIkkeOpp uteAvSyne fastInventar " +
+                "morgenfugl matpakke helgekos ekstranummer takkForHjelpen gaIkkeOpp uteAvSyne kleinStillhet fastInventar " +
                 "nysgjerrig svaret42 sofagris piDagen syttendeMai nyttaar",
             Merke.alle.joinToString(" "), "en id må aldri endres eller fjernes",
         )
-        assertEquals(46, Merke.alle.map { it.navn }.toSet().size)
+        assertEquals(47, Merke.alle.map { it.navn }.toSet().size)
         for (m in Merke.alle) {
             for (tekst in listOfNotNull(m.gruppe, m.navn, m.krav, m.ledetraad) + m.symbol.lines()) sjekkTegn(tekst)
             assertTrue(m.krav.endsWith(".") && m.krav.first().isUpperCase() && !m.navn.endsWith("."), m.krav)
@@ -80,6 +80,7 @@ class MerkeTest {
         "gaIkkeOpp" -> svar("dobling", "GGGG" + "RRRRRGGGGG") + Hendelse.Rundeferdig(dag)
         // Seks dager fri er ikke nok. Fra 7. til 15. er det sju dager imellom.
         "uteAvSyne" -> svar("dobling", "R") + svar("dobling", "R", dag.plusDays(7)) + svar("dobling", "R", dag.plusDays(15))
+        "kleinStillhet" -> svar("dobling", "R") + svar("dobling", "R", dag.plusDays(31))
         "fastInventar" -> (0L until 12).flatMap { svar("dobling", "R", dag.plusMonths(it * 5)) }
         "sofagris" -> List(4) { ovelse(Ovelsestype.UTFALL, gjort = false) } + ovelse(Ovelsestype.UTFALL) + List(5) { ovelse(Ovelsestype.UTFALL, gjort = false) }
         "piDagen" -> svar("potens", "R", LocalDate.of(2027, 3, 13)) + svar("dobling", "R", LocalDate.of(2027, 3, 14)) + svar("potens", "G", LocalDate.of(2027, 3, 14))

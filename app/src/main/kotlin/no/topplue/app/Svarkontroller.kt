@@ -201,16 +201,20 @@ fun TastTekst(tekst: String) = Text(tekst, style = MaterialTheme.typography.head
 /** Lengre svar enn dette får ikke plass på én linje når knappene står i to kolonner. */
 private const val MAKS_I_KOLONNE = 12
 
+/** Er noen av svarene lengre enn dette, er de forklaringer og ikke ord. Da bruker vi mindre skrift. */
+private const val MAKS_STOR_SKRIFT = 24
+
 /** To til fire svar å velge mellom, i to kolonner når teksten ikke er for stor. */
 @Composable
 fun Alternativer(alternativer: List<String>, valgt: String, onVelg: (String) -> Unit) {
     val kolonner = if (LocalDensity.current.fontScale < 1.3f && alternativer.all { it.length <= MAKS_I_KOLONNE }) 2 else 1
+    val stil = if (alternativer.any { it.length > MAKS_STOR_SKRIFT }) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (rad in alternativer.chunked(kolonner)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (alternativ in rad) {
                     Valgknapp(alternativ == valgt, { onVelg(alternativ) }, Modifier.weight(1f).semantics { role = Role.RadioButton }) {
-                        MatteTekst(alternativ, MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center))
+                        MatteTekst(alternativ, stil.copy(textAlign = TextAlign.Center), Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
                     }
                 }
             }

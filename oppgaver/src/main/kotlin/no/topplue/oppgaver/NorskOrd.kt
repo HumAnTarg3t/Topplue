@@ -211,3 +211,38 @@ internal val TO_BETYDNINGER = tabell("""
     hvitløk | hvit løk | en løk med sterk smak | en løk som har hvit farge | Det er ___ i tomatsausen. | Han kjøpte én rød og én ___.
     dyrlege | dyr lege | en lege for dyr | en lege som koster mye | Katten må til en ___. | Regningen var høy, for det var en ___.
 """)
+
+/** Nye ord og slang som har festet seg: ordklasse, ord, hva det betyr, en setning med ordet, og hvordan ordet ble til. */
+internal val NYE_ORD = tabell("""
+    substantiv | selfie | bilde du tar av deg selv | Hun tok en selfie på toppen av fjellet. | Ordet er lånt fra engelsk, der «self» betyr «selv».
+    substantiv | emneknagg | merkelapp som samler innlegg om samme tema | Bildet fikk en emneknagg, så andre kunne finne det. | Ordet er satt sammen av «emne» og «knagg». På engelsk heter det «hashtag».
+    substantiv | nettroll | person som provoserer andre på internett | Et nettroll skrev stygge ting under bildet. | Ordet er satt sammen av «nett» og «troll». Når tre like konsonanter møtes, skriver vi bare to.
+    substantiv | flyskam | dårlig samvittighet for en flyreise | Hun fikk flyskam og tok nattoget hjem. | Ordet er satt sammen av «fly» og «skam».
+    substantiv | skjermtid | hvor lenge du ser på mobil eller nettbrett | Familien ble enig om én time skjermtid om dagen. Det gjaldt visst ikke pappa. | Ordet er satt sammen av «skjerm» og «tid».
+    substantiv | nettvett | fornuftig oppførsel på internett | Klassen lærte nettvett før alle fikk nettbrett. | Ordet er satt sammen av «nett» og «vett», på samme måte som «fjellvett».
+    substantiv | språkmodell | program som kan lage tekst | En språkmodell skrev talen på fire sekunder, og det hørtes alle. | Ordet er satt sammen av «språk» og «modell».
+    substantiv | ledetekst | beskjed du skriver til et dataprogram | Etter en lang ledetekst fikk hun nesten det bildet hun ba om. | Ordet er satt sammen av «lede» og «tekst». På engelsk heter det «prompt».
+    substantiv | ekkokammer | sted der alle mener det samme | Kommentarfeltet ble et ekkokammer. | Det er et gammelt ord med ny betydning. Fra før er det et rom som gir ekko.
+    substantiv | influenser | person som fremmer produkter i sosiale medier | En influenser anbefalte tre hudkremer før frokost. | Ordet er lånt fra engelsk. På norsk kan vi også si «påvirker».
+    substantiv | podkast | program du kan høre på når du vil | Han hørte en podkast om bjørner på bussen. | Ordet er lånt fra engelsk, men på norsk skriver vi det med k.
+    substantiv | mem | bilde som folk kopierer og gjør om på nettet | Han sendte et mem med en sur katt. | Ordet er lånt fra engelsk, der det skrives «meme».
+    substantiv | emoji | lite bilde i en melding | Bestemor svarer på alt med samme emoji. | Ordet kommer fra japansk, og vi har fått det gjennom engelsk.
+    substantiv | hype | ekstra stor oppmerksomhet | Filmen fikk enorm hype, og så var den helt vanlig. | Ordet er lånt fra engelsk, og vi skriver det på samme måte.
+    substantiv | prepper | person som gjør seg klar for kriser | Naboen er prepper og har nok hermetikk til 2041. | Ordet kommer av «preppe», som er en kortform av «preparere».
+    substantiv | faktasjekk | kontroll av om noe er sant | Etter en faktasjekk var det ikke så mye igjen av talen. | Ordet er satt sammen av «fakta» og «sjekk».
+    substantiv | krympflasjon | når varen blir mindre, men prisen er den samme | Sjokoladen ble lettere, men ikke billigere. Det kalles krympflasjon. | Ordet er laget av «krympe» og «inflasjon». Det vant en kåring hos Språkrådet i 2022.
+    verb | strømme | spille av film eller lyd rett fra internett | Vi skal strømme en film i kveld. | Det er et gammelt ord med ny betydning. Elvene begynte først.
+    verb | spoile | røpe hva som skjer i en film eller bok | Kan du la være å spoile slutten? | Ordet er lånt fra engelsk, der «spoil» betyr «ødelegge».
+    verb | skrolle | flytte teksten opp eller ned på skjermen | Du må skrolle helt ned for å finne den lille skriften. | Ordet er lånt fra engelsk, der «scroll» betyr «rulle».
+    verb | game | spille dataspill | Hun skal game med fire venner i kveld. | Ordet er lånt fra engelsk, der «game» betyr «spill».
+    verb | tagge | merke noen i et innlegg | Kan du tagge meg i bildet? | Ordet er lånt fra engelsk, der «tag» betyr «merkelapp».
+    verb | chatte | sende korte meldinger fram og tilbake på nettet | De satt i samme rom og valgte å chatte. | Ordet er lånt fra engelsk, der «chat» betyr «prate».
+    verb | hacke | bryte seg inn i et datasystem | Noen klarte å hacke nettsiden, men rettet bare en skrivefeil. | Ordet er lånt fra engelsk, der «hack» betyr «hakke».
+    adjektiv | viral | som sprer seg raskt på internett | Videoen av elgen i bassenget ble viral. | Det er et gammelt ord med ny betydning. Fra før handler det om virus.
+    adjektiv | digg | svært god | Pizzaen var digg, selv om den var litt brent. | Ordet er slang. Det hører sammen med «å digge noe», som kommer fra engelsk.
+    adjektiv | klein | pinlig | Det ble en klein stillhet etter vitsen hans. | Det er et gammelt ord med ny betydning. Fra før betyr det «syk» eller «skrøpelig».
+    adjektiv | kjip | trist eller kjedelig | Det var en kjip dag å glemme regnjakka. | Ordet er slang. Det er lånt fra engelsk, der «cheap» betyr «billig».
+    adjektiv | giret | spent og klar for noe | Laget var giret før finalen, og litt mindre etterpå. | Ordet er slang. Å gire opp noen er å hisse dem opp.
+    adjektiv | serr | på alvor | Er du serr? Har du vasket hele huset? | Ordet er slang, og er en kortform av «seriøst».
+    adjektiv | selvkjørende | som klarer seg uten sjåfør | En selvkjørende buss stoppet høflig for en plastpose. | Ordet er satt sammen av «selv» og «kjørende».
+""")

@@ -5,7 +5,7 @@ import kotlin.random.Random
 internal val norsk: Map<Nivaa, List<Oppgavelager>> = mapOf(
     Nivaa.EN to listOf(::stavelser, ::enkelEllerDobbel),
     Nivaa.TO to listOf(::ettEllerToOrd, ::kjEllerSj, ::etEllerEn),
-    Nivaa.TRE to listOf(::ogEllerAa, ::toBetydninger),
+    Nivaa.TRE to listOf(::ogEllerAa, ::toBetydninger, ::nyeOrd),
 )
 
 internal const val EN_ELLER_EI = "en eller ei"
@@ -259,6 +259,24 @@ private fun toBetydninger(random: Random): Oppgave {
             hint1 = "Hva betyr det i denne setningen?",
             hint2 = "Er betydningen «$betyrEtt» eller «$betyrFlere»?",
             linjer = listOf(Linje(ett, storForbokstav(betyrEtt) + "."), Linje(flere, storForbokstav(betyrFlere) + ".")),
+        ),
+        random,
+    )
+}
+
+// Nye ord og slang
+
+private fun nyeOrd(random: Random): Oppgave {
+    val (klasse, ord, betyr, setning, opphav) = NYE_ORD.random(random)
+    val andre = NYE_ORD.filter { it[0] == klasse && it[1] != ord }.shuffled(random).take(3)
+    return ordvalg(
+        "nyeOrd", Nivaa.TRE, "Hva betyr ordet?", ord, betyr,
+        andre.map { KjentFeil(it[2], "Det er forklaringen på «${it[1]}».") },
+        Losning(
+            navn = "Se på setningen og på hvor ordet kommer fra",
+            hint1 = "Hva må ordet bety i «$setning»?",
+            hint2 = opphav,
+            linjer = listOf(Linje("$ord → $betyr", opphav)),
         ),
         random,
     )

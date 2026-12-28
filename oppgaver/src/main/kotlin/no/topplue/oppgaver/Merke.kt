@@ -129,9 +129,8 @@ private fun unodvendige() = "Helt unødvendige".let { gruppe ->
             h.hendelser.count { it is Hendelse.Svar && it.utfall == Utfall.RIKTIG_MED_HJELP }
         },
         Merke("gaIkkeOpp", gruppe, "huff", "Ga ikke opp", "Fullfør en runde eller økt med minst fem gale svar. Dårlige runder fortjener også en slutt.", 5) { it.flestIRunde(Utfall.GALT) },
-        Merke("uteAvSyne", gruppe, "ute", "Ute av syne", "Hold deg unna appen i sju dager, og kom tilbake. Vi satt ikke og ventet.", 7) { h ->
-            h.aktiveDager().zipWithNext { a, b -> (ChronoUnit.DAYS.between(a, b).toInt() - 1).coerceAtLeast(0) }.maxOrNull() ?: 0
-        },
+        Merke("uteAvSyne", gruppe, "ute", "Ute av syne", "Hold deg unna appen i sju dager, og kom tilbake. Vi satt ikke og ventet.", 7, tell = Historikk::lengstePause),
+        Merke("kleinStillhet", gruppe, "…", "Klein stillhet", "Vær borte i 30 dager, og kom tilbake. Vi later som ingenting.", 30, tell = Historikk::lengstePause),
         Merke("fastInventar", gruppe, "jan\ndes", "Fast inventar", "Bruk appen i alle tolv månedene. De trenger ikke å være fra samme år.", 12) { h -> h.aktiveDager().distinctBy { it.month }.size },
     )
 }
@@ -162,6 +161,9 @@ private fun Historikk.aktiveDager(): List<LocalDate> =
 
 private fun Historikk.flestHoppetOver(): Int =
     hendelser.filterIsInstance<Hendelse.Ovelsesvar>().runningFold(0) { paaRad, svar -> if (svar.gjort) 0 else paaRad + 1 }.max()
+
+/** Flest dager på rad uten et svar, mellom to dager med svar. */
+private fun Historikk.lengstePause(): Int = aktiveDager().zipWithNext { a, b -> (ChronoUnit.DAYS.between(a, b).toInt() - 1).coerceAtLeast(0) }.maxOrNull() ?: 0
 
 private fun Historikk.antallLost(): Int = hendelser.count { it is Hendelse.Svar && it.utfall != Utfall.GALT }
 

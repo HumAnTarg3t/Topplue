@@ -36,11 +36,11 @@ enum class Kategori(
         tallrekker,
     ),
     NORSK(
-        "Norsk", "Skrivemåte, stavelser og små ord",
+        "Norsk", "Skrivemåte, stavelser og nye ord",
         mapOf(
             Nivaa.EN to "Antall stavelser, og enkel eller dobbel konsonant",
             Nivaa.TO to "Ett ord eller to, kj og sj, og et eller en",
-            Nivaa.TRE to "Og eller å, og uttrykk med to betydninger",
+            Nivaa.TRE to "Og eller å, to betydninger, og nye ord",
         ),
         norsk,
     ),

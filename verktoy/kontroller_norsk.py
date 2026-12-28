@@ -102,12 +102,22 @@ for ett, to, *_ in tabeller["TO_BETYDNINGER"]:
     finnes(ett)
     if ett != to.replace(" ", "") and ett != "ettersom": feil.append(f"{ett}: er ikke {to} skrevet sammen")
 
+# Disse to står ikke i Bokmålsordboka ennå. Krympflasjon var årets ord hos Språkrådet i 2022, og serr står under «slang» i Store norske leksikon.
+ANDRE_KILDER = {"krympflasjon", "serr"}
+for _, o, _, _, opphav in tabeller["NYE_ORD"]:
+    if o in ANDRE_KILDER:
+        if i_ordboka(o): feil.append(f"{o}: står nå i Bokmålsordboka")
+    elif not i_ordboka(o): feil.append(f"{o}: ikke i Bokmålsordboka")
+    if sammen := re.search("satt sammen av «(.*?)» og «(.*?)»", opphav):
+        if re.sub(r"(.)\1\1", r"\1\1", "".join(sammen.groups())) != o: feil.append(f"{o}: er ikke {' + '.join(sammen.groups())}")
+
 # Alle ord i setningene skal være skrevet riktig.
 for navn, t in tabeller.items():
     for rad in t:
         for felt in rad:
             if " " not in felt or navn == "FASTE_UTTRYKK" and felt in rad[1:]: continue
             for o in re.findall(r"[a-zæøåéA-ZÆØÅ]+", felt):
+                if o.lower() in ANDRE_KILDER or navn == "NYE_ORD" and f"«{o}»" in felt and "engelsk" in felt: continue
                 if o not in former and o.lower() not in former and not i_ordboka(o.lower()): feil.append(f"{navn}: «{o}» i «{felt}»")
 
 print("Rader:", {n: len(v) for n, v in {**ordlister, **tabeller}.items()})
