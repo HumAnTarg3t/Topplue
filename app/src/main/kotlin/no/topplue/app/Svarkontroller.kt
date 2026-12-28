@@ -179,10 +179,13 @@ private fun Tast(onClick: () -> Unit, modifier: Modifier, innhold: @Composable (
 @Composable
 private fun TastTekst(tekst: String) = Text(tekst, style = MaterialTheme.typography.headlineSmall)
 
-/** Fire svar å velge mellom, i to kolonner når teksten ikke er for stor. */
+/** Lengre svar enn dette får ikke plass på én linje når knappene står i to kolonner. */
+private const val MAKS_I_KOLONNE = 12
+
+/** To til fire svar å velge mellom, i to kolonner når teksten ikke er for stor. */
 @Composable
 fun Alternativer(alternativer: List<String>, valgt: String, onVelg: (String) -> Unit) {
-    val kolonner = if (LocalDensity.current.fontScale < 1.3f) 2 else 1
+    val kolonner = if (LocalDensity.current.fontScale < 1.3f && alternativer.all { it.length <= MAKS_I_KOLONNE }) 2 else 1
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (rad in alternativer.chunked(kolonner)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

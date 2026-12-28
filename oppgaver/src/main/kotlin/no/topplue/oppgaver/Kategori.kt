@@ -35,6 +35,15 @@ enum class Kategori(
         ),
         tallrekker,
     ),
+    NORSK(
+        "Norsk", "Skrivemåte, stavelser og små ord",
+        mapOf(
+            Nivaa.EN to "Antall stavelser, og enkel eller dobbel konsonant",
+            Nivaa.TO to "Ett ord eller to, kj og sj, og et eller en",
+            Nivaa.TRE to "Og eller å, og uttrykk med to betydninger",
+        ),
+        norsk,
+    ),
     MAANEDER(
         "Måneder", "Finn måneden før eller etter",
         mapOf(

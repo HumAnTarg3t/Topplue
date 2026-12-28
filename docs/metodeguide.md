@@ -370,10 +370,12 @@ Knyttes til læreplanmålet om mønster. Hintet går i denne rekkefølgen [1]:
 ### Stavelser
 Hver stavelse har en kjerne, vanligvis en vokal. En diftong teller som én: *hai* har én stavelse, *grisene* har tre. [14]
 
+I appen kaller vi vokalen eller diftongen «vokallyd», fordi det er lettere å forstå enn «kjerne».
+
 **Valg for appen:** Vi spør bare **hvor mange** stavelser ordet har, ikke hvor det skal deles. Store norske leksikon viser at grensen mellom stavelser ofte kan settes flere steder.
 
 ### Ett ord eller to
-**Hint:** Si ordet høyt. Er trykket bare på første del, skrives det i ett ord. Er det trykk på begge, er det to ord. [15][16]
+**Hint for sammensatte ord:** Si ordet høyt. Er trykket bare på første del, skrives det i ett ord. Er det trykk på begge, er det to ord. [15][16]
 - *småkaker* (en type kaker) og *små kaker* (kaker som er små)
 
 | To ord | Ett ord |
@@ -382,18 +384,24 @@ Hver stavelse har en kjerne, vanligvis en vokal. En diftong teller som én: *hai
 
 Kilder: [15], og [17] for *i morgen*.
 
+**Hint for faste uttrykk:** Tenk på uttrykk som skrives på samme måte, som *i dag* og *i går*. Prøven med trykk virker ikke her: I *i dag* er trykket bare på *dag*, men vi skriver likevel to ord. ⚠️ Hintet er vårt eget.
+
 - Noen uttrykk finnes i begge former med ulik betydning, for eksempel *overalt* og *over alt*. De må alltid stå i en hel setning.
 - Tas ikke med, fordi begge former er tillatt: *i stedet for / istedenfor* og *visst nok / visstnok*. [15]
+- *Opptil* og *opp til* er heller ikke med, fordi *opptil* også kan bety «inn mot». [25]
 
 ### Og eller å
 *Å* står bare foran verb i infinitiv. **Hint: prøv fortid.** [18]
 - «Hun sitter **og** leser» blir «Hun satt og leste». Begge verbene endrer seg, altså *og*.
 - «Jeg liker **å** lese» blir «Jeg likte å lese». *Lese* endrer seg ikke, altså *å*.
+- Tas ikke med, fordi begge er godtatt: *vær så snill og/å* og *vær så god og/å*. [18]
 
 ### Enkel eller dobbel konsonant
 Lang vokal får én konsonant, kort vokal får to: *tak* og *takk*, *mat* og *matt*. [19]
+- I appen: Hint 1 spør om vokalen er lang eller kort. Hint 2 er regelen.
+- Er det gale svaret også et ord, forklarer vi hva det betyr: «*Hat* er å mislike noen veldig sterkt.»
 - Vanlige unntak: *skal, vil, kan*. [20]
-- ⚠️ Enkel m til slutt i ord som *rom* og *hjem*, men *rommet*. Regelen er kjent, men vi har ikke funnet en god kilde for bokmål. Slå opp hvert ord.
+- ⚠️ Enkel m til slutt i ord som *rom* og *hjem*, men *rommet*. Regelen er kjent, men vi har ikke funnet en god kilde for bokmål. Slike ord er derfor ikke med.
 
 ### Kj, sj og skj
 | Lyd | Skrives |
@@ -401,10 +409,29 @@ Lang vokal får én konsonant, kort vokal får to: *tak* og *takk*, *mat* og *ma
 | kj-lyden | kj: *kjole, kjøtt*. k foran i og y: *kino, kyss* |
 | sj-lyden | sj: *sjef, sjokolade*. skj: *skjorte, skjule*. sk foran i og y: *ski, skyte* |
 
-[21] ⚠️ Vi mangler kilde for *tj*, så det er ikke med ennå.
+[21] ⚠️ Vi mangler kilde for *tj*. Ingen riktige svar skrives med *tj*, men det finnes blant de gale svarene.
 
-### En, ei eller et ⚠️
-Hunkjønnsord kan i bokmål vanligvis ha både *en* og *ei*. Appen må derfor godta begge der, eller bare spørre om *et* mot *en/ei*. Kjønnet hentes fra Bokmålsordboka for hvert ord.
+Foran i og y er regelen «vanligvis», for det finnes unntak som *kjip* og *sjiraff*. Om sj-lyden skrives sj eller skj foran andre vokaler, må man huske. Det sier appen rett ut.
+
+### En, ei eller et
+Hunkjønnsord kan i bokmål vanligvis ha både *en* og *ei*. Appen spør derfor bare om *et* mot *en eller ei*.
+
+**Hint: bruk den bestemte formen.** Vi sier *huset*, altså *et hus*. Vi sier *bilen*, altså *en bil*. ⚠️ Hintet er vårt eget.
+
+Ord med flere kjønn og ulik betydning er ikke med, som *et egg* (mat) og *en egg* (på en kniv).
+
+### Slik er ordene kontrollert
+Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt hvis ordlista endres.
+
+| Hva | Kilde |
+|---|---|
+| At riktig skrivemåte finnes | Norsk ordbank, og Bokmålsordboka for småord og faste uttrykk [25] |
+| At gal skrivemåte ikke er et ord, eller at den har egen forklaring | Norsk ordbank og Bokmålsordboka [25] |
+| Antall stavelser, i alle dialektområdene | NB Uttale |
+| Lang eller kort vokal, kj-lyd eller sj-lyd | NB Uttale |
+| Kjønn og bestemt form | Norsk ordbank |
+
+*I så fall* og *så klart* er ikke egne oppslag i Bokmålsordboka. De er hentet fra lista til Språkrådet. [15]
 
 ## 12. Måneder, alfabet og sudoku ⚠️ (vårt valg)
 
@@ -477,3 +504,4 @@ Lest 28. desember 2026.
 22. Store norske leksikon, Prosentregning: https://snl.no/prosentregning
 23. OsloMet, Primtall (forelesningsnotat): https://www.cs.oslomet.no/~evav/DM/Emner/Primtall9.pdf
 24. Matematikksenteret, Tre på rad – brøk og prosent (7. og 8. trinn): https://www.matematikksenteret.no/l%C3%A6ringsressurser/grunnskole/tre-p%C3%A5-rad-%E2%80%93-br%C3%B8k-og-prosent
+25. Bokmålsordboka, oppslag for hvert ord: https://ordbokene.no/

@@ -11,6 +11,8 @@ import kotlin.test.assertTrue
 class AlleOppgaverTest {
     private val alle = Kategori.entries.toTypedArray()
 
+    private val MED_TO_VALG = setOf("enkelEllerDobbel", "ettEllerToOrd", "etEllerEn", "ogEllerAa", "toBetydninger")
+
     @Test
     fun `riktig svar godtas, og formen passer`() = hverOppgave(*alle) { oppgave ->
         assertEquals(Vurdering.Riktig(), oppgave.vurder(oppgave.svar))
@@ -24,7 +26,9 @@ class AlleOppgaverTest {
                 assertTrue(oppgave.svar.length <= 8, "svaret er for langt til svarfeltet")
             }
             is Svarform.Valg -> {
-                assertEquals(4, form.alternativer.toSet().size, form.alternativer.toString())
+                assertEquals(form.alternativer.size, form.alternativer.toSet().size, form.alternativer.toString())
+                // I norsk er det ofte bare to skrivemåter å velge mellom.
+                if (oppgave.type in MED_TO_VALG) assertEquals(2, form.alternativer.size) else assertEquals(4, form.alternativer.size)
                 assertTrue(oppgave.svar in form.alternativer)
             }
             Svarform.Ulikhet -> {
@@ -105,13 +109,12 @@ class AlleOppgaverTest {
 
     @Test
     fun `plassen i lista roper ikke hvilket valg som er riktig`() {
-        for (kategori in listOf(Kategori.MATTE, Kategori.MAANEDER, Kategori.ALFABET)) for (nivaa in Nivaa.entries) {
-            val plasser = (0 until 500).flatMap { Runde.ny(kategori, nivaa, Random(it)).oppgaver }
-                .mapNotNull { o -> (o.form as? Svarform.Valg)?.alternativer?.indexOf(o.svar) }
-            if (plasser.isEmpty()) continue
-            for (plass in 0..3) {
-                val andel = plasser.count { it == plass } / plasser.size.toDouble()
-                assertTrue(andel in 0.17..0.33, "$kategori $nivaa plass $plass: $andel")
+        for (kategori in Kategori.entries) for (nivaa in Nivaa.entries) {
+            val valg = (0 until 500).flatMap { Runde.ny(kategori, nivaa, Random(it)).oppgaver }
+                .mapNotNull { o -> (o.form as? Svarform.Valg)?.alternativer?.let { it.size to it.indexOf(o.svar) } }
+            for ((antall, treff) in valg.groupBy({ it.first }, { it.second })) for (plass in 0 until antall) {
+                val andel = treff.count { it == plass } / treff.size.toDouble()
+                assertTrue(andel * antall in 0.68..1.32, "$kategori $nivaa plass $plass av $antall: $andel")
             }
         }
     }

@@ -11,3 +11,6 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+
+# Hjelpeskript, ordbøker og testutgaver som bare ligger på denne maskinen
+.lokalt/

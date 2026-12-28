@@ -10,7 +10,8 @@ sealed interface Svarform {
     /** [foran] og [bak] vises sammen med svaret, for eksempel «x = 5» og «204 kr». */
     data class Tall(val ekstratast: Ekstratast = Ekstratast.KOMMA, val foran: String = "", val bak: String = "") : Svarform
 
-    data class Valg(val alternativer: List<String>) : Svarform
+    /** Er svaret et ord vi snakker om, som «takk», settes det i hermetegn med [hermetegn]. */
+    data class Valg(val alternativer: List<String>, val hermetegn: Boolean = false) : Svarform
 
     /** Svaret er en ulikhet som «x < 3», og skrives på et linjeark. */
     data object Ulikhet : Svarform
@@ -73,8 +74,12 @@ data class Oppgave(
     /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene er ulike. */
     internal val noekkel: String get() = "$sporsmal $svar"
 
-    /** Et svar slik det skal vises, med «x =» eller enhet. */
-    fun vis(svar: String): String = if (form is Svarform.Tall) form.foran + svar + form.bak else svar
+    /** Et svar slik det skal vises, med «x =», enhet eller hermetegn. */
+    fun vis(svar: String): String = when {
+        form is Svarform.Tall -> form.foran + svar + form.bak
+        form is Svarform.Valg && form.hermetegn -> "«$svar»"
+        else -> svar
+    }
 }
 
 /** Oppgaven med riktig svar, kort nok til en liste. */
