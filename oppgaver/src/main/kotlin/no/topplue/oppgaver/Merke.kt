@@ -54,16 +54,18 @@ private fun Historikk.meldteMerker(): Set<Merke> = hendelser.filterIsInstance<He
 
 private fun komIGang() = "Kom i gang".let { gruppe ->
     listOf(
-        Merke("forsteOppgave", gruppe, "1", "Første oppgave", "Løs én oppgave riktig.", 1, tell = Historikk::antallLost),
-        Merke("forsteOkt", gruppe, "10", "Første økt", "Svar på alle oppgavene i dagens økt.", 1) { h -> h.hendelser.count { it is Hendelse.Oktferdig } },
-        Merke("littAvAlt", gruppe, "${Kategori.entries.size + 2}", "Litt av alt", "Svar på en oppgave i hver kategori, løs et sudokubrett og gjør en øvelse.", Kategori.entries.size + 2) { h ->
+        Merke("forsteOppgave", gruppe, "1", "Første oppgave", "Løs én oppgave riktig. Alle må begynne et sted.", 1, tell = Historikk::antallLost),
+        Merke("forsteOkt", gruppe, "10", "Første økt", "Svar på alle oppgavene i dagens økt. I morgen er den tilbake, som om ingenting har skjedd.", 1) { h -> h.hendelser.count { it is Hendelse.Oktferdig } },
+        Merke("littAvAlt", gruppe, "${Kategori.entries.size + 2}", "Litt av alt", "Svar på en oppgave i hver kategori, løs et sudokubrett og gjør en øvelse. Som koldtbord, bare med brøk.", Kategori.entries.size + 2) { h ->
             Kategori.entries.count(h::harSvart) + (if (h.hendelser.any { it is Hendelse.Sudokulost }) 1 else 0) + if (h.gjorteOvelser().isNotEmpty()) 1 else 0
         },
     )
 }
 
 private fun oving() = "Øving".let { gruppe ->
-    listOf(50, 250, 1000).map { Merke("oppgaver$it", gruppe, "$it", "$it oppgaver", "Løs $it oppgaver riktig, med eller uten hjelp.", it, tell = Historikk::antallLost) } +
+    listOf(50 to "Det begynner å ligne en vane.", 250 to "Naboen er begynt å lure.", 1000 to "Nå er det du som bør lage appen.").map { (antall, replikk) ->
+        Merke("oppgaver$antall", gruppe, "$antall", "$antall oppgaver", "Løs $antall oppgaver riktig, med eller uten hjelp. $replikk", antall, tell = Historikk::antallLost)
+    } +
         Merke(
             "laertAvFeil", gruppe, "↻", "Lærte av feil",
             "Klar en type oppgave du har bommet på, to ganger på rad uten hjelp når den kommer tilbake.", 1, tell = Historikk::ferdigOvd,
@@ -80,7 +82,7 @@ private val KAN_GJETTES = setOf(Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAF
 
 /** Å velge et vanskelig nivå selv er ikke nok. Klarer man nivå 3, har man også vist at man kan nivå 2. */
 private fun mestring() = "Mestring".let { gruppe ->
-    listOf(Merke("feilfriRunde", gruppe, "10\nav 10", "Feilfri runde", "Få ti riktige uten hjelp i samme runde eller økt.", OPPGAVER_PER_RUNDE) { it.flestIRunde(Utfall.RIKTIG) }) +
+    listOf(Merke("feilfriRunde", gruppe, "10\nav 10", "Feilfri runde", "Få ti riktige uten hjelp i samme runde eller økt. Hintknappen føler seg forbigått.", OPPGAVER_PER_RUNDE) { it.flestIRunde(Utfall.RIKTIG) }) +
         Kategori.entries.flatMap { kategori ->
             val (riktige, antall) = if (kategori in KAN_GJETTES) 18 to 20 else RIKTIGE_FOR_AA_GAA_OPP to SISTE_SVAR
             listOf(Nivaa.TO, Nivaa.TRE).map { nivaa ->
@@ -103,15 +105,21 @@ private fun paaArk() = listOf(
     Merke(id, "Regning på ark", symbol, type.navn, "$krav Du finner det i ${type.kategori.navn}, nivå ${type.nivaa.nummer}.", 1) { h -> h.hendelser.count { it is Hendelse.PaaArk && it.type == type } }
 }
 
+private val SUDOKUREPLIKK = mapOf(
+    Sudokustorrelse.FIRE to "En myk start.", Sudokustorrelse.SEKS to "Nå begynner det å ligne noe.", Sudokustorrelse.NI to "Kakaoen er sikkert blitt kald.",
+)
+
 private fun sudoku() = Sudokustorrelse.entries.map { storrelse ->
-    Merke("sudoku${storrelse.side}", "Sudoku", "${storrelse.ruter}", "Sudoku, nivå ${storrelse.nivaa.nummer}", "Løs et brett med ${storrelse.ruter} ruter.", 1) { h ->
+    Merke("sudoku${storrelse.side}", "Sudoku", "${storrelse.ruter}", "Sudoku, nivå ${storrelse.nivaa.nummer}", "Løs et brett med ${storrelse.ruter} ruter. ${SUDOKUREPLIKK.getValue(storrelse)}", 1) { h ->
         h.hendelser.count { it is Hendelse.Sudokulost && it.storrelse == storrelse }
     }
 }
 
 private fun ovelser() = "Bevegelse".let { gruppe ->
-    listOf(10, 50).map { Merke("ovelser$it", gruppe, "$it", "$it øvelser", "Gjør $it øvelser. De du hopper over, teller ikke.", it) { h -> h.gjorteOvelser().size } } +
-        Merke("alleOvelser", gruppe, "5", "Alle fem øvelsene", "Gjør hver av de fem øvelsene minst én gang.", Ovelsestype.entries.size) { h -> h.gjorteOvelser().toSet().size }
+    listOf(10 to "Appen har foreløpig ikke gjort noen.", 50 to "Gulvet kjenner deg igjen nå.").map { (antall, replikk) ->
+        Merke("ovelser$antall", gruppe, "$antall", "$antall øvelser", "Gjør $antall øvelser. De du hopper over, teller ikke. $replikk", antall) { h -> h.gjorteOvelser().size }
+    } +
+        Merke("alleOvelser", gruppe, "5", "Alle fem øvelsene", "Gjør hver av de fem øvelsene minst én gang. Appen heier, men blir liggende.", Ovelsestype.entries.size) { h -> h.gjorteOvelser().toSet().size }
 }
 
 /** Merker som ikke har noe med hvor flink man er å gjøre. */

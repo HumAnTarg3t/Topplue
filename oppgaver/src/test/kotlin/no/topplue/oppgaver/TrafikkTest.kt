@@ -213,10 +213,21 @@ class TrafikkTest {
     // Dagens økt
 
     @Test
-    fun `trafikk er ikke med i dagens okt, og lover ikke aa komme tilbake der`() {
-        assertFalse(Kategori.TRAFIKK in OKTFORDELING)
-        val feil = Historikk() + Hendelse.Svar(java.time.LocalDate.of(2026, 12, 28), checkNotNull(Oppgavetype.med("regelEnkel")), Utfall.GALT)
-        assertTrue(feil.repetisjoner().isEmpty())
+    fun `trafikk er bare med i dagens okt naar man har valgt det`() {
+        assertFalse(Kategori.TRAFIKK in oktfordeling(medTrafikk = false))
+        assertEquals(1, oktfordeling(medTrafikk = true)[Kategori.TRAFIKK])
+        for (valg in listOf(false, true)) assertEquals(OPPGAVER_PER_RUNDE, oktfordeling(valg).values.sum())
+        assertEquals(oktfordeling(false).keys + Kategori.TRAFIKK, oktfordeling(true).keys, "ingen kategori faller ut")
+
+        val dag = java.time.LocalDate.of(2026, 12, 28)
+        val skilt = checkNotNull(Oppgavetype.med("skiltBetydning"))
+        val feil = Historikk() + Hendelse.Svar(dag, skilt, Utfall.GALT)
+        assertTrue(feil.repetisjoner().isEmpty(), "lover ikke å komme tilbake i en økt uten trafikk")
+        assertEquals(skilt, feil.repetisjoner(medTrafikk = true).single().type)
+        for (froe in 1..20) {
+            assertTrue(dagensOkt(feil, dag.plusDays(1), Random(froe)).oppgaver.none { it.oppgavetype.kategori == Kategori.TRAFIKK })
+            assertEquals(skilt, dagensOkt(feil, dag.plusDays(1), Random(froe), medTrafikk = true).oppgaver.single { it.oppgavetype.kategori == Kategori.TRAFIKK }.oppgavetype)
+        }
     }
 
     /** Skriver noen av oppgavene til `build/trafikk.html`, så tegningene kan ses på. */

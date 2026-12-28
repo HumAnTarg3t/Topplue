@@ -99,7 +99,7 @@ class HistorikkTest {
 
     @Test
     fun `alle hendelser kan lagres og leses igjen`() {
-        val hendelser = Oppgavetype.alle.flatMap { type -> Utfall.entries.map { Hendelse.Svar(dag, type, it) } } +
+        val hendelser = Oppgavetype.alle.flatMap { type -> Utfall.entries.flatMap { listOf(Hendelse.Svar(dag, type, it), Hendelse.Svar(dag, type, it, "1a2b3c")) } } +
             Kategori.entries.flatMap { k -> Nivaa.entries.map { Hendelse.NyttNivaa(dag, k, it) } } +
             Ovelsestype.entries.flatMap { listOf(Hendelse.Ovelsesvar(dag, it, Nivaa.TO, true), Hendelse.Ovelsesvar(dag, it, Nivaa.EN, false)) } +
             Sudokustorrelse.entries.map { Hendelse.Sudokulost(dag, it, 3) } + Hendelse.Oktferdig(dag) + Hendelse.Rundeferdig(dag) +
@@ -108,6 +108,7 @@ class HistorikkTest {
         assertEquals(hendelser.size, hendelser.map { it.tilLinje() }.toSet().size)
         assertTrue(hendelser.none { '\n' in it.tilLinje() })
         assertEquals("svar;2026-12-28;gangetabellen;RIKTIG", Hendelse.Svar(dag, gange, Utfall.RIKTIG).tilLinje(), "formatet må ikke endres")
+        assertEquals("svar;2026-12-28;gangetabellen;RIKTIG;1a2b3c", Hendelse.Svar(dag, gange, Utfall.RIKTIG, "1a2b3c").tilLinje(), "formatet må ikke endres")
         assertEquals("ovelse;2026-12-28;ETT_BEIN;TRE;true", Hendelse.Ovelsesvar(dag, Ovelsestype.ETT_BEIN, Nivaa.TRE, true).tilLinje())
         assertEquals("ark;2026-12-28;gangeSkriftlig", Hendelse.PaaArk(dag, Oppgavetype.med("gangeSkriftlig")!!).tilLinje())
         assertEquals("merke;2026-12-28;MATTE-TO", Hendelse.NyttMerke(dag, Merke.med("MATTE-TO")!!).tilLinje())
@@ -183,15 +184,15 @@ class HistorikkTest {
 
     @Test
     fun `okta har ti ulike oppgaver, fordelt som i planen og godt blandet`() {
-        for (froe in 1..300) {
+        for (froe in 1..300) for (medTrafikk in listOf(false, true)) {
             val random = Random(froe)
             var h = Historikk()
             for (k in Kategori.entries) h = h.medValgtNivaa(k, Nivaa.entries.random(random), dag)
-            val okt = dagensOkt(h, dag, random)
+            val okt = dagensOkt(h, dag, random, medTrafikk)
             assertNull(okt.kategori)
             assertEquals(OPPGAVER_PER_RUNDE, okt.oppgaver.size)
             assertEquals(OPPGAVER_PER_RUNDE, okt.oppgaver.map { it.noekkel }.toSet().size)
-            assertEquals(OKTFORDELING, okt.oppgaver.groupingBy { it.oppgavetype.kategori }.eachCount())
+            assertEquals(oktfordeling(medTrafikk), okt.oppgaver.groupingBy { it.oppgavetype.kategori }.eachCount())
             for (o in okt.oppgaver) assertEquals(h.nivaa(o.oppgavetype.kategori), o.nivaa)
             assertTrue(okt.oppgaver.zipWithNext().none { (a, b) -> a.oppgavetype.kategori == b.oppgavetype.kategori })
         }
@@ -239,12 +240,12 @@ class HistorikkTest {
     @Test
     fun `nivaaet finner eleven etter noen uker`() {
         val flink = spill(14, 1) { _, _ -> true }
-        assertTrue(OKTFORDELING.keys.all { flink.nivaa(it) == Nivaa.TRE } && flink.repetisjoner().isEmpty())
+        assertTrue(oktfordeling(false).keys.all { flink.nivaa(it) == Nivaa.TRE } && flink.repetisjoner().isEmpty())
         val strever = spill(14, 2) { _, _ -> false }
         assertTrue(Kategori.entries.all { strever.nivaa(it) == Nivaa.EN })
         // Klarer alt på nivå 1 og 2, men ikke på nivå 3: går mellom nivå 2 og 3.
         val midt = spill(60, 3) { type, _ -> type.nivaa != Nivaa.TRE }
-        for (k in OKTFORDELING.keys) assertTrue(midt.nivaa(k) != Nivaa.EN, k.navn)
+        for (k in oktfordeling(false).keys) assertTrue(midt.nivaa(k) != Nivaa.EN, k.navn)
         // Det man lærer seg, går ut av repetisjonen.
         var laert = spill(10, 4) { _, random -> random.nextInt(3) > 0 }
         assertNotNull(laert.repetisjoner().firstOrNull())

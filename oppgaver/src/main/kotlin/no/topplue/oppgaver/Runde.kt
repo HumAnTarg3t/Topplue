@@ -68,7 +68,7 @@ data class Runde(
     fun neste(): Runde = if (besvart) copy(vurdering = null, antallHint = 0, paabegynt = null) else this
 
     companion object {
-        fun ny(kategori: Kategori, nivaa: Nivaa, random: Random = Random.Default) =
-            Runde(kategori, nivaa, kategori.lagOppgaver(nivaa, OPPGAVER_PER_RUNDE, random))
+        fun ny(kategori: Kategori, nivaa: Nivaa, random: Random = Random.Default, historikk: Historikk = Historikk()) =
+            Runde(kategori, nivaa, kategori.lagOppgaver(nivaa, OPPGAVER_PER_RUNDE, random, historikk.losteOppgaver()))
     }
 }

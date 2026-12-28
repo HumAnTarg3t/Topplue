@@ -7,7 +7,8 @@ import java.time.LocalDateTime
 sealed interface Hendelse {
     val dag: LocalDate
 
-    data class Svar(override val dag: LocalDate, val type: Oppgavetype, val utfall: Utfall) : Hendelse
+    /** [oppgave] er kjennemerket til oppgaven. Det mangler i svar fra før appen begynte å telle ulike oppgaver. */
+    data class Svar(override val dag: LocalDate, val type: Oppgavetype, val utfall: Utfall, val oppgave: String? = null) : Hendelse
 
     /** Kategorien har fått nytt nivå, enten fordi eleven valgte det selv eller etter reglene i [Historikk.medNyeNivaaer]. */
     data class NyttNivaa(override val dag: LocalDate, val kategori: Kategori, val nivaa: Nivaa) : Hendelse
@@ -38,7 +39,7 @@ enum class Paafunn { MORGENFUGL, MATPAKKE, SVARET_42, NYSGJERRIG }
 
 /** Det som skal huskes når eleven nettopp har svart på en oppgave i runden. */
 internal fun Runde.hendelser(dag: LocalDate): List<Hendelse> = buildList {
-    add(Hendelse.Svar(dag, oppgave.oppgavetype, utfall.last()))
+    add(Hendelse.Svar(dag, oppgave.oppgavetype, utfall.last(), oppgave.kjennemerke))
     if (regnetPaaArk) add(Hendelse.PaaArk(dag, oppgave.oppgavetype))
     // Runden er ferdig når den siste oppgaven er besvart, også om eleven lukker appen før resultatet vises.
     if (utfall.size == oppgaver.size) add(if (kategori == null) Hendelse.Oktferdig(dag) else Hendelse.Rundeferdig(dag))
@@ -62,7 +63,7 @@ internal fun Historikk.harGjort(paafunn: Paafunn): Boolean = hendelser.any { it 
 
 /** Én linje i filen på telefonen. */
 fun Hendelse.tilLinje(): String = when (this) {
-    is Hendelse.Svar -> listOf("svar", dag, type.id, utfall)
+    is Hendelse.Svar -> listOfNotNull("svar", dag, type.id, utfall, oppgave)
     is Hendelse.NyttNivaa -> listOf("nivaa", dag, kategori, nivaa)
     is Hendelse.Ovelsesvar -> listOf("ovelse", dag, type, nivaa, gjort)
     is Hendelse.Sudokulost -> listOf("sudoku", dag, storrelse, hint)
@@ -79,6 +80,7 @@ fun lesHendelse(linje: String): Hendelse? = runCatching {
     val dag = LocalDate.parse(felt[1])
     when (felt[0] to felt.size) {
         "svar" to 4 -> Hendelse.Svar(dag, Oppgavetype.med(felt[2])!!, Utfall.valueOf(felt[3]))
+        "svar" to 5 -> Hendelse.Svar(dag, Oppgavetype.med(felt[2])!!, Utfall.valueOf(felt[3]), felt[4])
         "nivaa" to 4 -> Hendelse.NyttNivaa(dag, Kategori.valueOf(felt[2]), Nivaa.valueOf(felt[3]))
         "ovelse" to 5 -> Hendelse.Ovelsesvar(dag, Ovelsestype.valueOf(felt[2]), Nivaa.valueOf(felt[3]), felt[4].toBooleanStrict())
         "sudoku" to 4 -> Hendelse.Sudokulost(dag, Sudokustorrelse.valueOf(felt[2]), felt[3].toInt())
@@ -119,6 +121,8 @@ private const val GALE_FOR_AA_GAA_NED = 3
 data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
     operator fun plus(ny: Hendelse) = Historikk(hendelser + ny)
 
+    val antallSvar: Int get() = hendelser.count { it is Hendelse.Svar }
+
     fun harSvart(kategori: Kategori): Boolean = svar(kategori).any()
 
     fun nivaa(kategori: Kategori): Nivaa =
@@ -146,7 +150,8 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
     }
 
     /** Oppgavetypene eleven øver på i dagens økt, med den som kommer først, øverst. */
-    fun repetisjoner(): List<Repetisjon> = gjennomgaaRepetisjoner().first.filter { it.type.kategori in OKTFORDELING }.sortedBy { it.neste }
+    fun repetisjoner(medTrafikk: Boolean = false): List<Repetisjon> =
+        gjennomgaaRepetisjoner().first.filter { it.type.kategori in oktfordeling(medTrafikk) }.sortedBy { it.neste }
 
     /** Hvor mange ganger en oppgavetype eleven hadde bommet på, har gått ut av repetisjonen. */
     internal fun ferdigOvd(): Int = gjennomgaaRepetisjoner().second

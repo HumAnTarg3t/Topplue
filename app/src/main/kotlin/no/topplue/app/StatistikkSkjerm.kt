@@ -12,10 +12,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -28,13 +34,15 @@ import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Historikk
 import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.Resultat
+import no.topplue.oppgaver.antallUlike
 import no.topplue.oppgaver.fra
+import no.topplue.oppgaver.telling
 
 @Composable
-fun StatistikkSkjerm(historikk: Historikk, idag: LocalDate, onTilbake: () -> Unit) {
+fun StatistikkSkjerm(historikk: Historikk, idag: LocalDate, medTrafikk: Boolean, onTilbake: () -> Unit) {
     BackHandler(onBack = onTilbake)
     val resultater = remember(historikk) { Kategori.entries.map { it to historikk.resultat(it) }.filter { it.second.antall > 0 } }
-    val repetisjoner = remember(historikk) { historikk.repetisjoner() }
+    val repetisjoner = remember(historikk, medTrafikk) { historikk.repetisjoner(medTrafikk) }
     val brett = historikk.hendelser.count { it is Hendelse.Sudokulost }
     val ovelser = historikk.hendelser.count { it is Hendelse.Ovelsesvar && it.gjort }
 
@@ -63,6 +71,7 @@ fun StatistikkSkjerm(historikk: Historikk, idag: LocalDate, onTilbake: () -> Uni
                 }
             }
         }
+        GjortOgIgjen(historikk)
         Text("Alt ligger bare på denne telefonen.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -85,6 +94,59 @@ private fun Kategoriresultat(kategori: Kategori, nivaa: Int, resultat: Resultat)
             style = MaterialTheme.typography.bodyMedium,
             color = farger.onSurfaceVariant,
         )
+    }
+}
+
+/** Hvor mange ulike oppgaver eleven har løst, og hvor mange som er igjen der det finnes et svar på det. */
+@Composable
+private fun GjortOgIgjen(historikk: Historikk) {
+    val telling = remember(historikk) { historikk.telling() }
+    var visTyper by rememberSaveable { mutableStateOf(false) }
+    val dempet = MaterialTheme.colorScheme.onSurfaceVariant
+    Text("Gjort og igjen", Modifier.padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+    Text(
+        "Du har løst ${telling.sumOf { it.lost }} ulike oppgaver. Noen lister har en slutt, og der ser du hva som er igjen. " +
+            "Resten lager appen selv, med nye tall eller ord. Der finnes det hundrevis eller tusenvis, så vi teller ikke ned.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = dempet,
+    )
+    Boks(MaterialTheme.colorScheme.surface) {
+        for ((kategori, typer) in telling.groupBy { it.type.kategori }) {
+            val (faste, endelose) = typer.partition { it.igjen != null }
+            val lost = faste.sumOf { it.lost }
+            val igjen = faste.sumOf { it.igjen ?: 0 }
+            val laget = endelose.sumOf { it.lost }
+            Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Radtekst(kategori.navn, "$lost av ${lost + igjen}", FontWeight.SemiBold)
+                LinearProgressIndicator(
+                    progress = { lost / (lost + igjen).toFloat() },
+                    Modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics {},
+                    trackColor = MaterialTheme.colorScheme.outlineVariant,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+                Text(
+                    (if (igjen == 0) "Tomt. Nå får du de samme om igjen." else "$igjen igjen.") +
+                        if (laget == 0) "" else " I tillegg har du løst $laget av dem appen lager selv.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = dempet,
+                )
+            }
+            if (visTyper) Column(Modifier.padding(start = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                for ((type, antall) in typer) Radtekst(type.navn, type.antallUlike?.let { "$antall av $it" } ?: "$antall løst")
+            }
+        }
+        TextButton({ visTyper = !visTyper }) { Text(if (visTyper) "Skjul oppgavetypene" else "Vis alle oppgavetypene") }
+    }
+}
+
+/** Med stor skrift går tallet ned på egen linje. */
+@Composable
+private fun Radtekst(tekst: String, antall: String, tykkelse: FontWeight? = null) {
+    FlowRow(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        val stil = if (tykkelse == null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge
+        Text(tekst, Modifier.padding(end = 12.dp), style = stil, fontWeight = tykkelse)
+        Text(antall, style = stil)
     }
 }
 

@@ -33,7 +33,7 @@ import java.time.LocalDate
 import no.topplue.oppgaver.Historikk
 import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.Nivaa
-import no.topplue.oppgaver.OKTFORDELING
+import no.topplue.oppgaver.oktfordeling
 
 /** Startsiden for dagens økt. Her ser eleven hva som kommer, og kan endre nivåene. */
 @Composable
@@ -41,9 +41,11 @@ fun OktSkjerm(
     historikk: Historikk,
     idag: LocalDate,
     medPause: Boolean,
+    medTrafikk: Boolean,
     onStart: () -> Unit,
     onNivaa: (Kategori, Nivaa) -> Unit,
     onPause: (Boolean) -> Unit,
+    onTrafikk: (Boolean) -> Unit,
     onTilbake: () -> Unit,
 ) {
     BackHandler(onBack = onTilbake)
@@ -57,7 +59,7 @@ fun OktSkjerm(
         )
         Button(onStart, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Start") }
         Boks(MaterialTheme.colorScheme.surface) {
-            for ((kategori, antall) in OKTFORDELING) {
+            for ((kategori, antall) in oktfordeling(medTrafikk)) {
                 val nivaa = historikk.nivaa(kategori)
                 Column(Modifier.fillMaxWidth()) {
                     // Med stor skrift går antallet ned på egen linje.
@@ -71,20 +73,24 @@ fun OktSkjerm(
             TextButton({ endrer = !endrer }) { Text(if (endrer) "Ferdig med å endre" else "Endre nivå") }
         }
         Boks(MaterialTheme.colorScheme.surface) {
-            Row(
-                Modifier.fillMaxWidth().toggleable(medPause, role = Role.Switch, onValueChange = onPause),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Øvelse som pause", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                    val neste = historikk.nesteOvelse()
-                    Text("Midt i økta: ${neste.navn.replaceFirstChar { it.lowercaseChar() }}, ${neste.mengde}", style = MaterialTheme.typography.bodyMedium)
-                }
-                Switch(medPause, onCheckedChange = null)
-            }
+            val neste = historikk.nesteOvelse()
+            Bryter("Øvelse som pause", "Midt i økta: ${neste.navn.replaceFirstChar { it.lowercaseChar() }}, ${neste.mengde}", medPause, onPause)
+            Bryter("Trafikkregler", "For deg som kjører eller skal ta førerkort. Tar plassen til én oppgave i hoderegning.", medTrafikk, onTrafikk)
         }
     }
+}
+
+@Composable
+private fun Bryter(tittel: String, tekst: String, paa: Boolean, onEndre: (Boolean) -> Unit) = Row(
+    Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(paa, role = Role.Switch, onValueChange = onEndre),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f)) {
+        Text(tittel, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        Text(tekst, style = MaterialTheme.typography.bodyMedium)
+    }
+    Switch(paa, onCheckedChange = null)
 }
 
 @Composable

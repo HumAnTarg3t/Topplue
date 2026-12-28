@@ -86,13 +86,11 @@ enum class Kategori(
 
     internal fun lagere(nivaa: Nivaa): List<Oppgavelager> = lagere.getValue(nivaa)
 
-    /** Lager oppgaver der typene fordeles jevnt og samme oppgave ikke kommer to ganger. */
-    internal fun lagOppgaver(nivaa: Nivaa, antall: Int, random: Random): List<Oppgave> {
+    /** Lager oppgaver der typene fordeles jevnt og samme oppgave ikke kommer to ganger. De som er i [lost], kommer sist. */
+    internal fun lagOppgaver(nivaa: Nivaa, antall: Int, random: Random, lost: Map<Oppgavetype, Set<String>>): List<Oppgave> {
         // Stokkes fordi noen typer kommer to ganger når antallet ikke går opp.
-        val lagere = lagere(nivaa).shuffled(random)
+        val typer = Oppgavetype.typer(this, nivaa).shuffled(random)
         val brukt = mutableSetOf<String>()
-        return List(antall) { nr ->
-            generateSequence { lagere[nr % lagere.size](random) }.first { brukt.add(it.noekkel) }
-        }.shuffled(random)
+        return List(antall) { nr -> typer[nr % typer.size].let { it.trekk(random, brukt, lost[it].orEmpty()) } }.shuffled(random)
     }
 }

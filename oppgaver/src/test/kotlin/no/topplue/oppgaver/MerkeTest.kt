@@ -168,13 +168,6 @@ class MerkeTest {
         assertEquals(avbrutt.medNyeNivaaer(dag).nivaa(Kategori.TALLREKKER), meldt.medNyeNivaaer(dag).nivaa(Kategori.TALLREKKER))
     }
 
-    /** Skriver mellomregningen også der den er valgfri. */
-    private fun Runde.svarRiktig(): Runde {
-        if (oppgave.ruteark == null) return svar(oppgave.svar)
-        val regnet = regnRuter { u -> u.fyllUt().let { if (it.harMellomregning) it else it.skriv(Rute(0, 1), "9") } }
-        return regnet.svar(regnet.utregning!!.svar)
-    }
-
     private fun Historikk.spill(start: Runde, den: LocalDate, time: Int = 15, svar: Runde.() -> Runde): Historikk {
         var h = this
         var runde = start
@@ -194,17 +187,17 @@ class MerkeTest {
         for ((nr, den) in dager.withIndex()) {
             // Den aller første økta går dårlig, og noen økter går med mye hjelp.
             h = h.spill(dagensOkt(h, den, random), den, time = if (nr % 2 == 0) 7 else 11) {
-                when (nr) { 0 -> svar(oppgave.kjenteFeil.first().svar); in 20..23 -> visHint().svarRiktig(); else -> svarRiktig() }
+                when (nr) { 0 -> svar(oppgave.kjenteFeil.first().svar); in 20..23 -> visHint().svarRiktigPaaArk(); else -> svarRiktigPaaArk() }
             }
             h += Hendelse.Ovelsesvar(den, h.nesteOvelse().type, Nivaa.EN, gjort = nr !in 60..64)
             if (nr < 3) {
                 h += Hendelse.Sudokulost(den, Sudokustorrelse.entries[nr], 0)
-                h = h.spill(Runde.ny(Kategori.MATTE, Nivaa.entries[nr], random), den) { svarRiktig() }
+                h = h.spill(Runde.ny(Kategori.MATTE, Nivaa.entries[nr], random), den) { svarRiktigPaaArk() }
                 // Trafikkregler er ikke med i dagens økt.
-                h = h.spill(Runde.ny(Kategori.TRAFIKK, Nivaa.TRE, random), den) { svarRiktig() }
+                h = h.spill(Runde.ny(Kategori.TRAFIKK, Nivaa.TRE, random), den) { svarRiktigPaaArk() }
             }
         }
-        h = h.spill(dagensOkt(h, dager.last(), random), dager.last()) { svarRiktig() }
+        h = h.spill(dagensOkt(h, dager.last(), random), dager.last()) { svarRiktigPaaArk() }
         h = h.medPaafunn(Paafunn.NYSGJERRIG, dager.last()).medNyeMerker(dager.last())
         assertEquals(emptyList(), h.fremgang().filter { !it.faatt }.map { "${it.merke} ${it.antall}" })
         assertEquals(Merke.alle.size, h.hendelser.count { it is Hendelse.NyttMerke })
@@ -245,11 +238,11 @@ class MerkeTest {
     @Test
     fun `svaret lagres, og den siste oppgaven gjoer runden eller okta ferdig`() {
         val foerste = runde("negativeTall").let { it.svar(it.oppgave.svar) }
-        assertEquals(listOf<Hendelse>(Hendelse.Svar(dag, type("negativeTall"), Utfall.RIKTIG)), foerste.hendelser(dag))
+        assertEquals(listOf<Hendelse>(Hendelse.Svar(dag, type("negativeTall"), Utfall.RIKTIG, foerste.oppgave.kjennemerke)), foerste.hendelser(dag))
         val andre = foerste.neste().visHint().let { it.svar(it.oppgave.svar) }
-        assertEquals(listOf(Hendelse.Svar(dag, type("negativeTall"), Utfall.RIKTIG_MED_HJELP), Hendelse.Rundeferdig(dag)), andre.hendelser(dag))
+        assertEquals(listOf(Hendelse.Svar(dag, type("negativeTall"), Utfall.RIKTIG_MED_HJELP, andre.oppgave.kjennemerke), Hendelse.Rundeferdig(dag)), andre.hendelser(dag))
         val okt = runde("negativeTall", antall = 1, kategori = null).svar("999")
-        assertEquals(listOf(Hendelse.Svar(dag, type("negativeTall"), Utfall.GALT), Hendelse.Oktferdig(dag)), okt.hendelser(dag))
+        assertEquals(listOf(Hendelse.Svar(dag, type("negativeTall"), Utfall.GALT, okt.oppgave.kjennemerke), Hendelse.Oktferdig(dag)), okt.hendelser(dag))
     }
 
     @Test
@@ -258,8 +251,8 @@ class MerkeTest {
             val start = runde(id)
             val fasit = start.oppgave.svar.filter { it.isDigit() }
             fun Runde.paaArk() = hendelser(dag).any { it == Hendelse.PaaArk(dag, type(id)) }
-            assertTrue(start.svarRiktig().paaArk(), id)
-            assertTrue(start.visHint().svarRiktig().paaArk(), "$id med hint")
+            assertTrue(start.svarRiktigPaaArk().paaArk(), id)
+            assertTrue(start.visHint().svarRiktigPaaArk().paaArk(), "$id med hint")
             val svarrute = start.oppgave.ruteark!!.svarruter.let { if (start.oppgave.ruteark!!.motVenstre) it[it.size - fasit.length] else it[0] }
             val bareSvaret = start.regnRuter { it.skriv(svarrute, fasit) }
             assertEquals(fasit, bareSvaret.utregning!!.svar)
@@ -270,6 +263,6 @@ class MerkeTest {
             assertTrue(medFeil.utregning!!.feil != null && !medFeil.svar(fasit).paaArk(), "$id med feil")
             assertFalse(start.regnRuter { it.fyllUt() }.svar("1").paaArk(), "$id med galt svar")
         }
-        assertFalse(runde("negativeTall").svarRiktig().regnetPaaArk)
+        assertFalse(runde("negativeTall").svarRiktigPaaArk().regnetPaaArk)
     }
 }

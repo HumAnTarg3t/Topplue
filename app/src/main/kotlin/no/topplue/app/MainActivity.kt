@@ -87,7 +87,7 @@ private fun TopplueApp(
                 onTilbake = bevegelse::tilForsiden,
                 merknad = STOPPREGEL,
             )
-            visStatistikk -> StatistikkSkjerm(historikk, idag, onTilbake = { visStatistikk = false })
+            visStatistikk -> StatistikkSkjerm(historikk, idag, modell.medTrafikk, onTilbake = { visStatistikk = false })
             visPrestasjoner -> PrestasjonSkjerm(historikk, onTilbake = { visPrestasjoner = false })
             visOmAppen -> OmAppenSkjerm(onTilbake = { visOmAppen = false })
             pause != null -> Pause(pause, onSvar = modell::svarPaaPause, onAvslutt = modell::avslutt)
@@ -95,9 +95,11 @@ private fun TopplueApp(
                 historikk = historikk,
                 idag = idag,
                 medPause = modell.medPause,
+                medTrafikk = modell.medTrafikk,
                 onStart = modell::startOkt,
                 onNivaa = modell::velgNivaa,
                 onPause = modell::velgPause,
+                onTrafikk = modell::velgTrafikk,
                 onTilbake = modell::tilForsiden,
             )
             runde == null && kategori == null -> HjemSkjerm(
@@ -124,12 +126,15 @@ private fun TopplueApp(
                 runde = runde,
                 nyeMerker = lager.nyeMerker,
                 nyeNivaaer = modell.nyeNivaaer,
+                antallSvar = historikk.antallSvar,
+                medTrafikk = modell.medTrafikk,
                 onNyRunde = modell::start,
                 onHjem = modell::tilForsiden,
             )
             else -> OppgaveSkjerm(
                 runde = runde,
                 inndata = modell.inndata,
+                antallSvar = historikk.antallSvar,
                 onTast = modell::tast,
                 onSlett = modell::slett,
                 onVelg = modell::velg,

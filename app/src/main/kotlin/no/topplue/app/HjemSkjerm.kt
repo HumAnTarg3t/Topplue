@@ -9,14 +9,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +41,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -145,12 +151,16 @@ fun Sidetopp(navn: String, onTilbake: () -> Unit) {
 
 @Composable
 fun Menyside(innhold: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        content = innhold,
-    )
+    Column(Modifier.rullendeSide(), verticalArrangement = Arrangement.spacedBy(12.dp), content = innhold)
 }
+
+/** Innholdet ruller under knappene nederst på telefonen, men ikke oppå klokka og batteriet. */
+@Composable
+fun Modifier.rullendeSide(): Modifier = fillMaxSize()
+    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+    .verticalScroll(rememberScrollState())
+    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+    .padding(24.dp)
 
 @Composable
 private fun Menyknapp(tittel: String, tekst: String, onClick: () -> Unit, framhevet: Boolean = false) {
@@ -158,7 +168,7 @@ private fun Menyknapp(tittel: String, tekst: String, onClick: () -> Unit, framhe
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         color = if (framhevet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).semantics { role = Role.Button },
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
             Text(tittel, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)

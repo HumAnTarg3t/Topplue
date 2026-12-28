@@ -24,19 +24,28 @@ import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Nivaa
-import no.topplue.oppgaver.OKTFORDELING
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Utfall
 import no.topplue.oppgaver.medSvar
+import no.topplue.oppgaver.oktfordeling
+import no.topplue.oppgaver.sluttkommentar
 
 @Composable
-fun OppsummeringSkjerm(runde: Runde, nyeMerker: List<Merke>, nyeNivaaer: List<Hendelse.NyttNivaa>, onNyRunde: (Nivaa) -> Unit, onHjem: () -> Unit) {
+fun OppsummeringSkjerm(
+    runde: Runde,
+    nyeMerker: List<Merke>,
+    nyeNivaaer: List<Hendelse.NyttNivaa>,
+    antallSvar: Int,
+    medTrafikk: Boolean,
+    onNyRunde: (Nivaa) -> Unit,
+    onHjem: () -> Unit,
+) {
     BackHandler(onBack = onHjem)
     val antall = runde.utfall.groupingBy { it }.eachCount()
     val gale = runde.oppgaver.zip(runde.utfall).filter { it.second == Utfall.GALT }.map { it.first }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(24.dp),
+        Modifier.rullendeSide(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
@@ -47,6 +56,7 @@ fun OppsummeringSkjerm(runde: Runde, nyeMerker: List<Merke>, nyeNivaaer: List<He
         )
         Text(runde.kategori?.let { "${it.navn}, nivå ${runde.nivaa?.nummer}" } ?: "Dagens økt", style = MaterialTheme.typography.titleMedium)
         Fremdrift(runde.utfall, runde.oppgaver.size)
+        Text(runde.sluttkommentar(antallSvar), style = MaterialTheme.typography.bodyLarge)
         Boks(MaterialTheme.colorScheme.surface) {
             Rad("Riktig uten hjelp", antall[Utfall.RIKTIG])
             Rad("Riktig med hjelp", antall[Utfall.RIKTIG_MED_HJELP])
@@ -69,7 +79,7 @@ fun OppsummeringSkjerm(runde: Runde, nyeMerker: List<Merke>, nyeNivaaer: List<He
                     LinjeMedForklaring(oppgave.medSvar())
                 }
             }
-            if (runde.kategori == null || runde.kategori in OKTFORDELING) {
+            if (runde.kategori == null || runde.kategori in oktfordeling(medTrafikk)) {
                 Text("Slike oppgaver kommer tilbake i dagens økt.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

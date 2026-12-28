@@ -579,7 +579,7 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 
 ### Valg vi har tatt ⚠️ (vårt valg)
 
-- Trafikkregler er ikke med i dagens økt, fordi appen også er for barn.
+- Trafikkregler er av i dagens økt til man slår dem på, fordi appen også er for barn.
 - Tegningene er våre egne. Fargene og detaljene kan avvike litt fra de offisielle skiltene.
 - Appen er repetisjon, og ikke føreropplæring. Det står ved kildene.
 

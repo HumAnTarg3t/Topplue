@@ -44,6 +44,13 @@ fun Arkutregning.skriv(start: Rute, tall: String): Arkutregning =
 fun Arkutregning.fyllUt(steg: List<Steg> = ark.steg.filter { !it.valgfri }): Arkutregning =
     steg.fold(this) { u, s -> u.skriv(s.ruter.minBy { it.kolonne }, "${s.svar}") }
 
+/** Skriver mellomregningen også der den er valgfri. */
+fun Runde.svarRiktigPaaArk(): Runde {
+    if (oppgave.ruteark == null) return svar(oppgave.svar)
+    val regnet = regnRuter { u -> u.fyllUt().let { if (it.harMellomregning) it else it.skriv(Rute(0, 1), "9") } }
+    return regnet.svar(regnet.utregning!!.svar)
+}
+
 /** Radene med det som står der, uten tomme ruter. */
 fun Arkutregning.rad(nr: Int): Map<Rute, String> =
     (ark.faste.mapValues { "${it.value}" } + skrevet).filterKeys { it.rad == nr }.toSortedMap(compareBy { it.kolonne })

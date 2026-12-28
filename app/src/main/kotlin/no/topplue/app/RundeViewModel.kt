@@ -26,6 +26,7 @@ import no.topplue.oppgaver.medSvar
 private const val MAKS_TEGN = 8
 private const val MAKS_BOKSTAVER = 16
 private const val MED_PAUSE = "medPause"
+private const val MED_TRAFIKK = "medTrafikk"
 
 /** Ordene eleven har valgt så langt i en rekkefølgeoppgave. */
 fun valgteOrd(inndata: String): List<String> = if (inndata.isEmpty()) emptyList() else inndata.split(SKILLETEGN)
@@ -42,6 +43,10 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     var pause by mutableStateOf<Ovelse?>(null)
         private set
     var medPause by mutableStateOf(innstillinger.getBoolean(MED_PAUSE, true))
+        private set
+
+    /** Trafikkregler i dagens økt må velges, for appen er også for dem som ikke kjører. */
+    var medTrafikk by mutableStateOf(innstillinger.getBoolean(MED_TRAFIKK, false))
         private set
 
     /** Nivåene som ble endret da runden var ferdig. */
@@ -61,7 +66,7 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     fun start(nivaa: Nivaa) {
         val valgt = kategori ?: return
         velgNivaa(valgt, nivaa)
-        runde = Runde.ny(valgt, nivaa)
+        runde = Runde.ny(valgt, nivaa, historikk = historikklager.historikk)
         inndata = ""
     }
 
@@ -70,7 +75,7 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun startOkt() {
-        runde = dagensOkt(historikklager.historikk, LocalDate.now())
+        runde = dagensOkt(historikklager.historikk, LocalDate.now(), medTrafikk = medTrafikk)
         inndata = ""
     }
 
@@ -81,6 +86,11 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     fun velgPause(paa: Boolean) {
         medPause = paa
         innstillinger.edit { putBoolean(MED_PAUSE, paa) }
+    }
+
+    fun velgTrafikk(paa: Boolean) {
+        medTrafikk = paa
+        innstillinger.edit { putBoolean(MED_TRAFIKK, paa) }
     }
 
     fun svarPaaPause(gjort: Boolean) {

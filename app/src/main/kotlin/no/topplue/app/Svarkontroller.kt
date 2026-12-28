@@ -189,7 +189,7 @@ fun Tast(onClick: () -> Unit, modifier: Modifier, innhold: @Composable () -> Uni
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.heightIn(min = 52.dp),
+        modifier = modifier.heightIn(min = 52.dp).semantics { role = Role.Button },
     ) {
         Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) { innhold() }
     }
@@ -228,7 +228,7 @@ fun Ordvalg(ord: List<String>, valgte: List<String>, onVelg: (String) -> Unit) {
     for (o in ord) {
         val plass = valgte.indexOf(o) + 1
         val tilstand = if (plass == 0) "ikke valgt" else "nummer $plass"
-        Valgknapp(plass > 0, { onVelg(o) }, Modifier.semantics { stateDescription = tilstand }) {
+        Valgknapp(plass > 0, { onVelg(o) }, Modifier.semantics { stateDescription = tilstand; role = Role.Button }) {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(o, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 if (plass > 0) {

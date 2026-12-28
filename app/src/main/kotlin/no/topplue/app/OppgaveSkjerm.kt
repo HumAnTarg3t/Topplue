@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -51,8 +52,10 @@ import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
+import no.topplue.oppgaver.hintinnledning
 import no.topplue.oppgaver.kildemerknad
 import no.topplue.oppgaver.kilder
+import no.topplue.oppgaver.kommentar
 import no.topplue.oppgaver.oppgavetype
 import no.topplue.oppgaver.svarErSetning
 
@@ -60,6 +63,8 @@ import no.topplue.oppgaver.svarErSetning
 fun OppgaveSkjerm(
     runde: Runde,
     inndata: String,
+    /** Alle svarene til nå. Styrer hvor ofte appen prøver å være morsom. */
+    antallSvar: Int,
     onTast: (Char) -> Unit,
     onSlett: () -> Unit,
     onVelg: (String) -> Unit,
@@ -112,7 +117,7 @@ fun OppgaveSkjerm(
         when (utregning) {
             is Arkutregning -> Regneark(utregning, uferdig, onRute = { rute -> onRegn { (it as Arkutregning).trykk(rute) } }, modifier)
             is Linjeutregning -> Regnelinjer(utregning, runde.oppgave.instruks, uferdig, onLinje = { nr -> onRegn { (it as Linjeutregning).velg(nr) } }, modifier)
-            null -> Innhold(runde, inndata, modifier) { if (medValg) Alternativer(valg, valgt = inndata, onVelg) }
+            null -> Innhold(runde, inndata, antallSvar, modifier) { if (medValg) Alternativer(valg, valgt = inndata, onVelg) }
         }
     }
 
@@ -145,7 +150,7 @@ fun OppgaveSkjerm(
 }
 
 @Composable
-private fun Innhold(runde: Runde, inndata: String, modifier: Modifier, valg: @Composable () -> Unit) {
+private fun Innhold(runde: Runde, inndata: String, antallSvar: Int, modifier: Modifier, valg: @Composable () -> Unit) {
     val rulling = rememberScrollState()
     LaunchedEffect(runde.indeks, runde.besvart) { rulling.scrollTo(0) }
     LaunchedEffect(runde.antallHint, rulling.maxValue) {
@@ -153,9 +158,9 @@ private fun Innhold(runde: Runde, inndata: String, modifier: Modifier, valg: @Co
     }
     Column(modifier.verticalScroll(rulling), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Sporsmal(runde.oppgave)
-        if (runde.besvart) Tilbakemelding(runde, inndata) else {
+        if (runde.besvart) Tilbakemelding(runde, inndata, antallSvar) else {
             valg()
-            SvarOgHint(runde, inndata)
+            SvarOgHint(runde, inndata, antallSvar)
         }
     }
 }
@@ -191,7 +196,7 @@ private fun Sporsmal(oppgave: Oppgave) {
 }
 
 @Composable
-private fun SvarOgHint(runde: Runde, inndata: String) {
+private fun SvarOgHint(runde: Runde, inndata: String, antallSvar: Int) {
     val form = runde.oppgave.form
     // I flervalg vises valget på knappene.
     if (form !is Svarform.Valg) Svarfelt(inndata, form)
@@ -203,7 +208,7 @@ private fun SvarOgHint(runde: Runde, inndata: String) {
         )
     }
     val losning = runde.oppgave.losning
-    if (runde.antallHint >= 1) Hint(1, losning.hint1)
+    if (runde.antallHint >= 1) Hint(1, losning.hint1, innledning = hintinnledning(antallSvar))
     if (runde.antallHint >= 2) Hint(2, losning.hint2, losning.figur)
     if (runde.antallHint >= 3) Utregning(losning, sjekk = null)
 }
@@ -235,9 +240,10 @@ private fun Svarfelt(inndata: String, form: Svarform) {
 }
 
 @Composable
-private fun Hint(nummer: Int, tekst: String, figur: Figur? = null) {
+private fun Hint(nummer: Int, tekst: String, figur: Figur? = null, innledning: String? = null) {
     Boks(MaterialTheme.colorScheme.secondaryContainer, Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
         Text("Hint $nummer", style = MaterialTheme.typography.labelLarge)
+        innledning?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
         MatteTekst(tekst, MaterialTheme.typography.bodyLarge)
         when (figur) {
             is Figur.Maanedssirkel -> Maanedssirkel(figur.start)
@@ -248,7 +254,7 @@ private fun Hint(nummer: Int, tekst: String, figur: Figur? = null) {
 }
 
 @Composable
-private fun Tilbakemelding(runde: Runde, inndata: String) {
+private fun Tilbakemelding(runde: Runde, inndata: String, antallSvar: Int) {
     val oppgave = runde.oppgave
     val galt = runde.vurdering as? Vurdering.Galt
     val hva = if (oppgave.form is Svarform.Rekkefolge) "rekkefølge" else "svar"
@@ -275,6 +281,7 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
             MatteTekst("Du svarte$kolon ${vis(inndata)}.", MaterialTheme.typography.bodyLarge)
             galt.forklaring?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
         }
+        kommentar(runde.utfall.last(), antallSvar)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
     }
     // Har eleven bare skrevet svaret, er det ingen utregning å vise.
     val feil = galt?.ruter ?: (runde.vurdering as? Vurdering.Riktig)?.ruter.orEmpty()
