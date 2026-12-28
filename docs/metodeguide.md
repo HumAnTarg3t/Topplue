@@ -1,0 +1,344 @@
+# Metodeguide for hint og forklaringer
+
+Alle hint, løsninger og feilmeldinger i appen skal følge denne guiden, slik at eleven møter samme metoder, tegn og ord som i norsk skole. Eksemplene er våre egne. Kildene står nederst, merket [1], [2] og så videre.
+
+**Merking:** ⚠️ betyr at punktet ikke er bekreftet i en kilde ennå, eller at det er vårt eget valg.
+
+## 1. Grunnregler
+
+1. **Forklar hvorfor, ikke bare hvordan.** Læreplanen legger vekt på at elevene utvikler og forklarer strategier. [1][4]
+2. **Flere veier er riktige.** Norsk skole har ikke én påbudt metode. Appen viser den vanligste og kan tilby «Vis en annen måte».
+3. **Ingen tidspress.** Matematikksenteret peker på at tidspress kan gi angst og blokkere arbeidsminnet. [3]
+4. **Vis utregningen linje for linje**, med én endring per linje.
+5. **Avslutt med en sjekk**: overslag, eller sett svaret inn i oppgaven.
+
+### Hint i tre trinn ⚠️ (vårt valg)
+
+| Trinn | Hva eleven får | Eksempel: 3x + 5 = 20 |
+|---|---|---|
+| Hint 1 | Et spørsmål som peker mot metoden | Hva må bort for at 3x skal stå alene? |
+| Hint 2 | Første steg | Trekk fra 5 på begge sider. |
+| Hint 3 | Hele løsningen, linje for linje | Se kapittel 9. |
+
+### Når svaret er feil
+
+1. Si hva som sannsynligvis skjedde: «Det ser ut som du la sammen nevnerne også.»
+2. Vis steget der det gikk galt.
+3. Vis riktig steg og resten av løsningen.
+4. Gi en lignende oppgave senere.
+
+Kjenner ikke appen igjen feilen, skal den ikke gjette. Da viser den bare riktig løsning.
+
+## 2. Tegn og skrivemåte
+
+| Hva | Slik gjør vi det | Ikke slik |
+|---|---|---|
+| Gange | 3 · 4 | 3 × 4, 3 * 4 |
+| Dele | 12 : 4, eller brøkstrek | 12 ÷ 4 |
+| Desimaltall | 2,5 | 2.5 |
+| Store tall | 2 500 000 | 2,500,000 eller 2.500.000 |
+| Prosent | 25 % (med mellomrom) | 25% |
+| Regnetegn | 2 + 2 = 4 (med mellomrom) | 2+2=4 |
+| Negative tall | −3 (uten mellomrom) | − 3 |
+| Penger og enheter | 10 kr, 5 m | 10kr, 5m |
+
+Firesifrede tall kan skrives 4200 eller 4 200. Appen bruker 4200. [5][6][11][12]
+
+**Ord vi bruker:** ledd og sum, differanse, faktor og produkt, kvotient og rest, teller og nevner, fellesnevner, utvide og forkorte, grunntall og eksponent, likning, å veksle, å ha i mente. [5]
+
+## 3. Pluss, minus, gange og dele med oppstilling
+
+### Pluss
+Enere under enere, tiere under tiere. Start med enerne. Blir summen 10 eller mer, går tieren til neste plass mot venstre. [5]
+
+### Minus: veksle
+Kildene bruker både «låne» og «veksle». Appen bruker **veksle**, fordi det forklarer hva som skjer. [5]
+
+```
+  1302
+-  457
+------
+=  845
+```
+
+1. 2 − 7 går ikke. Det er ingen tiere, så vi veksler 1 hundrer til 10 tiere.
+2. Så veksler vi 1 tier til 10 enere. Nå har vi 12 enere: 12 − 7 = 5.
+3. 9 tiere − 5 tiere = 4 tiere.
+4. 2 − 4 går ikke, så vi veksler tusenen til 10 hundrere: 12 hundrere − 4 hundrere = 8 hundrere.
+
+**Typisk feil:** 1155. Eleven tok minste siffer fra største på hver plass i stedet for å veksle.
+
+### Gange
+Tallene står ved siden av hverandre, og delsvarene skrives under streken. [5]
+
+```
+134 · 26
+--------
+     804
+    268
+--------
+=   3484
+```
+
+1. 6 · 134 = 804.
+2. 2 tiere · 134 = 268 tiere. Derfor rykker vi én plass mot venstre.
+3. Legg sammen: 804 + 2680 = 3484.
+
+**Typisk feil:** 1072. Eleven glemte å rykke andre rad mot venstre.
+
+### Dele
+Svaret står til høyre for likhetstegnet, og utregningen går nedover til venstre. [5]
+
+```
+1476 : 6 = 246
+12
+--
+ 27
+ 24
+ --
+  36
+  36
+  --
+   0
+```
+
+1. 6 går ikke opp i 1, så vi tar med neste siffer. 14 : 6 = 2, og 2 · 6 = 12. Rest 2.
+2. Trekk ned 7. 27 : 6 = 4, og 4 · 6 = 24. Rest 3.
+3. Trekk ned 6. 36 : 6 = 6. Rest 0.
+
+Går det ikke opp, skriver vi «med rest», eller setter komma og deler videre med tideler. Eksempel: 75 : 6 = 12 med rest 3, eller 12,5.
+
+### Gange med desimaltall
+1. Gjør et overslag.
+2. Gang som om kommaene ikke var der.
+3. Svaret får like mange desimaler som faktorene har til sammen. [5]
+
+1,2 · 0,35: 12 · 35 = 420. Tre desimaler gir 0,420 = 0,42.
+
+## 4. Hoderegning
+
+Hintet foreslår den strategien som passer tallene. [3][4]
+
+| Strategi | Eksempel |
+|---|---|
+| Tiervenner | 8 + 5 = 8 + 2 + 3 = 13 |
+| Nesten dobbelt | 8 + 9 = 8 + 8 + 1 = 17 |
+| Rund av og juster | 46 + 29 = 46 + 30 − 1 = 75 |
+| Tell oppover på tallinja | 403 − 296: 4 opp til 300, så 103 til. Svar 107 |
+| Endre begge tallene likt | 164 − 98 = 166 − 100 = 66 |
+| Del opp en faktor | 6 · 14 = 6 · 10 + 6 · 4 = 84 |
+| Gå via et rundt tall | 5 · 39 = 5 · 40 − 5 = 195 |
+| Halver flere ganger | 92 : 4: 92 : 2 = 46, 46 : 2 = 23 |
+| Del opp det som skal deles | 96 : 6 = 60 : 6 + 36 : 6 = 10 + 6 = 16 |
+
+## 5. Regnerekkefølge
+
+1. Parenteser
+2. Potenser
+3. Gange og dele, fra venstre mot høyre
+4. Pluss og minus, fra venstre mot høyre [7][8]
+
+4 + 3 · (7 − 5)² = 4 + 3 · 2² = 4 + 3 · 4 = 4 + 12 = 16
+
+**Typisk feil:** 2 + 3 · 4 = 20. Eleven regnet fra venstre. Riktig er 2 + 12 = 14.
+
+### Negative tall [5]
+- Minus et negativt tall blir pluss: 5 − (−3) = 5 + 3 = 8
+- Ulike fortegn i gange og deling gir negativt svar: −6 · 4 = −24
+- To negative gir positivt svar: −12 : (−3) = 4
+
+## 6. Primtall og brøk
+
+**Primtallsfaktorisering:** Del på primtall til bare primtall er igjen. [5]
+60 = 2 · 30 = 2 · 2 · 15 = 2 · 2 · 3 · 5 = 2² · 3 · 5
+
+**Pluss og minus:** Finn fellesnevneren, utvid brøkene, regn med tellerne og behold nevneren. [5]
+1/4 + 1/6 = 3/12 + 2/12 = 5/12
+**Typisk feil:** 2/10. Eleven la sammen nevnerne også.
+
+**Gange:** Teller gange teller, nevner gange nevner. Forkort til slutt. [5]
+2/3 · 9/10 = 18/30 = 3/5
+
+**Dele:** Snu den andre brøken og gang. [5]
+3/4 : 1/8 = 3/4 · 8/1 = 24/4 = 6
+**Typisk feil:** 3/32. Eleven glemte å snu den andre brøken.
+
+I appen vises brøker alltid med vannrett brøkstrek.
+
+## 7. Prosent
+
+Prosent betyr hundredel, og det er alltid prosent **av** noe. [5][9]
+
+**Finne prosenten av et tall:** 15 % av 240 kr
+15/100 · 240 kr = 0,15 · 240 kr = 36 kr
+
+**Avslag, to måter:** 15 % avslag på 240 kr
+- 240 kr − 36 kr = 204 kr
+- 100 % − 15 % = 85 %, og 0,85 · 240 kr = 204 kr
+
+**Hvor mange prosent:** 36 av 240
+36 : 240 = 0,15 = 15 %
+
+**I hodet:** 10 % er 24, 5 % er halvparten, 12. Til sammen 36. ⚠️ (vårt valg)
+
+**Typisk feil:** Gammel pris var ukjent, og eleven tok prosenten av den nye prisen. Hint: «Hvilken pris er 100 %?»
+
+Ordet «prosentfaktor» er hentet fra stoff for videregående. Hintene skriver derfor 15/100 først og bruker 0,15 etterpå. «Vekstfaktor» brukes ikke.
+
+## 8. Potenser og kvadratrøtter
+
+- 4³ betyr 4 · 4 · 4 = 64. Her er 4 grunntallet og 3 eksponenten.
+- Samme grunntall i gange: legg sammen eksponentene. 2³ · 2⁴ = 2⁷
+- Samme grunntall i deling: trekk fra. 5⁶ : 5⁴ = 5² = 25
+- √144 = 12, fordi 12 · 12 = 144 og 12 er positivt. [5]
+
+**Typiske feil:**
+- 4³ = 12. Eleven ganget grunntallet med eksponenten.
+- √36 = 18. Eleven delte på 2.
+- √(9 + 16) = 3 + 4 = 7. Vi må regne ut summen først: √25 = 5.
+
+## 9. Likninger og ulikheter
+
+### Likninger
+**Hovedregel: gjør det samme på begge sider.** Appen sier ikke «flytt over og bytt fortegn». Både matematikk.org og NDLA forklarer det som samme operasjon på begge sider, og matematikk.org sier uttrykkelig at ingenting egentlig flyttes. [5][10]
+
+| Løsning | Forklaring |
+|---|---|
+| 3x + 5 = 20 | |
+| 3x + 5 − 5 = 20 − 5 | Vi trekker fra 5 på begge sider. |
+| 3x = 15 | Vi trekker sammen. |
+| 3x/3 = 15/3 | Vi deler på 3 på begge sider. |
+| x = 5 | |
+| 3 · 5 + 5 = 20 | Vi sjekker svaret. Det stemmer. |
+
+**Rekkefølge når likningen er større:** løs opp parenteser, gang alle ledd med fellesnevneren, samle x på den ene siden og tall på den andre, trekk sammen, del på tallet foran x. [10]
+
+5x − 4 = 2x + 8 gir 3x = 12 og x = 4. Sjekk: 16 = 16.
+
+**Typisk feil:** 3x = 25. Eleven la til 5 på høyre side i stedet for å trekke fra.
+
+### Ulikheter
+Vi gjør som i likninger, men **snur tegnet når vi ganger eller deler med et negativt tall**. [13]
+
+5 − 2x < 11 gir −2x < 6 og x > −3. Sjekk med x = 0: 5 < 11 stemmer.
+
+**Typisk feil:** x < −3. Eleven glemte å snu tegnet.
+
+## 10. Tallrekker
+
+Knyttes til læreplanmålet om mønster. Hintet går i denne rekkefølgen [1]:
+1. Hva skjer fra ett tall til det neste?
+2. Er forskjellen lik hver gang, eller følger den et eget mønster?
+3. Kan du lage en regel for tall nummer n?
+
+2, 6, 12, 20, ? Forskjellene er 4, 6 og 8, så neste er 10 og svaret er 30. Regel: n · (n + 1).
+
+## 11. Norsk
+
+### Stavelser
+Hver stavelse har en kjerne, vanligvis en vokal. En diftong teller som én: *hai* har én stavelse, *grisene* har tre. [14]
+
+**Valg for appen:** Vi spør bare **hvor mange** stavelser ordet har, ikke hvor det skal deles. Store norske leksikon viser at grensen mellom stavelser ofte kan settes flere steder.
+
+### Ett ord eller to
+**Hint:** Si ordet høyt. Er trykket bare på første del, skrives det i ett ord. Er det trykk på begge, er det to ord. [15][16]
+- *småkaker* (en type kaker) og *små kaker* (kaker som er små)
+
+| To ord | Ett ord |
+|---|---|
+| i dag, i morgen, til stede, etter hvert, for øvrig | altfor (i for høy grad), overalt (alle steder), ifølge (det noen sier) |
+
+Kilder: [15], og [17] for *i morgen*.
+
+- Noen uttrykk finnes i begge former med ulik betydning, for eksempel *overalt* og *over alt*. De må alltid stå i en hel setning.
+- Tas ikke med, fordi begge former er tillatt: *i stedet for / istedenfor* og *visst nok / visstnok*. [15]
+
+### Og eller å
+*Å* står bare foran verb i infinitiv. **Hint: prøv fortid.** [18]
+- «Hun sitter **og** leser» blir «Hun satt og leste». Begge verbene endrer seg, altså *og*.
+- «Jeg liker **å** lese» blir «Jeg likte å lese». *Lese* endrer seg ikke, altså *å*.
+
+### Enkel eller dobbel konsonant
+Lang vokal får én konsonant, kort vokal får to: *tak* og *takk*, *mat* og *matt*. [19]
+- Vanlige unntak: *skal, vil, kan*. [20]
+- ⚠️ Enkel m til slutt i ord som *rom* og *hjem*, men *rommet*. Regelen er kjent, men vi har ikke funnet en god kilde for bokmål. Slå opp hvert ord.
+
+### Kj, sj og skj
+| Lyd | Skrives |
+|---|---|
+| kj-lyden | kj: *kjole, kjøtt*. k foran i og y: *kino, kyss* |
+| sj-lyden | sj: *sjef, sjokolade*. skj: *skjorte, skjule*. sk foran i og y: *ski, skyte* |
+
+[21] ⚠️ Vi mangler kilde for *tj*, så det er ikke med ennå.
+
+### En, ei eller et ⚠️
+Hunkjønnsord kan i bokmål vanligvis ha både *en* og *ei*. Appen må derfor godta begge der, eller bare spørre om *et* mot *en/ei*. Kjønnet hentes fra Bokmålsordboka for hvert ord.
+
+## 12. Måneder, alfabet og sudoku ⚠️ (vårt valg)
+
+- **Måneder:** Hint viser månedene i en sirkel, slik at januar kommer etter desember. Små forbokstaver: *januar*.
+- **Alfabet:** 29 bokstaver, der de siste er æ, ø, å i den rekkefølgen. Hint viser et utsnitt av alfabetet.
+- **Sudoku:** Hint peker først på en rad, kolonne eller boks, så på ruta, og til slutt på tallet og grunnen.
+
+## 13. Hva læreplanen sier
+
+Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
+
+| Tema | Trinn i MAT01-06 | I appen |
+|---|---|---|
+| Potenser og kvadratrøtter | 8. | Ja |
+| Strategier for hoderegning og skriftlig regning | 8. | Ja |
+| Primtallsfaktorisering brukt i brøkregning | 8. | Ja |
+| Mønster | 8. | Ja, som tallrekker |
+| Likninger | 7. og 8. | Ja |
+| Ulikheter | 7. og 8. | Ja |
+| Prosent, negative tall, regnerekkefølge | 7. | Ja, som repetisjon |
+| Sammensatte enheter (km/t) | Ikke mål på 8. trinn | Nei |
+| Funksjoner | 8. | Ikke i versjon 1 |
+| Algoritmer og programmering | 8. | Ikke i versjon 1 |
+
+## 14. Det vi ikke har sjekket
+
+- Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
+- Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
+- En lærer på ungdomstrinnet bør lese gjennom hintene før appen slippes.
+
+## Kilder
+
+Lest 28. desember 2026.
+
+1. Udir, kompetansemål etter 8. trinn: https://www.udir.no/lk20/mat01-06/kompetansemaal-og-vurdering/kv1027 (5.–7. trinn: kv1024, kv1025, kv1026)
+2. Udir, gyldighet for MAT01-06: https://www.udir.no/lk20/mat01-06/gyldighet-og-innfoering
+3. Matematikksenteret, Svingen (2021), Barns utvikling av regnestrategier: https://www.matematikksenteret.no/sites/default/files/2022-11/Barns%20utvikling%20av%20regnestrategier.pdf
+4. Matematikksenteret, Valenta (2016), Tallforståelse – beregning: https://www.matematikksenteret.no/sites/default/files/2023-04/tallforst%C3%A5else2.pdf
+5. matematikk.org:
+   - Addisjon: https://www.matematikk.org/artikkel.html?tid=154310&within_tid=154309
+   - Subtraksjon: https://www.matematikk.org/artikkel.html?tid=154311&within_tid=154309
+   - Multiplikasjon: https://www.matematikk.org/artikkel.html?tid=154313&within_tid=154309
+   - Divisjon: https://www.matematikk.org/artikkel.html?tid=154315
+   - Desimaltall: https://www.matematikk.org/artikkel.html?tid=154314&within_tid=154309
+   - Negative tall: https://www.matematikk.org/artikkel.html?tid=154317&within_tid=154309
+   - Primtall: https://www.matematikk.org/artikkel.html?tid=154318&within_tid=154309
+   - Brøk, pluss og minus: https://www.matematikk.org/artikkel.html?tid=125849&within_tid=125845
+   - Brøk, gange: https://www.matematikk.org/artikkel.html?tid=125846&within_tid=125845
+   - Brøk, dele: https://www.matematikk.org/artikkel.html?tid=125847&within_tid=125845
+   - Prosent: https://www.matematikk.org/artikkel.html?tid=154300&within_tid=154299 og https://www.matematikk.org/artikkel.html?tid=154301&within_tid=154299
+   - Potenser: https://www.matematikk.org/artikkel.html?tid=154288&within_tid=154286
+   - Kvadratrøtter: https://www.matematikk.org/artikkel.html?tid=154296&within_tid=154286 og https://www.matematikk.org/artikkel.html?tid=155136&within_tid=155128
+   - Likninger: https://www.matematikk.org/oss.html?tid=88985 og https://www.matematikk.org/artikkel.html?tid=154271
+6. Språkrådet, Tall, tid og dato: https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/
+7. NDLA, Regnerekkefølge: https://ndla.no/nb/r/matematikk-1p/regnerekkefolge/f789b5a1ad
+8. matematikk.org, Regnerekkefølge: https://www.matematikk.org/oss.html?tid=89728
+9. NDLA, Prosent og prosentfaktor: https://ndla.no/nb/r/matematikk-1p/prosent-og-prosentfaktor-promille/c1beab8382
+10. NDLA, Likninger løst ved regning: https://ndla.no/nb/r/matematikk-1p/likninger-likninger-lost-ved-regning/0f1161d4d0
+11. Språkrådet, Mellomrom: https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/mellomrom/
+12. Språkrådet, Prosenttegn og mellomrom: https://sprakradet.no/spraksporsmal-og-svar/prosentteikn-og-mellomrom/
+13. NDLA, Lineære ulikheter: https://ndla.no/r/matematikk-2p/lineare-ulikheter/ef46d54696
+14. Store norske leksikon, Stavelse: https://snl.no/stavelse
+15. Språkrådet, Ett eller flere ord: https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/eitt-eller-fleire-ord/
+16. NDLA, Sær skrivings feil: https://ndla.no/r/norsk-pb/sar-skrivings-feil/2563bee266
+17. Bokmålsordboka, morgen: https://ordbokene.no/nob/bm/morgen
+18. Språkrådet, Å eller og: https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/a-eller-og/
+19. NDLA, Lang eller kort vokal: https://ndla.no/nb/r/norsk-kort-botid-yf/lang-eller-kort-vokal/535f118a3d
+20. NDLA, Typiske feil i innlærertekster: https://ndla.no/nb/r/norsk-kort-botid-yf/typiske-feil-i-innlarertekster/bd41cf3758
+21. NDLA, Sj- og kj-lyden: https://ndla.no/nb/r/norsk-kort-botid-yf/sj--og-kj-lyden/0b9823b226

@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Topplue" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bakgrunn</item>
+    </style>
+</resources>
