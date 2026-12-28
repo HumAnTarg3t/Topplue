@@ -420,6 +420,26 @@ Hunkjønnsord kan i bokmål vanligvis ha både *en* og *ei*. Appen spør derfor 
 
 Ord med flere kjønn og ulik betydning er ikke med, som *et egg* (mat) og *en egg* (på en kniv).
 
+### Nye ord og slang
+Slang er uformelle ord som ofte viser at man hører til i en gruppe. Den blir til på tre måter: gamle ord får ny betydning, gamle ord får ny form, eller ord lånes fra andre språk, mest engelsk. Slang varer ofte kort, men noe blir vanlig språk. *Gøy* var slang på 1950-tallet. [42]
+
+**Hva som har skjedd siden 2010,** slik vi ser det i kåringene av årets ord [43][44] og i Bokmålsordboka [25]:
+
+| Utvikling | Eksempler |
+|---|---|
+| Nett og telefon har gitt mange av de nye ordene | *nettbrett* (2010), *strømmetjeneste* (2012), *emoji* og *viral* (2014), *KI-generert* (2023) |
+| Krisene får egne ord | *koronaen* (2020), *krympflasjon* (2022), *beredskapsvenn* (2024) |
+| Vi setter sammen norske ord selv | *flyskam, nettvett, skjermtid* |
+| Engelske lån får norsk skrivemåte eller et norsk ord ved siden av | *podkast, skrolle*, og *emneknagg* for *hashtag* |
+| Gamle ord får ny betydning | *strømme, viral, klein* |
+
+**Valg for appen:**
+- Bare ord som har festet seg, er med. De står i Bokmålsordboka, med to unntak: *krympflasjon* (årets ord i 2022) og *serr* (Store norske leksikon). [42][43]
+- *Cringe* og *chille* sto ikke i Bokmålsordboka da vi sjekket, og er ikke med.
+- Vi spør hva ordet betyr. Slang brukes aldri i oppgavene om skrivemåte.
+- Hint 1 viser ordet i en setning. Hint 2 forteller hvordan ordet ble til.
+- Ord fra multietnolekt, den stilen som også kalles «kebabnorsk», er ikke med. De viser tilhørighet i en gruppe [45], og det vil vi ikke gjøre narr av.
+
 ### Slik er ordene kontrollert
 Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt hvis ordlista endres.
 
@@ -430,6 +450,7 @@ Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt h
 | Antall stavelser, i alle dialektområdene | NB Uttale |
 | Lang eller kort vokal, kj-lyd eller sj-lyd | NB Uttale |
 | Kjønn og bestemt form | Norsk ordbank |
+| At nye ord har festet seg, og hva de betyr | Bokmålsordboka [25] |
 
 *I så fall* og *så klart* er ikke egne oppslag i Bokmålsordboka. De er hentet fra lista til Språkrådet. [15]
 
@@ -481,7 +502,45 @@ Hintene velger den enkleste metoden som virker på brettet slik det er nå. ⚠�
 
 **Tegningene** er regnet ut fra faste mål på kroppen. Egne tester ser at armer og bein er like lange i begge stillingene, at knærne bøyes riktig vei, og at føttene står på gulvet.
 
-## 14. Hva læreplanen sier
+## 14. Engelsk
+
+Læreplanen i engelsk (ENG01-06) vil at elevene skal bruke enkle regler for rettskriving etter 4. trinn, og regler for rettskriving og ordbøying etter 7. og 10. trinn. Vi fant ikke noe krav om britisk eller amerikansk skrivemåte. [36] Derfor er alle ord som skal skrives, like begge steder.
+
+### Flertall
+| Ordet slutter på | Flertall | Eksempel |
+|---|---|---|
+| De fleste ord | s | *book, books* |
+| s, x, ch, sh | es | *box, boxes* |
+| konsonant og y | y blir til ies | *city, cities* |
+| vokal og y | s | *day, days* |
+| Noen ord på f og fe | ves | *knife, knives* |
+| Noen ord på o | es | *potato, potatoes*, men *photo, photos* |
+
+[37][38] Uregelrette ord er delt i tre grupper: ny vokal (*foot, feet*), egen form (*child, children*) og samme form (*sheep, sheep*). [37]
+
+Både *people* og *persons* godtas, og både *salmon* og *salmons*. *Bus* er ikke med, fordi flertall kan skrives på to måter.
+
+### A eller an
+Det er **lyden** som avgjør, ikke bokstaven: *an hour* og *a university*. [39] **Hint:** Hvilken lyd hører du først når du sier ordet?
+
+### Verb i fortid
+Bare uregelrette verb er med. [40] Vi fant ingen god norsk kilde for hvordan vi staver regelrette verb med *ed*. Er formen brukt etter *have* skrevet i stedet, sier appen fra om det.
+
+### Ord som ligner på norske ord
+*Chef* er en kokk, og *sjef* heter *boss*. Appen forklarer begge deler. ⚠️ Utvalget er vårt eget.
+
+### Forklaring på stavefeil ⚠️ (vårt valg)
+Mangler én bokstav, er én for mye, er én feil eller har to byttet plass, sier appen hvilken. Er det flere feil, viser den bare riktig svar.
+
+### Slik er ordene kontrollert
+| Hva | Kilde |
+|---|---|
+| At ordene er riktig skrevet | Britisk og amerikansk ordliste (pakkene wbritish og wamerican) |
+| Oversettelser, flertall og verbformer | Engelsk Wiktionary [41] |
+
+Åtte oversettelser er vurdert for hånd, fordi Wiktionary mangler ordet eller har det under en annen form. De står i skriptet.
+
+## 15. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -498,7 +557,7 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Funksjoner | 8. | Ikke i versjon 1 |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 15. Det vi ikke har sjekket
+## 16. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
@@ -559,3 +618,13 @@ Lest 28. desember 2026.
 33. NHI, Eksempler på balanseøvelser: https://nhi.no/trening/aktivitet-og-helse/treningsrad-for-eldre/balansetrening-for-eldre/eksempler-pa-balanseovelser og https://nhi.no/trening/aktivitet-og-helse/ulike-typer-trening/balansetrening/balanseovelser
 34. NHI, Utfall: https://nhi.no/trening/treningsovelser/hoftesete/utfall-korte-steg
 35. START-øvelser, generelt program for bena (2023): https://a.storyblok.com/f/104917/x/54f3ac5f4d/start-generelt-bein-program.pdf
+36. Udir, ENG01-06, kompetansemål etter 4., 7. og 10. trinn: https://www.udir.no/lk20/eng01-06/kompetansemaal-og-vurdering/kv1031 (7. trinn: kv1032, 10. trinn: kv1033)
+37. NDLA, Nouns: https://ndla.no/r/engelsk-sf/nouns/caa9f7306b og https://ndla.no/r/engelsk-sf/countable-vs-uncountable-nouns/12840af1a1/8204
+38. British Council, Count nouns: https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/count-nouns
+39. NDLA, A/an and the: https://ndla.no/r/engelsk-sf/aan-and-the-indefinite-and-definite-articles/df68c5d8e6/7904
+40. British Council, Past simple: https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/past-simple
+41. Engelsk Wiktionary, oppslag for hvert ord: https://en.wiktionary.org/
+42. Store norske leksikon, Slang: https://snl.no/slang
+43. Wikipedia, Årets ord: https://no.wikipedia.org/wiki/%C3%85rets_ord
+44. Språkrådet, Omtaler av årets ord 2025: https://sprakradet.no/wp-content/uploads/Arets-ord-2025-omtaler.pdf
+45. Store norske leksikon, Multietnolekt: https://snl.no/multietnolekt

@@ -106,7 +106,7 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
         when {
             // Minus kan trykkes når som helst, og et trykk til tar det bort.
             tegn == MINUS -> if (gammel.startsWith(MINUS)) gammel.drop(1) else "$MINUS$gammel"
-            gammel.length >= (if (tegn.isLetter()) MAKS_BOKSTAVER else MAKS_TEGN) -> gammel
+            gammel.length >= (if (runde?.oppgave?.form is Svarform.Tekst) MAKS_BOKSTAVER else MAKS_TEGN) -> gammel
             tegn == '/' && (gammel.isEmpty() || '/' in gammel) -> gammel
             tegn == ',' && ',' in gammel -> gammel
             tegn == ',' && gammel.isEmpty() -> "0,"
