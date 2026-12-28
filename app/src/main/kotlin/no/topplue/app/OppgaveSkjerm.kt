@@ -50,6 +50,7 @@ import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
+import no.topplue.oppgaver.kilder
 import no.topplue.oppgaver.oppgavetype
 
 @Composable
@@ -274,6 +275,7 @@ private fun Tilbakemelding(runde: Runde, inndata: String) {
     } else {
         TextButton({ visUtregning = true }) { Text(if (oppgave.form is Svarform.Tall && egen == null) "Vis utregningen" else "Vis løsningen") }
     }
+    Kildeboks("Sjekk selv", oppgave.kilder)
 }
 
 @Composable

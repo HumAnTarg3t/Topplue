@@ -1,0 +1,185 @@
+package no.topplue.oppgaver
+
+import java.net.URLDecoder
+import java.net.URLEncoder
+
+/**
+ * En side der brukeren kan sjekke svaret eller lese om metoden. Etter kolon i [navn] står ord som også står på siden,
+ * for `verktoy/kontroller_lenker.py` bruker dem til å se at lenken fortsatt fører til riktig side.
+ */
+data class Kilde(val navn: String, val adresse: String) {
+    /** Adressen slik den er lettest å lese og skrive av: «ordbokene.no/nob/bm/blåbær». */
+    val lesbarAdresse: String get() = URLDecoder.decode(adresse.removePrefix("https://").replace("%20", "%2520"), "UTF-8")
+}
+
+// Ordbøkene. Oppgaver om ett ord lenker rett til ordet.
+
+private val BOKMAALSORDBOKA = Kilde("Bokmålsordboka", "https://ordbokene.no/")
+private val WIKTIONARY = Kilde("Wiktionary (på engelsk)", "https://en.wiktionary.org/")
+
+/** Disse står ikke som egne oppslag i Bokmålsordboka. Da må de andre kildene til oppgavetypen holde. */
+internal val UTEN_OPPSLAG = setOf("bursdagskake", "husnøkkel", "i så fall", "så klart", "krympflasjon", "serr")
+
+internal fun bokmaalsordboka(ord: String): Kilde? =
+    if (ord in UTEN_OPPSLAG) null else Kilde("Bokmålsordboka: $ord", "https://ordbokene.no/nob/bm/" + URLEncoder.encode(ord, "UTF-8").replace("+", "%20"))
+
+internal fun wiktionary(ord: String) = Kilde("Wiktionary: $ord", "https://en.wiktionary.org/wiki/$ord#English")
+
+// Sidene
+
+private fun matematikkOrg(navn: String, side: String) = Kilde("matematikk.org: $navn", "https://www.matematikk.org/$side")
+private fun matematikksenteret(navn: String, side: String) = Kilde("Matematikksenteret: $navn", "https://www.matematikksenteret.no/sites/default/files/$side")
+private fun ndla(navn: String, side: String) = Kilde("NDLA: $navn", "https://ndla.no/$side")
+private fun snl(navn: String, side: String) = Kilde("Store norske leksikon: $navn", "https://snl.no/$side")
+private fun spraakraadet(navn: String, side: String) = Kilde("Språkrådet: $navn", "https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/$side/")
+private fun britishCouncil(navn: String, side: String) = Kilde("British Council: $navn", "https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/$side")
+
+private val REGNESTRATEGIER = matematikksenteret("Barns utvikling av regnestrategier", "2022-11/Barns%20utvikling%20av%20regnestrategier.pdf")
+private val TALLFORSTAAELSE = matematikksenteret("Tallforståelse – beregning", "2023-04/tallforst%C3%A5else2.pdf")
+private val DESIMALTALL = matematikkOrg("Addisjon og subtraksjon av desimaltall", "artikkel.html?tid=154312&within_tid=154309")
+private val BROK_PLUSS_MINUS = matematikkOrg("Addisjon og subtraksjon med brøk", "artikkel.html?tid=125849&within_tid=125845")
+private val POTENSREGLER = matematikkOrg("Oppsummering av regneregler for potenser", "artikkel.html?tid=154288&within_tid=154286")
+private val LIKNING = matematikkOrg("Løs en førstegradslikning", "artikkel.html?tid=154271")
+private val LIKNING_NDLA = ndla("Likninger løst ved regning", "nb/r/matematikk-1p/likninger-likninger-lost-ved-regning/0f1161d4d0")
+private val PROSENTREGNING = snl("Prosentregning", "prosentregning")
+private val ARITMETISK_REKKE = snl("Aritmetisk rekke", "aritmetisk_rekke")
+private val ETT_ELLER_FLERE_ORD = spraakraadet("Eitt eller fleire ord", "eitt-eller-fleire-ord")
+private val SUBSTANTIV = ndla("Nouns", "r/engelsk-sf/nouns/caa9f7306b")
+private val TELLELIGE = britishCouncil("Count nouns", "count-nouns")
+private val MAANED = snl("Måned", "m%C3%A5ned")
+private val NORSK_ALFABET = snl("Norsk alfabet", "norsk_alfabet")
+
+/** Etter [Oppgavetype.id]. En type som mangler her, stopper testene. */
+private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
+    "negativeTall" to listOf(matematikkOrg("Regning med negative tall", "artikkel.html?tid=154317&within_tid=154309")),
+    "regnerekkefolge" to listOf(
+        matematikkOrg("Regnerekkefølge", "oss.html?tid=89728"),
+        ndla("Regnerekkefølge", "nb/r/matematikk-1p/regnerekkefolge/f789b5a1ad"),
+    ),
+    "prosentAvTall" to listOf(
+        matematikkOrg("Regneregler for prosent", "artikkel.html?tid=154300&within_tid=154299"),
+        ndla("Prosent og prosentfaktor", "nb/r/matematikk-1p/prosent-og-prosentfaktor-promille/c1beab8382"),
+    ),
+    "brokLikNevner" to listOf(BROK_PLUSS_MINUS),
+    "plussSkriftlig" to listOf(matematikkOrg("Addisjon", "artikkel.html?tid=154310&within_tid=154309")),
+    "minusSkriftlig" to listOf(matematikkOrg("Subtraksjon", "artikkel.html?tid=154311&within_tid=154309")),
+    "brokUlikNevner" to listOf(BROK_PLUSS_MINUS, matematikkOrg("Forkorte og utvide brøk", "artikkel.html?tid=125848&within_tid=125845")),
+    "brokGange" to listOf(matematikkOrg("Multiplikasjon med brøk", "artikkel.html?tid=125846&within_tid=125845")),
+    "brokDele" to listOf(matematikkOrg("Divisjon med brøk", "artikkel.html?tid=125847&within_tid=125845")),
+    "primtall" to listOf(matematikkOrg("Primtall og faktorisering", "artikkel.html?tid=154318&within_tid=154309")),
+    "potens" to listOf(matematikkOrg("Potenser", "side.html?tid=154286")),
+    "kvadratrot" to listOf(matematikkOrg("Kvadratrøtter", "artikkel.html?tid=154296&within_tid=154286")),
+    "likningEnSide" to listOf(LIKNING, LIKNING_NDLA),
+    "avslag" to listOf(matematikkOrg("Regneregler for prosent", "artikkel.html?tid=154300&within_tid=154299"), PROSENTREGNING),
+    "gangeSkriftlig" to listOf(matematikkOrg("Multiplikasjon", "artikkel.html?tid=154313&within_tid=154309")),
+    "likningBeggeSider" to listOf(LIKNING, LIKNING_NDLA),
+    "likningMedBrok" to listOf(LIKNING_NDLA),
+    "ulikhet" to listOf(ndla("Lineære ulikheter", "r/matematikk-2p/lineare-ulikheter/ef46d54696")),
+    "potensregel" to listOf(POTENSREGLER),
+    "gammelPris" to listOf(matematikkOrg("Prosent av hva da?", "artikkel.html?tid=154301&within_tid=154299"), PROSENTREGNING),
+    "deleSkriftlig" to listOf(matematikkOrg("Divisjon", "artikkel.html?tid=154315")),
+
+    "plussTil100" to listOf(REGNESTRATEGIER, TALLFORSTAAELSE),
+    "minusTil100" to listOf(REGNESTRATEGIER, TALLFORSTAAELSE),
+    "gangetabellen" to listOf(REGNESTRATEGIER),
+    "plussTresifret" to listOf(TALLFORSTAAELSE),
+    "minusTresifret" to listOf(TALLFORSTAAELSE),
+    "gangeTosifret" to listOf(TALLFORSTAAELSE),
+    "deling" to listOf(TALLFORSTAAELSE, REGNESTRATEGIER),
+    "plussDesimaltall" to listOf(DESIMALTALL),
+    "minusDesimaltall" to listOf(DESIMALTALL),
+    "gangeNaerHundre" to listOf(TALLFORSTAAELSE),
+    "delAvTall" to listOf(TALLFORSTAAELSE),
+
+    "fastHoppOpp" to listOf(ARITMETISK_REKKE),
+    "fastHoppNed" to listOf(ARITMETISK_REKKE),
+    "voksendeHopp" to listOf(snl("Figurtall", "figurtall")),
+    "dobling" to listOf(snl("Geometrisk rekke", "geometrisk_rekke")),
+    "kvadrattall" to listOf(snl("Kvadrattall", "kvadrattall")),
+    "toRegler" to listOf(matematikksenteret("Mønster, sammenhenger og argumentasjon", "2022-04/M%C3%B8nster%20sammenheng%20argumentasjon.pdf")),
+
+    "stavelser" to listOf(snl("Stavelse", "stavelse")),
+    "enkelEllerDobbel" to listOf(BOKMAALSORDBOKA, ndla("Lang eller kort vokal", "nb/r/norsk-kort-botid-yf/lang-eller-kort-vokal/535f118a3d")),
+    "ettEllerToOrd" to listOf(BOKMAALSORDBOKA, ETT_ELLER_FLERE_ORD),
+    "kjEllerSj" to listOf(BOKMAALSORDBOKA, ndla("Sj- og kj-lyden", "nb/r/norsk-kort-botid-yf/sj--og-kj-lyden/0b9823b226")),
+    "etEllerEn" to listOf(BOKMAALSORDBOKA),
+    "ogEllerAa" to listOf(spraakraadet("Å eller og", "a-eller-og")),
+    "toBetydninger" to listOf(BOKMAALSORDBOKA, ETT_ELLER_FLERE_ORD),
+    "nyeOrd" to listOf(BOKMAALSORDBOKA, snl("Slang", "slang"), Kilde("Wikipedia: Årets ord", "https://no.wikipedia.org/wiki/%C3%85rets_ord")),
+
+    "oversettTilEngelsk" to listOf(WIKTIONARY),
+    "oversettTilNorsk" to listOf(WIKTIONARY),
+    "engelskStaving" to listOf(WIKTIONARY),
+    "engelskFlertall" to listOf(WIKTIONARY, SUBSTANTIV, TELLELIGE),
+    "aEllerAn" to listOf(WIKTIONARY, ndla("The Indefinite Articles: A/An", "r/engelsk-sf/aan-and-the-indefinite-and-definite-articles/df68c5d8e6/7904")),
+    "engelskUregelrett" to listOf(WIKTIONARY, SUBSTANTIV, TELLELIGE),
+    "engelskFortid" to listOf(WIKTIONARY, britishCouncil("Past simple", "past-simple"), britishCouncil("Irregular verbs", "irregular-verbs")),
+    "falskeVenner" to listOf(WIKTIONARY),
+
+    "rettEtter" to listOf(MAANED),
+    "rettFoer" to listOf(MAANED),
+    "framoverSammeAar" to listOf(MAANED),
+    "bakover" to listOf(MAANED),
+    "framoverForbiNyttaar" to listOf(MAANED),
+
+    "bokstavEtter" to listOf(NORSK_ALFABET),
+    "bokstavFoer" to listOf(NORSK_ALFABET),
+    "bokstavFlereFram" to listOf(NORSK_ALFABET),
+    "sorterTreOrd" to listOf(NORSK_ALFABET),
+    "bokstavFlereTilbake" to listOf(NORSK_ALFABET),
+    "sorterMedNorskeBokstaver" to listOf(NORSK_ALFABET),
+)
+
+val Oppgavetype.kilder: List<Kilde> get() = PER_TYPE.getValue(id)
+
+/** Oppslaget på ordet først, og så sidene om metoden eller regelen. Forsiden til ordboka trengs bare når ordet ikke har et oppslag. */
+val Oppgave.kilder: List<Kilde>
+    get() = listOfNotNull(oppslag) + oppgavetype.kilder.filter { oppslag == null || !oppslag.adresse.startsWith(it.adresse) }
+
+val sudokukilder: List<Kilde> = listOf(
+    matematikkOrg("Sudoku: Tips og strategier", "sudoku/tips_0.html"),
+    matematikkOrg("Kolonne-, rad- og rektangelmetoden", "student/sudoku/tips_3.html"),
+)
+
+private val UNG_NO = Kilde("ung.no: Styrketrening hjemme", "https://www.ung.no/Trening-og-idrett/3695_Styrketrening_du_kan_gj%C3%B8re_hjemme.html")
+
+val Ovelsestype.kilder: List<Kilde>
+    get() = when (this) {
+        Ovelsestype.KNEBOY -> listOf(
+            UNG_NO,
+            Kilde("Bergen kommune: Gode styrkeøvelser du kan gjøre hjemme", "https://www.bergen.kommune.no/hvaskjer/tema/senior/bedre-helse/gode-styrkeovelser-du-kan-gjore-hjemme"),
+        )
+        Ovelsestype.ARMHEVINGER -> listOf(
+            Kilde("NHI: Armhevinger", "https://nhi.no/trening/aktivitet-og-helse/treningsrad-generelle/armhevinger-den-perfekte-ovelsen"),
+            UNG_NO,
+        )
+        Ovelsestype.TAAHEV -> listOf(Kilde("Helsenorge: Øvelser for å forebygge fall", "https://www.helsenorge.no/globalassets/dokumenter/ntnu_fallforebygging_1_2016-ny.pdf"))
+        Ovelsestype.UTFALL -> listOf(Kilde("NHI: Utfall, korte steg", "https://nhi.no/trening/treningsovelser/hoftesete/utfall-korte-steg"))
+        Ovelsestype.ETT_BEIN -> listOf(Kilde("NHI: Balansetrening", "https://nhi.no/trening/aktivitet-og-helse/ulike-typer-trening/balansetrening/balanseovelser"))
+    }
+
+/** Ordene er kontrollert mot disse. Lisensen til Norsk ordbank krever at vi nevner den. */
+private val ordlister = listOf(
+    Kilde("Språkbanken: Norsk ordbank – bokmål. Lisens: CC BY", "https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-110/"),
+    Kilde("Språkbanken: NB Uttale. Lisens: CC0", "https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-79/"),
+)
+
+/** Kildene til én del av appen. */
+data class Kildegruppe(val navn: String, val kilder: List<Kilde>)
+
+/** Alle kildene i appen, hver av dem én gang i gruppa. */
+val kildeliste: List<Kildegruppe> =
+    Kategori.entries.map { kategori -> Kildegruppe(kategori.navn, Oppgavetype.alle.filter { it.kategori == kategori }.flatMap { it.kilder }.distinct()) } +
+        Kildegruppe("Sudoku", sudokukilder) +
+        Kildegruppe("Bevegelse", Ovelsestype.entries.flatMap { it.kilder }.distinct()) +
+        Kildegruppe("Ordlister vi har kontrollert ordene mot", ordlister)
+
+/** Det vi har bestemt selv, og som kildene derfor ikke sier noe om. */
+val EGNE_VALG = listOf(
+    "Oppgavene, setningene og forklaringene. Vi har skrevet dem selv, etter reglene og metodene i kildene.",
+    "De tre hintene, og hvor mye hvert av dem viser.",
+    "Hva som er nivå 1, 2 og 3, og når appen foreslår et nytt nivå.",
+    "Når en oppgave du har bommet på, kommer tilbake.",
+    "Tallrekkene med to regler på skift.",
+    "Hvor mange ganger du gjør hver øvelse.",
+)

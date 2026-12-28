@@ -23,9 +23,10 @@ internal fun ordvalg(
     gale: List<KjentFeil>,
     losning: Losning,
     random: Random,
+    oppslag: Kilde? = null,
 ): Oppgave {
     val oppgave = flervalg(type, nivaa, sporsmal, svar, gale, losning, random, instruks = instruks)
-    return oppgave.copy(form = (oppgave.form as Svarform.Valg).copy(hermetegn = true))
+    return oppgave.copy(form = (oppgave.form as Svarform.Valg).copy(hermetegn = true), oppslag = oppslag)
 }
 
 // Stavelser
@@ -93,6 +94,7 @@ private fun enkelEllerDobbel(random: Random): Oppgave {
             linjer = listOf(Linje(riktig, regel)),
         ),
         random,
+        oppslag = bokmaalsordboka(riktig),
     )
 }
 
@@ -116,6 +118,7 @@ private fun sammensatt(rad: List<String>, random: Random): Oppgave {
             linjer = listOf(Linje("$foerste + $andre → $ord", "Trykket er bare på første del. Da skriver vi ett ord.")),
         ),
         random,
+        oppslag = bokmaalsordboka(ord),
     )
 }
 
@@ -132,6 +135,7 @@ private fun fastUttrykk(rad: List<String>, random: Random): Oppgave {
             linjer = listOf(Linje(riktig, "Skrives i $antall ord, på samme måte som $like.")),
         ),
         random,
+        oppslag = bokmaalsordboka(riktig),
     )
 }
 
@@ -185,6 +189,7 @@ private fun kjEllerSj(random: Random): Oppgave {
             linjer = listOf(Linje("$lyd foran $vokal → $riktig", regel)),
         ),
         random,
+        oppslag = bokmaalsordboka(riktig),
     )
 }
 
@@ -214,6 +219,7 @@ private fun etEllerEn(random: Random): Oppgave {
             linjer = listOf(Linje((if (ord in HANKJONN) "en" else svar) + " $ord → $bestemt", forklaring)),
         ),
         random,
+        oppslag = bokmaalsordboka(ord),
     )
 }
 
@@ -261,6 +267,7 @@ private fun toBetydninger(random: Random): Oppgave {
             linjer = listOf(Linje(ett, storForbokstav(betyrEtt) + "."), Linje(flere, storForbokstav(betyrFlere) + ".")),
         ),
         random,
+        oppslag = bokmaalsordboka(ett),
     )
 }
 
@@ -279,5 +286,6 @@ private fun nyeOrd(random: Random): Oppgave {
             linjer = listOf(Linje("$ord → $betyr", opphav)),
         ),
         random,
+        oppslag = bokmaalsordboka(ord),
     )
 }

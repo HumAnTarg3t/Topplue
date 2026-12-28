@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.Kategori
+import no.topplue.oppgaver.Kildegruppe
 import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Nivaa
 
@@ -56,6 +57,7 @@ fun HjemSkjerm(
     onBevegelse: () -> Unit,
     onStatistikk: () -> Unit,
     onPrestasjoner: () -> Unit,
+    onOmAppen: () -> Unit,
     nyeMerker: List<Merke>,
     onNysgjerrig: () -> Unit,
 ) = Menyside {
@@ -86,6 +88,7 @@ fun HjemSkjerm(
     Menyknapp("Bevegelse", "Fem korte øvelser uten utstyr", onBevegelse)
     Menyknapp("Statistikk", "Hva du har løst, og hva du bør øve på", onStatistikk)
     Menyknapp("Prestasjoner", "Merker du har fått, og merker du kan få", onPrestasjoner)
+    Menyknapp("Om appen", "Kildene våre, så du kan sjekke oss", onOmAppen)
 }
 
 /** Appikonet som rundt merke. Skjermleseren hopper over det, for navnet står ved siden av. */
@@ -108,6 +111,7 @@ fun NivaaSkjerm(
     merknad: String? = null,
     /** Nivået appen foreslår, når den vet nok. */
     forslag: Nivaa? = null,
+    lesMer: Kildegruppe? = null,
 ) {
     BackHandler(onBack = onTilbake)
     Menyside {
@@ -119,6 +123,7 @@ fun NivaaSkjerm(
         )
         Nivaa.entries.forEach { Menyknapp("Nivå ${it.nummer}", innhold(it) + if (it == forslag) ".\nPasser for deg nå" else "", { onStart(it) }) }
         merknad?.let { Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp)) }
+        lesMer?.let { Kildeboks(it.navn, it.kilder) }
     }
 }
 

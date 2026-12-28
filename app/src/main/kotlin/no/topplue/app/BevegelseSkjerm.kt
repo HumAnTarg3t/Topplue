@@ -59,6 +59,7 @@ import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.Punkt
 import no.topplue.oppgaver.Stilling
 import no.topplue.oppgaver.Tegning
+import no.topplue.oppgaver.kilder
 
 @Composable
 fun BevegelseSkjerm(ovelse: Ovelse, tittel: String, stoppregel: String, onSvar: (gjort: Boolean) -> Unit, onAvslutt: () -> Unit) {
@@ -155,6 +156,7 @@ private fun Forklaring(ovelse: Ovelse) {
                 colors = ButtonDefaults.filledTonalButtonColors(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer),
             ) { Text("Vis en lettere måte") }
         }
+        Kildeboks("Les mer om øvelsen", ovelse.type.kilder)
     }
 }
 

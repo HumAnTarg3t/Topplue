@@ -15,12 +15,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.LocalDate
+import no.topplue.oppgaver.Kildegruppe
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.STOPPREGEL
 import no.topplue.oppgaver.STOPPREGEL_KORT
 import no.topplue.oppgaver.Sudokustorrelse
 import no.topplue.oppgaver.bevegelse
+import no.topplue.oppgaver.sudokukilder
 
 class MainActivity : ComponentActivity() {
     private var idag by mutableStateOf(LocalDate.now())
@@ -48,6 +50,7 @@ private fun TopplueApp(
 ) {
     var visStatistikk by rememberSaveable { mutableStateOf(false) }
     var visPrestasjoner by rememberSaveable { mutableStateOf(false) }
+    var visOmAppen by rememberSaveable { mutableStateOf(false) }
     val historikk = lager.historikk
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val runde = modell.runde
@@ -66,6 +69,7 @@ private fun TopplueApp(
                 },
                 onStart = sudoku::start,
                 onTilbake = sudoku::tilForsiden,
+                lesMer = Kildegruppe("Les mer om sudoku", sudokukilder),
             )
             ovelser != null && ovelser.ferdig -> BevegelseFerdig(ovelser, lager.nyeMerker, onNyRunde = { bevegelse.start(ovelser.nivaa) }, onHjem = bevegelse::tilForsiden)
             ovelser != null -> BevegelseSkjerm(
@@ -85,6 +89,7 @@ private fun TopplueApp(
             )
             visStatistikk -> StatistikkSkjerm(historikk, idag, onTilbake = { visStatistikk = false })
             visPrestasjoner -> PrestasjonSkjerm(historikk, onTilbake = { visPrestasjoner = false })
+            visOmAppen -> OmAppenSkjerm(onTilbake = { visOmAppen = false })
             pause != null -> Pause(pause, onSvar = modell::svarPaaPause, onAvslutt = modell::avslutt)
             runde == null && modell.iOkt -> OktSkjerm(
                 historikk = historikk,
@@ -103,6 +108,7 @@ private fun TopplueApp(
                 onBevegelse = bevegelse::aapne,
                 onStatistikk = { visStatistikk = true },
                 onPrestasjoner = { visPrestasjoner = true },
+                onOmAppen = { visOmAppen = true },
                 nyeMerker = lager.nyeMerker,
                 onNysgjerrig = lager::nysgjerrig,
             )

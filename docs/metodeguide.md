@@ -1,6 +1,6 @@
 # Metodeguide for hint og forklaringer
 
-Alle hint, løsninger og feilmeldinger i appen skal følge denne guiden, slik at eleven møter samme metoder, tegn og ord som i norsk skole. Eksemplene er våre egne. Kildene står nederst, merket [1], [2] og så videre.
+Alle hint, løsninger og feilmeldinger i appen skal følge denne guiden, slik at eleven møter samme metoder, tegn og ord som i norsk skole. Eksemplene er våre egne. Kildene står nederst, merket [1], [2] og så videre. De som eleven ser i appen, står i `Kilder.kt`.
 
 **Merking:** ⚠️ betyr at punktet ikke er bekreftet i en kilde ennå, eller at det er vårt eget valg.
 
@@ -365,6 +365,14 @@ Knyttes til læreplanmålet om mønster. Hintet går i denne rekkefølgen [1]:
 
 2, 6, 12, 20, ? Forskjellene er 4, 6 og 8, så neste er 10 og svaret er 30. Regel: n · (n + 1).
 
+| Type | Hva kilden kaller det |
+|---|---|
+| Like store hopp | Aritmetisk rekke: forskjellen er den samme hver gang [46] |
+| Tall som dobles | Geometrisk rekke: vi ganger med det samme tallet hver gang [46] |
+| Hopp som vokser | Slik lages figurtallene: hoppene øker like mye hver gang [46] |
+| Kvadrattall | 1, 4, 9, 16 … [46] |
+| To regler på skift ⚠️ (vårt valg) | Matematikksenteret beskriver mønstre som gjentar seg [47], men rekkene med to regler er våre egne |
+
 ## 11. Norsk
 
 ### Stavelser
@@ -445,9 +453,9 @@ Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt h
 
 | Hva | Kilde |
 |---|---|
-| At riktig skrivemåte finnes | Norsk ordbank, og Bokmålsordboka for småord og faste uttrykk [25] |
+| At riktig skrivemåte finnes | Norsk ordbank [51], og Bokmålsordboka for småord og faste uttrykk [25] |
 | At gal skrivemåte ikke er et ord, eller at den har egen forklaring | Norsk ordbank og Bokmålsordboka [25] |
-| Antall stavelser, i alle dialektområdene | NB Uttale |
+| Antall stavelser, i alle dialektområdene | NB Uttale [51] |
 | Lang eller kort vokal, kj-lyd eller sj-lyd | NB Uttale |
 | Kjønn og bestemt form | Norsk ordbank |
 | At nye ord har festet seg, og hva de betyr | Bokmålsordboka [25] |
@@ -458,8 +466,8 @@ Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt h
 
 ### Måneder og alfabet ⚠️ (vårt valg)
 
-- **Måneder:** Hint viser månedene i en sirkel, slik at januar kommer etter desember. Små forbokstaver: *januar*.
-- **Alfabet:** 29 bokstaver, der de siste er æ, ø, å i den rekkefølgen. Hint viser et utsnitt av alfabetet.
+- **Måneder:** Hint viser månedene i en sirkel, slik at januar kommer etter desember. Små forbokstaver: *januar*. Rekkefølgen er kontrollert mot kilden. [48]
+- **Alfabet:** 29 bokstaver, der de siste er æ, ø, å i den rekkefølgen. [49] Hint viser et utsnitt av alfabetet.
 
 ### Sudoku
 
@@ -524,7 +532,7 @@ Både *people* og *persons* godtas, og både *salmon* og *salmons*. *Bus* er ikk
 Det er **lyden** som avgjør, ikke bokstaven: *an hour* og *a university*. [39] **Hint:** Hvilken lyd hører du først når du sier ordet?
 
 ### Verb i fortid
-Bare uregelrette verb er med. [40] Vi fant ingen god norsk kilde for hvordan vi staver regelrette verb med *ed*. Er formen brukt etter *have* skrevet i stedet, sier appen fra om det.
+Bare uregelrette verb er med. [40][50] Vi fant ingen god norsk kilde for hvordan vi staver regelrette verb med *ed*. Er formen brukt etter *have* skrevet i stedet, sier appen fra om det.
 
 ### Ord som ligner på norske ord
 *Chef* er en kokk, og *sjef* heter *boss*. Appen forklarer begge deler. ⚠️ Utvalget er vårt eget.
@@ -578,14 +586,16 @@ Lest 28. desember 2026.
    - Subtraksjon: https://www.matematikk.org/artikkel.html?tid=154311&within_tid=154309
    - Multiplikasjon: https://www.matematikk.org/artikkel.html?tid=154313&within_tid=154309
    - Divisjon: https://www.matematikk.org/artikkel.html?tid=154315
-   - Desimaltall: https://www.matematikk.org/artikkel.html?tid=154314&within_tid=154309
+   - Desimaltall, pluss og minus: https://www.matematikk.org/artikkel.html?tid=154312&within_tid=154309
+   - Desimaltall, gange: https://www.matematikk.org/artikkel.html?tid=154314&within_tid=154309
    - Negative tall: https://www.matematikk.org/artikkel.html?tid=154317&within_tid=154309
    - Primtall: https://www.matematikk.org/artikkel.html?tid=154318&within_tid=154309
    - Brøk, pluss og minus: https://www.matematikk.org/artikkel.html?tid=125849&within_tid=125845
+   - Brøk, forkorte og utvide: https://www.matematikk.org/artikkel.html?tid=125848&within_tid=125845
    - Brøk, gange: https://www.matematikk.org/artikkel.html?tid=125846&within_tid=125845
    - Brøk, dele: https://www.matematikk.org/artikkel.html?tid=125847&within_tid=125845
    - Prosent: https://www.matematikk.org/artikkel.html?tid=154300&within_tid=154299 og https://www.matematikk.org/artikkel.html?tid=154301&within_tid=154299
-   - Potenser: https://www.matematikk.org/artikkel.html?tid=154288&within_tid=154286
+   - Potenser: https://www.matematikk.org/side.html?tid=154286 og https://www.matematikk.org/artikkel.html?tid=154288&within_tid=154286
    - Kvadratrøtter: https://www.matematikk.org/artikkel.html?tid=154296&within_tid=154286 og https://www.matematikk.org/artikkel.html?tid=155136&within_tid=155128
    - Likninger: https://www.matematikk.org/oss.html?tid=88985 og https://www.matematikk.org/artikkel.html?tid=154271
 6. Språkrådet, Tall, tid og dato: https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/
@@ -628,3 +638,9 @@ Lest 28. desember 2026.
 43. Wikipedia, Årets ord: https://no.wikipedia.org/wiki/%C3%85rets_ord
 44. Språkrådet, Omtaler av årets ord 2025: https://sprakradet.no/wp-content/uploads/Arets-ord-2025-omtaler.pdf
 45. Store norske leksikon, Multietnolekt: https://snl.no/multietnolekt
+46. Store norske leksikon, om tallrekker: https://snl.no/aritmetisk_rekke, https://snl.no/geometrisk_rekke, https://snl.no/figurtall og https://snl.no/kvadrattall
+47. Matematikksenteret, Torkildsen (2020), Mønster, sammenhenger og argumentasjon: https://www.matematikksenteret.no/sites/default/files/2022-04/M%C3%B8nster%20sammenheng%20argumentasjon.pdf
+48. Store norske leksikon, Måned: https://snl.no/m%C3%A5ned
+49. Store norske leksikon, Norsk alfabet: https://snl.no/norsk_alfabet
+50. British Council, Irregular verbs: https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/irregular-verbs
+51. Språkbanken, Norsk ordbank – bokmål (CC BY): https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-110/ og NB Uttale (CC0): https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-79/

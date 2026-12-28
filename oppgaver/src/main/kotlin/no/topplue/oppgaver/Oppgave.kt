@@ -73,6 +73,8 @@ data class Oppgave(
     val instruks: String? = null,
     /** Arket eleven regner på når oppgaven er for stor for hodet. */
     val ark: Ark? = null,
+    /** Ordboka på det ordet oppgaven handler om. */
+    val oppslag: Kilde? = null,
 ) {
     /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene er ulike. */
     internal val noekkel: String get() = "$sporsmal $svar"

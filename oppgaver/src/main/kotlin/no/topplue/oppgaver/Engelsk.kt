@@ -20,6 +20,8 @@ private fun skriveoppgave(
     svar: String,
     kjenteFeil: List<KjentFeil>,
     losning: Losning,
+    /** Det engelske ordet oppgaven handler om. */
+    ord: String,
     ogsaaRiktig: List<String> = emptyList(),
 ) = Oppgave(
     type = type,
@@ -32,6 +34,7 @@ private fun skriveoppgave(
     sjekk = null,
     kjenteFeil = kjenteFeil.filter { it.svar != svar && it.svar !in ogsaaRiktig }.distinctBy { it.svar },
     instruks = instruks,
+    oppslag = wiktionary(ord),
 )
 
 /** Det norske ordet, hvis det kan skrives med de engelske bokstavene. */
@@ -56,6 +59,7 @@ private fun oversettTilEngelsk(random: Random): Oppgave {
             hint2 = "Ordet begynner på «${starten(svar)}» og har ${antallBokstaver(svar)}.",
             linjer = listOf(Linje("$norsk → ${riktige.joinToString(" eller ")}", "«${setning.replace(HULL, svar)}»")),
         ),
+        ord = svar,
         ogsaaRiktig = riktige.drop(1),
     )
 }
@@ -74,6 +78,7 @@ private fun oversettTilNorsk(random: Random): Oppgave {
             linjer = listOf(Linje("$ord → $norsk", "«${setning.replace(HULL, ord)}»")),
         ),
         random,
+        oppslag = wiktionary(ord),
     )
 }
 
@@ -89,6 +94,7 @@ private fun engelskStaving(random: Random): Oppgave {
             hint2 = "Ordet begynner på «${starten(svar)}». Tenk på bokstaver som vi ikke hører.",
             linjer = listOf(Linje("$norsk → $svar", huskeregel)),
         ),
+        ord = svar,
     )
 }
 
@@ -135,6 +141,7 @@ private fun engelskFlertall(random: Random): Oppgave {
             hint2 = regel.hint,
             linjer = listOf(Linje("one $ord → two ${regel.flertall}", regel.regel)),
         ),
+        ord = ord,
     )
 }
 
@@ -160,6 +167,7 @@ private fun engelskUregelrett(random: Random): Oppgave {
             hint2 = hint,
             linjer = listOf(Linje("one $ord → two $flertall", regel)),
         ),
+        ord = ord,
         ogsaaRiktig = riktige.drop(1),
     )
 }
@@ -187,6 +195,7 @@ private fun aEllerAn(random: Random): Oppgave {
             linjer = listOf(Linje("$svar $ord", "$lyden $regel")),
         ),
         random,
+        oppslag = wiktionary(ord.substringBefore(' ')),
     )
 }
 
@@ -208,6 +217,7 @@ private fun engelskFortid(random: Random): Oppgave {
             hint2 = if (etterHave == fortid) "De to siste formene er like. Hvilket ord mangler i «I have $HULL»?" else "De tre formene er $verb, $HULL, $etterHave.",
             linjer = listOf(Linje("$verb, $fortid, $etterHave", "«${setning.replace(HULL, fortid)}»")),
         ),
+        ord = verb,
     )
 }
 
@@ -227,6 +237,7 @@ private fun falskeVenner(random: Random): Oppgave {
             linjer = listOf(Linje("$ord → $betyr", "«$setning»")),
         ),
         random,
+        oppslag = wiktionary(ord),
     )
 }
 
