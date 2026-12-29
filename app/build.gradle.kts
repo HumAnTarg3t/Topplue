@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+// Passordene til signeringsnøkkelen ligger bare på maskinen til den som gir ut appen.
+val nokkel = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { fil ->
+    Properties().apply { fil.inputStream().use(::load) }
 }
 
 android {
@@ -21,8 +28,19 @@ android {
         versionName = "0.1"
     }
 
+    signingConfigs {
+        if (nokkel != null) create("utgivelse") {
+            storeFile = file(nokkel.getProperty("fil"))
+            storePassword = nokkel.getProperty("passord")
+            keyAlias = nokkel.getProperty("navn")
+            keyPassword = nokkel.getProperty("passord")
+        }
+    }
+
     buildTypes {
         release {
+            // Uten nøkkelen blir installasjonsfila usignert.
+            signingConfig = signingConfigs.findByName("utgivelse")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

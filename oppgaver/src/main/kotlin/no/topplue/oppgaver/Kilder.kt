@@ -196,6 +196,14 @@ val kildeliste: List<Kildegruppe> =
         Kildegruppe("Bevegelse", Ovelsestype.entries.flatMap { it.kilder }.distinct()) +
         Kildegruppe("Ordlister vi har kontrollert ordene mot", ordlister)
 
+/** Det appen lover om personvern. PersonvernTest sjekker at det stemmer. */
+val PERSONVERN = listOf(
+    "Appen samler ikke inn noe om deg. Den har ikke tilgang til internett, og den har verken konto, reklame eller sporing.",
+    "Svarene, merkene og valgene dine lagres bare på telefonen. De blir borte hvis du avinstallerer appen, og de følger ikke med til en ny telefon.",
+    "Trykker du på en kilde, åpnes nettsiden i nettleseren. Da gjelder personvernreglene til den siden.",
+    "Vi vet altså ingenting om deg. Ikke engang om du liker brøk.",
+)
+
 /** Det vi har bestemt selv, og som kildene derfor ikke sier noe om. */
 val EGNE_VALG = listOf(
     "Oppgavene, setningene og forklaringene. Vi har skrevet dem selv, etter reglene og metodene i kildene.",

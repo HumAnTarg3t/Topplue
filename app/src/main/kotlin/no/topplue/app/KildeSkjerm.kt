@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.EGNE_VALG
 import no.topplue.oppgaver.Kilde
+import no.topplue.oppgaver.PERSONVERN
 import no.topplue.oppgaver.kildeliste
 
 @Composable
@@ -42,6 +43,10 @@ fun OmAppenSkjerm(onTilbake: () -> Unit) {
             for (valg in EGNE_VALG) Text(valg, style = MaterialTheme.typography.bodyLarge)
         }
         for ((navn, kilder, merknad) in kildeliste) Kildeboks(navn, kilder, merknad)
+        Boks(MaterialTheme.colorScheme.surface) {
+            Bokstittel("Personvern")
+            for (avsnitt in PERSONVERN) Text(avsnitt, style = MaterialTheme.typography.bodyLarge)
+        }
     }
 }
 
