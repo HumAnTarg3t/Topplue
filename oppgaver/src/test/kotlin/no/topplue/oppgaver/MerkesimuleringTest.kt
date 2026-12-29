@@ -8,7 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Så mange dager går det før en type man har bommet på, kommer tilbake. Skrevet av fra planen, ikke hentet fra koden. */
+/** Så mange dager går det før en type man har bommet på, kommer tilbake. Skrevet inn for hånd, ikke hentet fra koden. */
 private val VENTETID = listOf(1L, 3L, 7L)
 
 /**

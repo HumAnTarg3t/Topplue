@@ -1,0 +1,60 @@
+# Lager en utgave med installasjonsfila. Startes for hånd: Actions → Utgivelse → Run workflow.
+# Versjonen står i gradle.properties.
+name: Utgivelse
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+concurrency: utgivelse
+
+jobs:
+  utgivelse:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Finn versjonen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOKKEL: ${{ secrets.TOPPLUE_NOKKEL }}
+          PASSORD: ${{ secrets.TOPPLUE_PASSORD }}
+        run: |
+          versjon=$(sed -n 's/^versjon=//p' gradle.properties)
+          [[ $versjon =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Fant ingen gyldig versjon i gradle.properties"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$versjon" >/dev/null 2>&1; then
+            echo "::error::$versjon er allerede gitt ut. Øk versjonen i gradle.properties først."; exit 1
+          fi
+          [[ -n $NOKKEL && -n $PASSORD ]] || { echo "::error::Hemmelighetene TOPPLUE_NOKKEL og TOPPLUE_PASSORD mangler. Legg dem inn under Settings → Secrets and variables → Actions."; exit 1; }
+          echo "versjon=$versjon" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: ./gradlew :oppgaver:test --console=plain
+
+      - name: Bygg og signer
+        env:
+          NOKKEL: ${{ secrets.TOPPLUE_NOKKEL }}
+          PASSORD: ${{ secrets.TOPPLUE_PASSORD }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/topplue.jks" keystore.properties' EXIT
+          base64 -d <<< "$NOKKEL" > "$RUNNER_TEMP/topplue.jks"
+          # Omvendt skråstrek har en egen betydning i fila, og må stå to ganger.
+          printf 'fil=%s\nnavn=topplue\npassord=%s\n' "$RUNNER_TEMP/topplue.jks" "${PASSORD//\\/\\\\}" > keystore.properties
+          ./gradlew :app:assembleRelease --console=plain
+          mv app/build/outputs/apk/release/app-release.apk "topplue-$versjon.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "topplue-$versjon.apk"
+
+      - name: Lag utgaven
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$versjon" "topplue-$versjon.apk" --target "$GITHUB_SHA" --title "Topplue $versjon" --generate-notes

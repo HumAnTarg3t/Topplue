@@ -107,7 +107,7 @@ class OppgavetellingTest {
         fun ola(h: List<Hendelse>) = Historikk(h).fremgang().single { it.merke.navn == "Ola Nordmann" }
         assertTrue(ola(lost).faatt)
         assertEquals(lost.size - 1, ola(lost.drop(1)).antall)
-        assertEquals(3404, lost.size, "Endres tallet, må det være med vilje")
+        assertEquals(3404, lost.size, "Er endringen med vilje, må tallet rettes her")
     }
 
     @Test

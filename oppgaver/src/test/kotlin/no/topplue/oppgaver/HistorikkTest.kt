@@ -46,7 +46,7 @@ class HistorikkTest {
     }
 
     @Test
-    fun `nivaaet foelger reglene i planen`() {
+    fun `nivaaet foelger reglene`() {
         fun etter(start: Nivaa, svar: String): Int {
             val type = Oppgavetype.typer(Kategori.HODEREGNING, start).first()
             val foer = Historikk().medValgtNivaa(Kategori.HODEREGNING, start, dag)
@@ -192,7 +192,7 @@ class HistorikkTest {
     // Dagens økt
 
     @Test
-    fun `okta har ti ulike oppgaver, fordelt som i planen og godt blandet`() {
+    fun `okta har ti ulike oppgaver, riktig fordelt og godt blandet`() {
         for (froe in 1..300) for (medTrafikk in listOf(false, true)) {
             val random = Random(froe)
             var h = Historikk()

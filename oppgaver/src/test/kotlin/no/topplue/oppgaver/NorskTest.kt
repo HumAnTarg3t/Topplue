@@ -8,7 +8,7 @@ class NorskTest {
     private fun finnNorsk(nivaa: Nivaa, type: String, krav: (Oppgave) -> Boolean) = finn(Kategori.NORSK, nivaa) { it.type == type && krav(it) }
 
     @Test
-    fun `ordlistene er like store som i planen, uten gjentakelser`() {
+    fun `ordlistene har riktig stoerrelse, uten gjentakelser`() {
         assertEquals(80, STAVELSESORD.toSet().size)
         assertEquals(40, KONSONANTER.map { it[1] }.toSet().size)
         assertEquals(43, (SAMMENSATTE.map { it[1] + it[2] } + FASTE_UTTRYKK.map { it[1] }).toSet().size)

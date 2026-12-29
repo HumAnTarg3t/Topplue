@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Passordene til signeringsnøkkelen ligger bare på maskinen til den som gir ut appen.
+// Finnes keystore.properties med fil, navn og passord, blir appen signert. Fila skal aldri inn i git.
 val nokkel = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { fil ->
     Properties().apply { fil.inputStream().use(::load) }
 }

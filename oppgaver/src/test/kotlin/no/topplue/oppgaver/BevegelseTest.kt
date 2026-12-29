@@ -15,7 +15,7 @@ class BevegelseTest {
         assertTrue(abs(ventet - faktisk) <= slingring, "$hva: ventet $ventet, fikk $faktisk")
 
     @Test
-    fun `hvert nivaa har de fem ovelsene med antallet fra planen`() {
+    fun `hvert nivaa har de fem ovelsene med riktig antall`() {
         fun antall(type: Ovelsestype) = Nivaa.entries.map { type.paa(it).mengde }
         assertEquals(listOf("5 ganger", "10 ganger", "15 ganger"), antall(Ovelsestype.KNEBOY))
         assertEquals(listOf("5 ganger", "5 ganger", "5 ganger"), antall(Ovelsestype.ARMHEVINGER))

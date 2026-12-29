@@ -6,7 +6,7 @@ Bruk: ./gradlew :oppgaver:test && verktoy/kontroller_lenker.py
 Testene skriver adressene til oppgaver/build/kilder.txt. For hver av dem sjekker vi at siden svarer, og at ordene i navnet
 står på den. Ordene i Bokmålsordboka og Wiktionary slår vi opp, for de sidene svarer også når ordet ikke finnes.
 """
-import collections, concurrent.futures, html, json, pathlib, re, sys, threading, time, urllib.parse, urllib.request
+import collections, concurrent.futures, functools, html, json, pathlib, re, socket, sys, threading, time, urllib.parse, urllib.request
 
 ROT = pathlib.Path(__file__).parent.parent
 KLIENT = {"User-Agent": "lenkekontroll/1.0", "Accept": "text/html,application/json,*/*", "Accept-Language": "nb,en;q=0.7"}
@@ -14,6 +14,9 @@ BOKMAAL, WIKTIONARY = "https://ordbokene.no/nob/bm/", "https://en.wiktionary.org
 
 # Få kall om gangen til hvert nettsted, så vi ikke er til bry.
 plasser = collections.defaultdict(lambda: threading.Semaphore(5))
+
+# Husk adressen til hvert nettsted. Hundrevis av like oppslag på noen sekunder får enkelte rutere til å slutte å svare.
+socket.getaddrinfo = functools.lru_cache(maxsize=None)(socket.getaddrinfo)
 
 def hent(adresse, data=None, forsok=3):
     for nr in range(forsok):

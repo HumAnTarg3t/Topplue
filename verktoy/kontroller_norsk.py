@@ -3,7 +3,7 @@
 
 Bruk: kontroller_norsk.py <nob-fullforms-sources.tsv> <nb_uttale_leksika.zip> <oppslag.json>
 
-De to første filene hentes fra Språkbanken. De skal ikke ligge i prosjektet.
+De to første filene hentes fra Språkbanken: Norsk ordbank (oai-nb-no-sbr-110) og NB Uttale (oai-nb-no-sbr-79). De skal ikke ligge i prosjektet.
 Norsk ordbank mangler småord og faste uttrykk. De slås opp i Bokmålsordboka på nett, og svarene lagres i den siste fila.
 """
 import collections, io, json, pathlib, re, sys, time, urllib.parse, urllib.request, zipfile

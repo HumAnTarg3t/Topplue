@@ -642,10 +642,8 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
-- En lærer på ungdomstrinnet bør lese gjennom hintene før appen slippes.
 - Grensene for å gå opp og ned et nivå, og dagene før en oppgave kommer tilbake (1, 3 og 7), er vårt valg. De er ikke hentet fra skolen eller fra forskning.
-- En fysioterapeut eller kroppsøvingslærer bør se på øvelsene og tegningene før appen slippes.
-- En trafikklærer bør lese gjennom trafikkoppgavene før appen slippes.
+- Lærere, trafikklærere og fysioterapeuter har ikke lest gjennom oppgavene, forklaringene og øvelsene ennå.
 
 ## Kilder
 
