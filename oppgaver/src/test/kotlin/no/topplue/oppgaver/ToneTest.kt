@@ -32,13 +32,15 @@ class ToneTest {
         val kommentarer = Utfall.entries.flatMap { u -> (0..999).mapNotNull { kommentar(u, it) } }.toSet()
         val sluttkommentarer = (0..10).flatMap { riktige -> (0..100).map { slutt(riktige, it) } }.toSet()
         assertEquals(8, sluttkommentarer.size)
-        for (tekst in kommentarer + sluttkommentarer) {
+        val nivaakommentarer = listOf(true, false).map { opp -> (0..100).map { nivaakommentar(opp, it) }.toSet() }
+        assertEquals(listOf(4, 4), nivaakommentarer.map { it.size })
+        for (tekst in kommentarer + sluttkommentarer + nivaakommentarer.flatten()) {
             sjekkTegn(tekst)
             assertTrue(tekst.endsWith(".") && tekst.first().isUpperCase() && tekst.length <= 85, tekst)
         }
         for (tekst in (0..100).mapNotNull(::hintinnledning).toSet()) assertTrue(tekst.endsWith(":") && tekst.length <= 40, tekst)
         // Når svaret er galt, skal ingen føle seg dum.
-        val galt = (0..999).mapNotNull { kommentar(Utfall.GALT, it) }.toSet() + (0..3).flatMap { r -> (0..100).map { slutt(r, it) } }
+        val galt = (0..999).mapNotNull { kommentar(Utfall.GALT, it) }.toSet() + (0..3).flatMap { r -> (0..100).map { slutt(r, it) } } + nivaakommentarer[1]
         for (tekst in galt) assertTrue(listOf("dum", "lett", "burde", "enkel", "feilen din", "du kan ikke").none { it in tekst.lowercase() }, tekst)
     }
 

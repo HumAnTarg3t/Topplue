@@ -86,17 +86,28 @@ class HistorikkTest {
     }
 
     @Test
-    fun `snittnivaaet er for kategoriene i okta og har en desimal`() {
+    fun `nivaaet paa forsiden er et helt tall for kategoriene i okta`() {
         fun Historikk.med(nivaa: Nivaa, vararg kategorier: Kategori) = kategorier.fold(this) { h, k -> h.medValgtNivaa(k, nivaa, dag) }
         val vanlige = oktkategorier(medTrafikk = false).toTypedArray()
-        assertEquals("1,0", Historikk().snittnivaa(false))
-        // Allerede etter den første kategorien skal det synes at man går opp.
-        assertEquals("1,1", Historikk().med(Nivaa.TO, Kategori.MATTE).snittnivaa(false))
-        assertEquals("1,5", Historikk().med(Nivaa.TO, *vanlige.take(vanlige.size / 2).toTypedArray()).snittnivaa(false))
-        assertEquals("3,0", Historikk().med(Nivaa.TRE, *vanlige).snittnivaa(false))
-        assertEquals("2,9", Historikk().med(Nivaa.TRE, *vanlige).snittnivaa(true))
-        assertEquals("2,9", Historikk().med(Nivaa.TRE, *vanlige).med(Nivaa.TO, Kategori.MATTE).snittnivaa(false))
-        assertEquals("1,0", Historikk().med(Nivaa.TRE, Kategori.TRAFIKK).snittnivaa(false))
+        val halvparten = (vanlige.size + 1) / 2
+        assertEquals(Nivaa.EN, Historikk().samletNivaa(false))
+        // Nivå 2 kommer når minst halvparten av kategoriene er der, og nivå 3 på samme måte.
+        assertEquals(Nivaa.EN, Historikk().med(Nivaa.TO, *vanlige.take(halvparten - 1).toTypedArray()).samletNivaa(false))
+        assertEquals(Nivaa.TO, Historikk().med(Nivaa.TO, *vanlige.take(halvparten).toTypedArray()).samletNivaa(false))
+        assertEquals(Nivaa.TO, Historikk().med(Nivaa.TO, *vanlige).samletNivaa(false))
+        assertEquals(Nivaa.TO, Historikk().med(Nivaa.TO, *vanlige).med(Nivaa.TRE, *vanlige.take(halvparten - 1).toTypedArray()).samletNivaa(false))
+        assertEquals(Nivaa.TRE, Historikk().med(Nivaa.TO, *vanlige).med(Nivaa.TRE, *vanlige.take(halvparten).toTypedArray()).samletNivaa(false))
+        assertEquals(Nivaa.TRE, Historikk().med(Nivaa.TRE, *vanlige).samletNivaa(true))
+        assertEquals(Nivaa.EN, Historikk().med(Nivaa.TRE, Kategori.TRAFIKK).samletNivaa(false))
+    }
+
+    @Test
+    fun `overskriften sier hvor man gikk opp eller ned`() {
+        val hoderegning = Nivaaendring(Kategori.HODEREGNING, Nivaa.EN, Nivaa.TO)
+        assertEquals("Opp til nivå 2 i Hoderegning", listOf(hoderegning).overskrift())
+        assertEquals("Opp til nivå 2 i Hoderegning og Norsk", listOf(hoderegning, Nivaaendring(Kategori.NORSK, Nivaa.EN, Nivaa.TO)).overskrift())
+        assertEquals("Opp et nivå i Hoderegning, Mål og tid og Norsk", listOf(hoderegning, Nivaaendring(Kategori.MAAL, Nivaa.EN, Nivaa.TO), Nivaaendring(Kategori.NORSK, Nivaa.TO, Nivaa.TRE)).overskrift())
+        assertEquals("Ned til nivå 1 i Norsk", listOf(Nivaaendring(Kategori.NORSK, Nivaa.TO, Nivaa.EN)).overskrift())
     }
 
     @Test

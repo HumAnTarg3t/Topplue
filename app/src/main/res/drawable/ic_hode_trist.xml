@@ -1,0 +1,15 @@
+<!-- Ansiktet når eleven går ned et nivå. Øynene er de samme som i ic_hode.xml, og lua siger halvveis over dem. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#06363C"
+        android:pathData="M42.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z M60.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z" />
+    <path
+        android:pathData="M47.5,81.5 C51,78 56.5,77.6 60.5,80.3"
+        android:strokeColor="#06363C"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.7" />
+</vector>

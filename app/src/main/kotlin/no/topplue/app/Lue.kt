@@ -1,11 +1,11 @@
 package no.topplue.app
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,15 +24,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.colorResource
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -74,24 +77,40 @@ fun Logo(lue: Lue, trykk: Int, onTrykk: () -> Unit, onLue: (Lue) -> Unit) {
             else -> Unit
         }
     }
+    Hode(
+        48.dp, R.drawable.ic_hode, skalle = { abs(plass.value) * 5 },
+        lue = {
+            val v = plass.value
+            // Lua løsner litt for hvert trykk.
+            rotationZ = (if (trykk % 2 == 0) 1.5f else -1.5f) * trykk + 200 * v.coerceAtLeast(0f)
+            translationX = 90.dp.toPx() * v.coerceAtLeast(0f)
+            translationY = if (v < 0) 60.dp.toPx() * v else 340.dp.toPx() * v * v
+            alpha = if (v < 0) 1 + v else ((1 - v) * 4).coerceAtMost(1f)
+        },
+        Modifier.pointerInput(lue) { detectTapGestures { onTrykk() } },
+    )
+}
+
+/**
+ * Figuren i logoen. [skalle] sier hvor tydelig det under lua er, fra 0 til 1, og [lue] flytter på lua.
+ * Uten [medIsse] tegnes bare den nedre halvdelen av hodet. Da stikker ikke resten opp bak lua når den siger.
+ */
+@Composable
+fun Hode(bredde: Dp, @DrawableRes ansikt: Int, skalle: () -> Float, lue: GraphicsLayerScope.() -> Unit, modifier: Modifier = Modifier, medIsse: Boolean = true) {
+    val farge = colorResource(R.color.hode)
     Box(
-        Modifier.size(48.dp).background(colorResource(R.color.hode), CircleShape).pointerInput(lue) { detectTapGestures { onTrykk() } },
+        modifier.size(bredde).drawBehind { clipRect(top = if (medIsse) 0f else size.height / 2) { drawCircle(farge) } },
         contentAlignment = Alignment.Center,
     ) {
         // Tegningene er 108 brede, men bare de 72 i midten synes. Derfor er de halvannen gang så store som sirkelen.
-        val storrelse = Modifier.requiredSize(72.dp)
-        Image(painterResource(R.drawable.ic_skalle), contentDescription = null, storrelse.graphicsLayer { alpha = (abs(plass.value) * 5).coerceAtMost(1f) })
-        Image(painterResource(R.drawable.ic_hode), contentDescription = null, storrelse)
+        val storrelse = Modifier.requiredSize(bredde * 1.5f)
+        Image(painterResource(R.drawable.ic_skalle), contentDescription = null, storrelse.graphicsLayer { alpha = skalle().coerceAtMost(1f) })
+        Image(painterResource(ansikt), contentDescription = null, storrelse)
         Image(
             painterResource(R.drawable.ic_lue), contentDescription = null,
             storrelse.graphicsLayer {
-                val v = plass.value
                 transformOrigin = TransformOrigin(0.5f, 0.42f)
-                // Lua løsner litt for hvert trykk.
-                rotationZ = (if (trykk % 2 == 0) 1.5f else -1.5f) * trykk + 200 * v.coerceAtLeast(0f)
-                translationX = 90.dp.toPx() * v.coerceAtLeast(0f)
-                translationY = if (v < 0) 60.dp.toPx() * v else 340.dp.toPx() * v * v
-                alpha = if (v < 0) 1 + v else ((1 - v) * 4).coerceAtMost(1f)
+                lue()
             },
         )
     }

@@ -107,7 +107,7 @@ private fun TopplueApp(
                 onTilbake = modell::tilForsiden,
             )
             runde == null && kategori == null -> HjemSkjerm(
-                snittnivaa = historikk.snittnivaa(modell.medTrafikk),
+                nivaa = historikk.samletNivaa(modell.medTrafikk),
                 oktFerdig = historikk.oktFerdig(idag),
                 onOkt = modell::aapneOkt,
                 onVelg = modell::velgKategori,

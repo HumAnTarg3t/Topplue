@@ -44,8 +44,12 @@ fun OppsummeringSkjerm(
     val antall = runde.utfall.groupingBy { it }.eachCount()
     val gale = runde.oppgaver.zip(runde.utfall).filter { it.second == Utfall.GALT }.map { it.first }
 
+    val opp = nivaaendringer.filter { it.opp }
+    val ned = nivaaendringer.filter { it.ned }
+    val film = rememberNivaafilm(opp.isNotEmpty(), ned.isNotEmpty())
+
     Column(
-        Modifier.rullendeSide(),
+        Modifier.konfetti(film.jubel).rullendeSide(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
@@ -57,15 +61,16 @@ fun OppsummeringSkjerm(
         Text(runde.kategori?.let { "${it.navn}, nivå ${runde.nivaa?.nummer}" } ?: "Dagens økt", style = MaterialTheme.typography.titleMedium)
         Fremdrift(runde.utfall, runde.oppgaver.size)
         Text(runde.sluttkommentar(antallSvar), style = MaterialTheme.typography.bodyLarge)
+        if (opp.isNotEmpty()) Jubel(opp, antallSvar, film.jubel)
+        if (ned.isNotEmpty()) Sukk(ned, antallSvar, film.sukk)
         Boks(MaterialTheme.colorScheme.surface) {
             Rad("Riktig uten hjelp", antall[Utfall.RIKTIG])
             Rad("Riktig med hjelp", antall[Utfall.RIKTIG_MED_HJELP])
             Rad("Galt", antall[Utfall.GALT])
         }
         if (lagringFeilet) IkkeLagret()
-        // Eleven ser ikke nivåene før økta, så her står alle. I en vanlig runde er nivået valgt og kjent, og da holder det å si fra når det endres.
-        val nivaaer = nivaaendringer.filter { runde.kategori == null || it.foer != it.naa }
-        if (nivaaer.isNotEmpty()) Nivaaene(nivaaer, etterOkta = runde.kategori == null)
+        // Eleven ser ikke nivåene før økta, så her står alle. I en vanlig runde er nivået valgt og kjent.
+        if (runde.kategori == null) Nivaaene(nivaaendringer)
         NyeMerker(nyeMerker)
         if (gale.isNotEmpty()) {
             Text(
@@ -95,35 +100,29 @@ fun OppsummeringSkjerm(
 
 /** Om eleven gikk opp, gikk ned eller står på samme nivå. */
 @Composable
-private fun Nivaaene(nivaaer: List<Nivaaendring>, etterOkta: Boolean) = Boks(MaterialTheme.colorScheme.primaryContainer) {
-    val opp = nivaaer.count { it.naa > it.foer }
+private fun Nivaaene(nivaaer: List<Nivaaendring>) = Boks(MaterialTheme.colorScheme.primaryContainer) {
     Text(
-        when {
-            !etterOkta -> "Nytt nivå neste gang"
-            opp == 0 -> "Nivåene dine"
-            opp == 1 -> "Du gikk opp i én kategori"
-            else -> "Du gikk opp i $opp kategorier"
-        },
+        "Nivåene dine",
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.semantics { heading() },
     )
-    for ((kategori, foer, naa) in nivaaer) {
+    for (nivaa in nivaaer) {
         // Med stor skrift går nivået ned på egen linje.
         FlowRow(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(kategori.navn, Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+            Text(nivaa.kategori.navn, Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
             Text(
                 when {
-                    naa > foer -> "Opp til nivå ${naa.nummer}"
-                    naa < foer -> "Ned til nivå ${naa.nummer}"
-                    else -> "Fortsatt nivå ${naa.nummer}"
+                    nivaa.opp -> "Opp til nivå ${nivaa.naa.nummer}"
+                    nivaa.ned -> "Ned til nivå ${nivaa.naa.nummer}"
+                    else -> "Fortsatt nivå ${nivaa.naa.nummer}"
                 },
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (naa == foer) FontWeight.Normal else FontWeight.Bold,
+                fontWeight = if (nivaa.opp || nivaa.ned) FontWeight.Bold else FontWeight.Normal,
             )
         }
     }
-    if (etterOkta) Text("Du går opp når fire av de fem siste svarene i en kategori er riktige uten hjelp.", style = MaterialTheme.typography.bodyMedium)
+    Text("Du går opp når fire av de fem siste svarene i en kategori er riktige uten hjelp.", style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

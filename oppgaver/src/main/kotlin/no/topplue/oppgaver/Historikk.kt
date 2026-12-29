@@ -112,7 +112,16 @@ data class Resultat(val riktig: Int, val medHjelp: Int, val galt: Int) {
 }
 
 /** Nivået i en kategori rett før og rett etter at runden ble gjort opp. */
-data class Nivaaendring(val kategori: Kategori, val foer: Nivaa, val naa: Nivaa)
+data class Nivaaendring(val kategori: Kategori, val foer: Nivaa, val naa: Nivaa) {
+    val opp: Boolean get() = naa > foer
+    val ned: Boolean get() = naa < foer
+}
+
+/** «Opp til nivå 2 i Hoderegning og Tallrekker». Alle i lista har gått samme vei. */
+fun List<Nivaaendring>.overskrift(): String {
+    val nivaa = map { it.naa }.distinct().singleOrNull()?.let { "til nivå ${it.nummer}" } ?: "et nivå"
+    return "${if (first().opp) "Opp" else "Ned"} $nivaa i ${ramseOpp(map { it.kategori.navn })}"
+}
 
 /**
  * Nivåene i kategoriene [runde] hadde oppgaver fra, med dem som gikk opp, øverst, og så dem som gikk ned. [foer] og [naa] er historikken før og etter [Historikk.medNyeNivaaer].
@@ -122,7 +131,7 @@ fun nivaaendringer(runde: Runde, foer: Historikk, naa: Historikk): List<Nivaaend
     val iRunden = runde.oppgaver.map { it.oppgavetype.kategori }.toSet()
     return Kategori.entries.map { Nivaaendring(it, foer.nivaa(it), naa.nivaa(it)) }
         .filter { it.kategori in iRunden || it.foer != it.naa }
-        .sortedWith(compareBy({ it.naa == it.foer }, { it.naa < it.foer }))
+        .sortedWith(compareBy({ it.naa == it.foer }, { it.ned }))
 }
 
 /** Dagene det går før en oppgavetype kommer tilbake. */
@@ -145,11 +154,11 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
     fun nivaa(kategori: Kategori): Nivaa =
         (hendelser.lastOrNull { it is Hendelse.NyttNivaa && it.kategori == kategori } as Hendelse.NyttNivaa?)?.nivaa ?: Nivaa.EN
 
-    /** Snittet av nivåene i kategoriene som kan komme i dagens økt, med én desimal: «1,4». */
-    fun snittnivaa(medTrafikk: Boolean): String {
+    /** Nivået på forsiden: snittet i kategoriene som kan komme i dagens økt, rundet av til et helt nivå. */
+    fun samletNivaa(medTrafikk: Boolean): Nivaa {
         val nivaaer = oktkategorier(medTrafikk).map { nivaa(it).nummer }
-        val tideler = (nivaaer.sum() * 20 + nivaaer.size) / (nivaaer.size * 2)
-        return "${tideler / 10},${tideler % 10}"
+        val avrundet = (nivaaer.sum() * 2 + nivaaer.size) / (nivaaer.size * 2)
+        return Nivaa.entries.first { it.nummer == avrundet }
     }
 
     /** Eleven velger selv. Er det samme nivå som før, fortsetter tellingen av svar. */

@@ -49,8 +49,7 @@ import no.topplue.oppgaver.Nivaa
 
 @Composable
 fun HjemSkjerm(
-    /** Snittet av nivåene, som «1,4». */
-    snittnivaa: String,
+    nivaa: Nivaa,
     oktFerdig: Boolean,
     onOkt: () -> Unit,
     onVelg: (Kategori) -> Unit,
@@ -94,7 +93,7 @@ fun HjemSkjerm(
                 modifier = Modifier.semantics { heading() },
             )
         }
-        Snittnivaa(snittnivaa)
+        Nivaamerke(nivaa)
     }
     Lueboble(lue, onLueoppgave)
     if (trykk >= TRYKK_LUA_TAALER || lue == Lue.KOMMER_TILBAKE) NyeMerker(nyeMerker)
@@ -115,15 +114,12 @@ fun HjemSkjerm(
 }
 
 @Composable
-private fun Snittnivaa(snitt: String) = Surface(
+private fun Nivaamerke(nivaa: Nivaa) = Surface(
     shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.primaryContainer,
-    modifier = Modifier.clearAndSetSemantics { contentDescription = "Du er på nivå $snitt i snitt" },
+    modifier = Modifier.clearAndSetSemantics { contentDescription = "Du er på nivå ${nivaa.nummer}" },
 ) {
-    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Nivå $snitt", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text("i snitt", style = MaterialTheme.typography.labelMedium)
-    }
+    Text("Nivå ${nivaa.nummer}", Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 }
 
 @Composable

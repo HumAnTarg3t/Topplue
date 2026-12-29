@@ -49,6 +49,18 @@ private val HINTINNLEDNINGER = listOf("Et lite dytt:", "Du har ikke dette fra os
 fun hintinnledning(antallSvar: Int): String? =
     if (antallSvar < SERIOES || antallSvar % 3 != 0) null else HINTINNLEDNINGER[antallSvar / 3 % HINTINNLEDNINGER.size]
 
+private val OPP = listOf(
+    "Konfettien kom seg endelig gjennom tollen.", "Lua tok av. Det skjer bare ved store anledninger.",
+    "Appen jubler så høyt en app kan uten lyd.", "Det blir kake. Du må bare bake den selv.",
+)
+private val NED = listOf(
+    "Vi hadde konfetti til overs. Én bit.", "Appen kaller det å ta fart.",
+    "Lua tar det tyngre enn den trenger.", "Det blir ingen tale. Bare et lite sukk fra appen.",
+)
+
+/** Det figuren sier når eleven har gått opp eller ned et nivå. */
+fun nivaakommentar(opp: Boolean, antallSvar: Int): String = (if (opp) OPP else NED).let { it[antallSvar / OPPGAVER_PER_RUNDE % it.size] }
+
 /** Linja under resultatet av en runde eller økt. */
 fun Runde.sluttkommentar(antallSvar: Int): String {
     val riktige = utfall.count { it != Utfall.GALT } * 10 / utfall.size
