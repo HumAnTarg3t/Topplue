@@ -51,7 +51,7 @@ private class Elev(froe: Int) {
         aktive += dag
         return arrayOf(
             "uteAvSyne" to (pause >= 7), "kleinStillhet" to (pause >= 30), "fastInventar" to (aktive.map { it.monthValue }.toSet().size == 12),
-            "helgekos" to (dag.dayOfWeek.value == 7 && dag.minusDays(1) in aktive), "littAvAlt" to (kategorier.size == 8 && sudoku.isNotEmpty() && ovelser.isNotEmpty()),
+            "helgekos" to (dag.dayOfWeek.value == 7 && dag.minusDays(1) in aktive), "littAvAlt" to (kategorier.size == 9 && sudoku.isNotEmpty() && ovelser.isNotEmpty()),
         )
     }
 
@@ -87,7 +87,7 @@ private class Elev(froe: Int) {
         }
 
         val mestring = listOf(Nivaa.TO, Nivaa.TRE).filter { type.nivaa >= it }.map { nivaa ->
-            val (krav, blant) = if (type.kategori in setOf(Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
+            val (krav, blant) = if (type.kategori in setOf(Kategori.MAAL, Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
             val liste = siste.getOrPut(type.kategori to nivaa) { mutableListOf() }.apply { add(utfall == Utfall.RIKTIG); if (size > blant) removeAt(0) }
             "${type.kategori}-$nivaa" to (liste.count { it } >= krav)
         }
@@ -190,8 +190,8 @@ class MerkesimuleringTest {
             }
             assertEquals(elev.naadd.keys, faatt(elev.h, Int.MAX_VALUE), "elev ${nr + 1} til slutt")
         }
-        // Prøven er ikke verdt noe hvis noen av merkene aldri ble nådd.
-        val antall = Merke.alle.associate { m -> m.id to elever.count { m.id in it.naadd } }
+        // Prøven er ikke verdt noe hvis noen av merkene aldri ble nådd. «Ola Nordmann» krever tusenvis av oppgaver, og prøves i OppgavetellingTest.
+        val antall = Merke.alle.filter { it.id != "olaNordmann" }.associate { m -> m.id to elever.count { m.id in it.naadd } }
         assertEquals(emptyMap(), antall.filterValues { it < 3 }, "for få elever fikk disse")
     }
 }

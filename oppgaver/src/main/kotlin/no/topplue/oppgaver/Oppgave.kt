@@ -77,6 +77,8 @@ data class Oppgave(
     val oppslag: Kilde? = null,
     /** Skiltet eller krysset spørsmålet handler om. */
     val bilde: Bilde? = null,
+    /** Bildene man velger mellom, når svarene er bilder og ikke tekst. Teksten sier det samme som bildet. */
+    val valgbilder: Map<String, Bilde> = emptyMap(),
     /** Engelske ord og setninger i oppgaven, med små bokstaver. Tom utenfor engelsk. Se [engelskeDeler]. */
     internal val engelsk: Set<String> = emptySet(),
 ) {

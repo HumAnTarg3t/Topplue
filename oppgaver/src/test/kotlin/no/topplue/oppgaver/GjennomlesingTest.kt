@@ -18,7 +18,7 @@ class GjennomlesingTest {
 
     private fun Oppgave.html(): String {
         val valg = when (val form = form) {
-            is Svarform.Valg -> "<p>Svarene å velge mellom: ${form.alternativer.joinToString(" / ").html()}</p>"
+            is Svarform.Valg -> "<p>Svarene å velge mellom: ${form.alternativer.joinToString(" / ") { it.html() + valgbilder[it]?.tegning?.svg().orEmpty() }}</p>"
             is Svarform.Rekkefolge -> "<p>Ordene som skal sorteres: ${form.ord.joinToString(", ").html()}</p>"
             else -> ""
         }

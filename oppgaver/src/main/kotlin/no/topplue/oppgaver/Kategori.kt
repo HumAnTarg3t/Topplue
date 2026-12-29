@@ -21,8 +21,8 @@ enum class Kategori(
         "Hoderegning", "Pluss, minus, gange og dele",
         mapOf(
             Nivaa.EN to "Pluss og minus til 100, og gangetabellen",
-            Nivaa.TO to "Tresifrede tall, større gangestykker og deling",
-            Nivaa.TRE to "Desimaltall, tall nær 100 og deler av tall",
+            Nivaa.TO to "Tresifrede tall, større gangestykker, deling og overslag",
+            Nivaa.TRE to "Desimaltall, tall nær 100, deler av tall og overslag på priser",
         ),
         hoderegning,
     ),
@@ -35,11 +35,20 @@ enum class Kategori(
         ),
         tallrekker,
     ),
+    MAAL(
+        "Mål og tid", "Meter, liter, kilo og klokka",
+        mapOf(
+            Nivaa.EN to "Gjøre om hele tall, og lese klokka",
+            Nivaa.TO to "Gjøre om desimaltall, digital klokke, og regne fram i tid",
+            Nivaa.TRE to "To enheter i samme tall, og tiden mellom to klokkeslett",
+        ),
+        maalOgTid,
+    ),
     NORSK(
         "Norsk", "Skrivemåte, stavelser og nye ord",
         mapOf(
             Nivaa.EN to "Antall stavelser, og enkel eller dobbel konsonant",
-            Nivaa.TO to "Ett ord eller to, kj og sj, og et eller en",
+            Nivaa.TO to "Ett ord eller to, kj og sj, et eller en, og for eller får",
             Nivaa.TRE to "Og eller å, to betydninger, og nye ord",
         ),
         norsk,

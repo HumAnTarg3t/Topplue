@@ -83,8 +83,9 @@ fun OppgaveSkjerm(
 
     val utregning = runde.utregning?.takeIf { !runde.besvart }
     val valg = (runde.oppgave.form as? Svarform.Valg)?.alternativer.orEmpty()
+    val valgbilder = runde.oppgave.valgbilder
     // Trafikkoppgavene har bilder og lange svar. Der ruller svarene sammen med spørsmålet, og bare knappene står fast.
-    val rullendeValg = !runde.besvart && runde.oppgave.oppgavetype.kategori == Kategori.TRAFIKK
+    val rullendeValg = !runde.besvart && (runde.oppgave.oppgavetype.kategori == Kategori.TRAFIKK || valgbilder.isNotEmpty())
     val knapper = @Composable {
         if (utregning != null) {
             HintOgSjekk(utregning.antallHint, kanSjekke(runde.oppgave.form, inndata), { onRegn(Utregning::visHint) }, onSjekk, maksHint = HINT_PER_STEG)
@@ -108,7 +109,7 @@ fun OppgaveSkjerm(
                     null -> when (val form = runde.oppgave.form) {
                         is Svarform.Tall -> Talltaster(form.ekstratast, onTast, onSlett)
                         is Svarform.Tekst -> Bokstavtaster(onTast, onSlett)
-                        is Svarform.Valg -> if (medValg) Svarspraak(runde.oppgave.svarPaaEngelsk) { Alternativer(form.alternativer, valgt = inndata, onVelg) }
+                        is Svarform.Valg -> if (medValg) Svarspraak(runde.oppgave.svarPaaEngelsk) { Alternativer(form.alternativer, valgt = inndata, onVelg, valgbilder) }
                         is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
                         // Ulikheter skrives på et linjeark.
                         Svarform.Ulikhet -> Unit
@@ -125,7 +126,7 @@ fun OppgaveSkjerm(
         when (utregning) {
             is Arkutregning -> Regneark(utregning, uferdig, onRute = { rute -> onRegn { (it as Arkutregning).trykk(rute) } }, modifier)
             is Linjeutregning -> Regnelinjer(utregning, runde.oppgave.instruks, uferdig, onLinje = { nr -> onRegn { (it as Linjeutregning).velg(nr) } }, modifier)
-            null -> Innhold(runde, inndata, antallSvar, modifier) { if (medValg) Svarspraak(runde.oppgave.svarPaaEngelsk) { Alternativer(valg, valgt = inndata, onVelg) } }
+            null -> Innhold(runde, inndata, antallSvar, modifier) { if (medValg) Svarspraak(runde.oppgave.svarPaaEngelsk) { Alternativer(valg, valgt = inndata, onVelg, valgbilder) } }
         }
     }
 
@@ -301,6 +302,7 @@ private fun Tilbakemelding(runde: Runde, inndata: String, antallSvar: Int) {
             },
             MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
         )
+        oppgave.valgbilder[oppgave.svar]?.let { Bildevisning(it, hoyde = 130.dp) }
         (runde.vurdering as? Vurdering.Riktig)?.merknad?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
         if (galt != null) {
             MatteTekst("Du svarte$kolon ${vis(inndata)}.", MaterialTheme.typography.bodyLarge)

@@ -38,6 +38,15 @@ fun Boks(farge: Color, modifier: Modifier = Modifier, innhold: @Composable Colum
     }
 }
 
+/** Vises når telefonen er full. */
+@Composable
+fun IkkeLagret() = Boks(MaterialTheme.colorScheme.errorContainer) {
+    Text(
+        "Vi får ikke lagret det du gjør, trolig fordi telefonen er full. Slett noe du ikke trenger, og kom tilbake hit før du lukker appen. Da prøver vi igjen.",
+        style = MaterialTheme.typography.bodyLarge,
+    )
+}
+
 @Composable
 fun Utregning(losning: Losning, sjekk: Linje?, modifier: Modifier = Modifier) {
     Boks(MaterialTheme.colorScheme.surface, modifier) {

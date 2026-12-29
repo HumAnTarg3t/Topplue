@@ -39,8 +39,9 @@ import no.topplue.oppgaver.fra
 import no.topplue.oppgaver.telling
 
 @Composable
-fun StatistikkSkjerm(historikk: Historikk, idag: LocalDate, medTrafikk: Boolean, onTilbake: () -> Unit) {
+fun StatistikkSkjerm(lager: Historikklager, idag: LocalDate, medTrafikk: Boolean, onTilbake: () -> Unit) {
     BackHandler(onBack = onTilbake)
+    val historikk = lager.historikk
     val resultater = remember(historikk) { Kategori.entries.map { it to historikk.resultat(it) }.filter { it.second.antall > 0 } }
     val repetisjoner = remember(historikk, medTrafikk) { historikk.repetisjoner(medTrafikk) }
     val brett = historikk.hendelser.count { it is Hendelse.Sudokulost }
@@ -72,7 +73,7 @@ fun StatistikkSkjerm(historikk: Historikk, idag: LocalDate, medTrafikk: Boolean,
             }
         }
         GjortOgIgjen(historikk)
-        Text("Alt ligger bare på denne telefonen.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TaVarePaaFremgangen(lager, idag)
     }
 }
 

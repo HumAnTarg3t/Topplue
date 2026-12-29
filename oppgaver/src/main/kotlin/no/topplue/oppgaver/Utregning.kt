@@ -9,6 +9,9 @@ sealed interface Ark {
     val veiledning: String
 
     fun tomt(): Utregning
+
+    /** Leser det [Utregning.tilTekst] ga. */
+    fun hentFram(tekst: String): Utregning
 }
 
 /**
@@ -34,6 +37,9 @@ sealed interface Utregning {
     fun slett(): Utregning
 
     fun visHint(): Utregning
+
+    /** Det eleven har skrevet, som tekst. Et hint som vises, blir ikke med, men det gjør det at eleven har fått hjelp. */
+    fun tilTekst(): String
 }
 
 /** Den første feilen i en utregning: hvor den står, og hva som er galt. På et linjeark er raden nummeret på linja. */
@@ -95,6 +101,19 @@ class Ruteark(
     val smaarader: Set<Int> = smaa.keys.map { it.rad }.toSet()
 
     override fun tomt() = Arkutregning(this)
+
+    override fun hentFram(tekst: String): Arkutregning {
+        fun rute(s: String) = s.split(",").let { (rad, kolonne) -> Rute(rad.toInt(), kolonne.toInt()) }
+        val (skrevet, strok, markor, tilbake, hjelp) = tekst.split(";")
+        return Arkutregning(
+            this,
+            skrevet = skrevet.split(" ").filter { it.isNotEmpty() }.associate { s -> rute(s.substringBefore("=")) to s.substringAfter("=") }.filterKeys { it in navn },
+            strok = strok.split(" ").filter { it.isNotEmpty() }.map(::rute).filter { it in strykbare }.toSet(),
+            markor = rute(markor).takeIf { it in navn } ?: start,
+            tilbake = tilbake.ifEmpty { null }?.let(::rute)?.takeIf { it in navn },
+            brukteHjelp = hjelp.toBooleanStrict(),
+        )
+    }
 }
 
 /** Det eleven har skrevet på rutearket. */
@@ -183,6 +202,17 @@ data class Arkutregning(
             hintsteg = steg,
             brukteHjelp = true,
         )
+    }
+
+    override fun tilTekst(): String {
+        fun Rute.tekst() = "$rad,$kolonne"
+        return listOf(
+            skrevet.entries.joinToString(" ") { (rute, tekst) -> "${rute.tekst()}=$tekst" },
+            strok.joinToString(" ") { it.tekst() },
+            markor.tekst(),
+            tilbake?.tekst().orEmpty(),
+            brukteHjelp,
+        ).joinToString(";")
     }
 
     /** Det første gale steget. Er alt riktig så langt, er det steget etter det siste eleven har skrevet. */

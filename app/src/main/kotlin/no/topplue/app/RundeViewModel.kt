@@ -9,24 +9,26 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlin.random.Random
 import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Kategori
-import no.topplue.oppgaver.MINUS
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.PAUSE_ETTER
 import no.topplue.oppgaver.Runde
+import no.topplue.oppgaver.Rundestart
 import no.topplue.oppgaver.SKILLETEGN
 import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
-import no.topplue.oppgaver.dagensOkt
 import no.topplue.oppgaver.medSvar
+import no.topplue.oppgaver.skriv
+import no.topplue.oppgaver.tilTekst
 
-private const val MAKS_TEGN = 8
-private const val MAKS_BOKSTAVER = 16
 private const val MED_PAUSE = "medPause"
 private const val MED_TRAFIKK = "medTrafikk"
+private const val START = "start"
+private const val OPPGAVE = "oppgave"
 
 /** Ordene eleven har valgt så langt i en rekkefølgeoppgave. */
 fun valgteOrd(inndata: String): List<String> = if (inndata.isEmpty()) emptyList() else inndata.split(SKILLETEGN)
@@ -34,6 +36,9 @@ fun valgteOrd(inndata: String): List<String> = if (inndata.isEmpty()) emptyList(
 class RundeViewModel(app: Application) : AndroidViewModel(app) {
     private val historikklager = app.historikklager
     private val innstillinger = app.getSharedPreferences("innstillinger", Context.MODE_PRIVATE)
+
+    /** Runden som er i gang, så den kan fortsette selv om Android lukker appen. */
+    private val lagretRunde = app.lagretRunde
 
     /** Startsiden for dagens økt er åpen, eller økta er i gang. */
     var iOkt by mutableStateOf(false)
@@ -59,6 +64,16 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     var inndata by mutableStateOf("")
         private set
 
+    init {
+        Rundestart.fortsett(lagretRunde.getString(START, null).orEmpty(), lagretRunde.getString(OPPGAVE, null).orEmpty(), historikklager.historikk, LocalDateTime.now())?.let {
+            runde = it.runde
+            inndata = it.inndata
+            kategori = it.start.kategori
+            iOkt = it.start.kategori == null
+            if (it.pause && medPause) pause = historikklager.historikk.nesteOvelse()
+        }
+    }
+
     fun velgKategori(valgt: Kategori) {
         kategori = valgt
     }
@@ -66,8 +81,7 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     fun start(nivaa: Nivaa) {
         val valgt = kategori ?: return
         velgNivaa(valgt, nivaa)
-        runde = Runde.ny(valgt, nivaa, historikk = historikklager.historikk)
-        inndata = ""
+        start(valgt, nivaa)
     }
 
     fun aapneOkt() {
@@ -75,7 +89,15 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun startOkt() {
-        runde = dagensOkt(historikklager.historikk, LocalDate.now(), medTrafikk = medTrafikk)
+        start(kategori = null, nivaa = null)
+    }
+
+    private fun start(kategori: Kategori?, nivaa: Nivaa?) {
+        val historikk = historikklager.historikk
+        val start = Rundestart(LocalDateTime.now(), Random.nextLong(), kategori, nivaa, medTrafikk, historikk.hendelser.size)
+        val ny = start.lag(historikk)
+        lagretRunde.edit { clear().putString(START, start.tilTekst(ny)) }
+        runde = ny
         inndata = ""
     }
 
@@ -101,6 +123,7 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     /** Går tilbake til siden der runden ble startet. */
     fun avslutt() {
         if (runde?.ferdig == false) oppdaterNivaaer()
+        lagretRunde.edit { clear() }
         runde = null
         pause = null
         inndata = ""
@@ -113,16 +136,7 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun tast(tegn: Char) = endreInndata { gammel ->
-        when {
-            // Minus kan trykkes når som helst, og et trykk til tar det bort.
-            tegn == MINUS -> if (gammel.startsWith(MINUS)) gammel.drop(1) else "$MINUS$gammel"
-            gammel.length >= (if (runde?.oppgave?.form is Svarform.Tekst) MAKS_BOKSTAVER else MAKS_TEGN) -> gammel
-            tegn == '/' && (gammel.isEmpty() || '/' in gammel) -> gammel
-            tegn == ',' && ',' in gammel -> gammel
-            tegn == ',' && gammel.isEmpty() -> "0,"
-            gammel == "0" && tegn != ',' -> tegn.toString()
-            else -> gammel + tegn
-        }
+        runde?.oppgave?.form?.skriv(gammel, tegn) ?: gammel
     }
 
     fun slett() = endreInndata { it.dropLast(1) }
@@ -155,10 +169,11 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     fun neste() {
         // To raske trykk skal ikke telle to ganger. Da ville beskjeden om nytt nivå bli borte.
         if (runde?.besvart != true) return
-        endreRunde(Runde::neste)
         inndata = ""
+        endreRunde(Runde::neste)
         val naa = runde ?: return
         if (naa.ferdig) {
+            lagretRunde.edit { clear() }
             oppdaterNivaaer()
             historikklager.meldMerker()
         } else if (iOkt && medPause && naa.utfall.size == PAUSE_ETTER) {
@@ -176,6 +191,8 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun endreRunde(endring: (Runde) -> Runde) {
-        runde = runde?.let(endring)
+        val ny = runde?.let(endring) ?: return
+        runde = ny
+        if (!ny.ferdig) lagretRunde.edit { putString(OPPGAVE, ny.tilTekst(inndata)) }
     }
 }

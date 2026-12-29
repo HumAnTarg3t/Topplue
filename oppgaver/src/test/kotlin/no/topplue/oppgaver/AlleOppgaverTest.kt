@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 class AlleOppgaverTest {
     private val alle = Kategori.entries.toTypedArray()
 
-    private val MED_TO_VALG = setOf("enkelEllerDobbel", "ettEllerToOrd", "etEllerEn", "ogEllerAa", "toBetydninger", "aEllerAn")
+    private val MED_TO_VALG = setOf("enkelEllerDobbel", "ettEllerToOrd", "etEllerEn", "ogEllerAa", "toBetydninger", "aEllerAn", "forEllerFaar")
 
     @Test
     fun `riktig svar godtas, og formen passer`() = hverOppgave(*alle) { oppgave ->

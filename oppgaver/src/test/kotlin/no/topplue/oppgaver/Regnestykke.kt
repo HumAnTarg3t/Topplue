@@ -25,6 +25,15 @@ fun verdi(t: Int, n: Int = 1) = verdi(t.toBigInteger(), n.toBigInteger())
  */
 fun regnUt(uttrykk: String, x: Verdi? = null): Verdi = Regner(uttrykk.filterNot { it == ' ' || it == '\u00A0' }.replace("kr", ""), x).alt()
 
+/** Alt måles i mm, g, ml eller sekunder. Tabellen er skrevet for hånd, og ikke hentet fra appen. */
+val ENHETER: Map<String, Verdi> = mapOf(
+    "mm" to 1, "cm" to 10, "dm" to 100, "m" to 1000, "km" to 1_000_000, "mil" to 10_000_000,
+    "g" to 1, "hg" to 100, "kg" to 1000,
+    "ml" to 1, "cl" to 10, "dl" to 100, "l" to 1000,
+    "s" to 1, "min" to 60, "minutt" to 60, "time" to 3600, "timer" to 3600, "døgn" to 86_400,
+).mapValues { verdi(it.value) }
+private val enhet = Regex("(${ENHETER.keys.sortedByDescending { it.length }.joinToString("|")})(?![\\p{L}²³])")
+
 private const val HEVET = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 
 private class Regner(private val s: String, private val x: Verdi?) {
@@ -69,6 +78,7 @@ private class Regner(private val s: String, private val x: Verdi?) {
         i += tall.length
         val desimaler = tall.substringAfter(',', "").length
         val v = verdi(tall.replace(",", "").toBigInteger(), BigInteger.TEN.pow(desimaler))
+        enhet.matchAt(s, i)?.value?.let { i += it.length; return v * ENHETER.getValue(it) }
         return if (ta('x')) v * requireNotNull(x) { "Ukjent x i $s" } else v
     }
 }

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.ANTALL_HINT
+import no.topplue.oppgaver.Bilde
 import no.topplue.oppgaver.Ekstratast
 import no.topplue.oppgaver.Linjetaster
 import no.topplue.oppgaver.MINUS
@@ -218,17 +219,18 @@ private const val MAKS_I_KOLONNE = 12
 /** Er noen av svarene lengre enn dette, er de forklaringer og ikke ord. Da bruker vi mindre skrift. */
 private const val MAKS_STOR_SKRIFT = 24
 
-/** To til fire svar å velge mellom, i to kolonner når teksten ikke er for stor. */
+/** To til fire svar å velge mellom, i to kolonner når teksten ikke er for stor. Har svarene [bilder], vises de i stedet for teksten. */
 @Composable
-fun Alternativer(alternativer: List<String>, valgt: String, onVelg: (String) -> Unit) {
-    val kolonner = if (LocalDensity.current.fontScale < 1.3f && alternativer.all { it.length <= MAKS_I_KOLONNE }) 2 else 1
+fun Alternativer(alternativer: List<String>, valgt: String, onVelg: (String) -> Unit, bilder: Map<String, Bilde> = emptyMap()) {
+    val kolonner = if (bilder.isNotEmpty() || LocalDensity.current.fontScale < 1.3f && alternativer.all { it.length <= MAKS_I_KOLONNE }) 2 else 1
     val stil = if (alternativer.any { it.length > MAKS_STOR_SKRIFT }) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (rad in alternativer.chunked(kolonner)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (alternativ in rad) {
                     Valgknapp(alternativ == valgt, { onVelg(alternativ) }, Modifier.weight(1f).semantics { role = Role.RadioButton }) {
-                        MatteTekst(alternativ, stil.copy(textAlign = TextAlign.Center), Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                        val bilde = bilder[alternativ]
+                        if (bilde != null) Bildevisning(bilde.copy(beskrivelse = alternativ), hoyde = 116.dp) else MatteTekst(alternativ, stil.copy(textAlign = TextAlign.Center), Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
                     }
                 }
             }

@@ -7,8 +7,8 @@ import kotlin.random.Random
 /** Hoderegning etter kapittel 4 i docs/metodeguide.md. */
 internal val hoderegning: Map<Nivaa, List<Oppgavelager>> = mapOf(
     Nivaa.EN to listOf(::plussTil100, ::minusTil100, ::gangetabellen),
-    Nivaa.TO to listOf(::plussTresifret, ::minusTresifret, ::gangeTosifret, ::deling),
-    Nivaa.TRE to listOf(::plussDesimaltall, ::minusDesimaltall, ::gangeNaerHundre, ::delAvTall),
+    Nivaa.TO to listOf(::plussTresifret, ::minusTresifret, ::gangeTosifret, ::deling, ::overslag),
+    Nivaa.TRE to listOf(::plussDesimaltall, ::minusDesimaltall, ::gangeNaerHundre, ::delAvTall, ::overslagDesimaltall),
 )
 
 // Pluss

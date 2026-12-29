@@ -10,6 +10,11 @@ val nokkel = rootProject.file("keystore.properties").takeIf { it.exists() }?.let
     Properties().apply { fil.inputStream().use(::load) }
 }
 
+// Android sammenligner versjoner med ett helt tall. 1.2.3 blir 10203, så de to siste delene må være under 100.
+val versjon = providers.gradleProperty("versjon").get()
+val versjonstall = versjon.split(".").map(String::toInt).also { require(it.size == 3 && it.drop(1).all { del -> del in 0..99 }) { "Ugyldig versjon: $versjon" } }
+    .fold(0) { tall, del -> tall * 100 + del }
+
 android {
     namespace = "no.topplue.app"
     // Compose krever API 37.1 eller nyere ved bygging. Det er targetSdk som styrer oppførselen på telefonen.
@@ -24,8 +29,8 @@ android {
         applicationId = "no.topplue.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = versjonstall
+        versionName = versjon
     }
 
     signingConfigs {

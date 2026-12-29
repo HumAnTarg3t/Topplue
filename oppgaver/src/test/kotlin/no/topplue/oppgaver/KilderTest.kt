@@ -38,7 +38,7 @@ class KilderTest {
     @Test
     fun `alle oppgaver har gyldige kilder, og ordoppgaver lenker til ordet`() {
         val alle = ConcurrentHashMap<String, String>()
-        kildeliste.flatMap { it.kilder }.forEach { alle[it.adresse] = it.navn }
+        (kildeliste + LISENSER).flatMap { it.kilder }.forEach { alle[it.adresse] = it.navn }
         hverOppgave(*Kategori.entries.toTypedArray()) { oppgave ->
             assertTrue(oppgave.kilder.isNotEmpty())
             assertEquals(oppgave.kilder.size, oppgave.kilder.toSet().size)

@@ -69,16 +69,22 @@ private fun oving() = "Øving".let { gruppe ->
         Merke(
             "laertAvFeil", gruppe, "↻", "Lærte av feil",
             "Klar en type oppgave du har bommet på, to ganger på rad uten hjelp når den kommer tilbake.", 1, tell = Historikk::ferdigOvd,
-        )
+        ) +
+        Oppgavetype.alle.sumOf { it.antallUlike ?: 0 }.let { antall ->
+            Merke(
+                "olaNordmann", gruppe, "100\n%", "Ola Nordmann",
+                "Løs alle de $antall oppgavene i listene som har en slutt, med eller uten hjelp. Statistikken viser hva du har igjen. Merket er oppkalt etter folk flest. Folk flest har det ikke.", antall,
+            ) { h -> h.telling().filter { it.igjen != null }.sumOf { it.lost } }
+        }
 }
 
 private val kategorisymbol = mapOf(
-    Kategori.MATTE to "√", Kategori.HODEREGNING to "1 + 1", Kategori.TALLREKKER to "1 2 3",
+    Kategori.MATTE to "√", Kategori.HODEREGNING to "1 + 1", Kategori.TALLREKKER to "1 2 3", Kategori.MAAL to "cm",
     Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.ALFABET to "ABC", Kategori.TRAFIKK to "STOP",
 )
 
-/** Alle eller nesten alle oppgavene her har to til fire alternativer. Da må rekken være så lang at det ikke nytter å gjette. */
-private val KAN_GJETTES = setOf(Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAFIKK)
+/** Mange av oppgavene her har to til fire alternativer. Da må rekken være så lang at det ikke nytter å gjette. */
+private val KAN_GJETTES = setOf(Kategori.MAAL, Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAFIKK)
 
 /** Å velge et vanskelig nivå selv er ikke nok. Klarer man nivå 3, har man også vist at man kan nivå 2. */
 private fun mestring() = "Mestring".let { gruppe ->

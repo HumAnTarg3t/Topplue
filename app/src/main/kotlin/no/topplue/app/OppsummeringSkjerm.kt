@@ -4,13 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,6 +34,7 @@ fun OppsummeringSkjerm(
     nyeNivaaer: List<Hendelse.NyttNivaa>,
     antallSvar: Int,
     medTrafikk: Boolean,
+    lagringFeilet: Boolean,
     onNyRunde: (Nivaa) -> Unit,
     onHjem: () -> Unit,
 ) {
@@ -64,6 +60,7 @@ fun OppsummeringSkjerm(
             Rad("Riktig med hjelp", antall[Utfall.RIKTIG_MED_HJELP])
             Rad("Galt", antall[Utfall.GALT])
         }
+        if (lagringFeilet) IkkeLagret()
         NyeMerker(nyeMerker)
         if (nyeNivaaer.isNotEmpty()) Boks(MaterialTheme.colorScheme.primaryContainer) {
             Text("Nytt nivå neste gang", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -77,7 +74,7 @@ fun OppsummeringSkjerm(
             )
             Boks(MaterialTheme.colorScheme.surface) {
                 for (oppgave in gale) {
-                    oppgave.bilde?.let { Bildevisning(it, hoyde = 130.dp) }
+                    (oppgave.bilde ?: oppgave.valgbilder[oppgave.svar])?.let { Bildevisning(it, hoyde = 130.dp) }
                     CompositionLocalProvider(LocalEngelskeDeler provides oppgave::engelskeDeler) { LinjeMedForklaring(oppgave.medSvar()) }
                 }
             }

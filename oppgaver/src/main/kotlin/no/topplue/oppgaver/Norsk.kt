@@ -4,7 +4,7 @@ import kotlin.random.Random
 
 internal val norsk: Map<Nivaa, List<Oppgavelager>> = mapOf(
     Nivaa.EN to listOf(::stavelser, ::enkelEllerDobbel),
-    Nivaa.TO to listOf(::ettEllerToOrd, ::kjEllerSj, ::etEllerEn),
+    Nivaa.TO to listOf(::ettEllerToOrd, ::kjEllerSj, ::etEllerEn, ::forEllerFaar),
     Nivaa.TRE to listOf(::ogEllerAa, ::toBetydninger, ::nyeOrd),
 )
 
@@ -244,6 +244,35 @@ private fun ogEllerAa(random: Random): Oppgave {
             hint1 = "Hvordan blir setningen i fortid?",
             hint2 = "I fortid blir det «$medHull» Har begge verbene endret seg?",
             linjer = listOf(Linje(fortid, "$endring $regel")),
+        ),
+        random,
+    )
+}
+
+// For eller får
+
+private fun forEllerFaar(random: Random): Oppgave {
+    val faar = random.nextBoolean()
+    val (setning, svar) = FOR_ELLER_FAAR.filter { (it[1] == "får") == faar }.random(random)
+    val medFikk = setning.replace("___", "fikk")
+    return ordvalg(
+        "forEllerFaar", Nivaa.TO, ORDET_MANGLER, setning, svar,
+        listOf(
+            if (faar) {
+                KjentFeil("for", "Bytt ut ordet med «fikk»: «$medFikk» Det går bra, så det er verbet «å få» som mangler.")
+            } else {
+                KjentFeil("får", "«Får» er en form av verbet «å få». Da måtte vi også kunne si «${medFikk.removeSuffix(".")}», og det går ikke.")
+            },
+        ),
+        Losning(
+            navn = "Bytt ut ordet med «fikk»",
+            hint1 = "Kan du bytte ut ordet med «fikk»?",
+            hint2 = "Si det høyt: «$medFikk» Høres det riktig ut?",
+            linjer = if (faar) {
+                listOf(Linje(medFikk, "«Fikk» passer, så ordet er en form av verbet «å få»: I dag får jeg, i går fikk jeg."))
+            } else {
+                listOf(Linje(setning.replace("___", svar), "«Fikk» passer ikke her, så det kan ikke være «får»."))
+            },
         ),
         random,
     )

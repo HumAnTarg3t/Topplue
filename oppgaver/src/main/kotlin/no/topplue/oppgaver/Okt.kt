@@ -5,19 +5,20 @@ import kotlin.random.Random
 
 private val VANLIG_OKT: Map<Kategori, Int> = linkedMapOf(
     Kategori.MATTE to 2,
-    Kategori.HODEREGNING to 2,
+    Kategori.HODEREGNING to 1,
     Kategori.TALLREKKER to 1,
+    Kategori.MAAL to 1,
     Kategori.NORSK to 2,
     Kategori.ENGELSK to 1,
     Kategori.MAANEDER to 1,
     Kategori.ALFABET to 1,
 )
 
-private val OKT_MED_TRAFIKK = VANLIG_OKT + mapOf(Kategori.HODEREGNING to 1, Kategori.TRAFIKK to 1)
+private val OKT_MED_TRAFIKK = VANLIG_OKT + mapOf(Kategori.MATTE to 1, Kategori.TRAFIKK to 1)
 
 /**
  * Hvor mange oppgaver dagens økt har fra hver kategori. Trafikkregler er for den som kjører eller skal ta førerkort,
- * så dem må man velge selv. De tar plassen til én oppgave i hoderegning, og økta er like lang.
+ * så dem må man velge selv. De tar plassen til én oppgave i matte, og økta er like lang.
  */
 fun oktfordeling(medTrafikk: Boolean): Map<Kategori, Int> = if (medTrafikk) OKT_MED_TRAFIKK else VANLIG_OKT
 

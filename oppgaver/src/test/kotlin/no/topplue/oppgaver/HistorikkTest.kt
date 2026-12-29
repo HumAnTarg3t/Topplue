@@ -1,10 +1,12 @@
 package no.topplue.oppgaver
 
 import java.io.File
+import java.io.IOException
 import java.time.LocalDate
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -136,6 +138,13 @@ class HistorikkTest {
         } finally {
             fil.delete()
         }
+    }
+
+    @Test
+    fun `vi faar vite det naar telefonen er full, saa vi kan proeve igjen`() {
+        // På /dev/full går det aldri an å skrive noe.
+        val full = File("/dev/full").takeIf { it.exists() } ?: return
+        assertFailsWith<IOException> { Historikkfil(full).leggTil(listOf(Hendelse.Oktferdig(dag))) }
     }
 
     @Test

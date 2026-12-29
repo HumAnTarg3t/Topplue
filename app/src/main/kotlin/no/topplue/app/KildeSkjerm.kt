@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.EGNE_VALG
 import no.topplue.oppgaver.Kilde
+import no.topplue.oppgaver.LISENSER
 import no.topplue.oppgaver.PERSONVERN
 import no.topplue.oppgaver.kildeliste
 
@@ -32,6 +34,12 @@ fun OmAppenSkjerm(onTilbake: () -> Unit) {
     BackHandler(onBack = onTilbake)
     Menyside {
         Sidetopp("Om appen", onTilbake)
+        val context = LocalContext.current
+        Text(
+            "Topplue ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Text("Ikke stol blindt på en app, heller ikke denne. Her er kildene våre, så du kan sjekke oss.", style = MaterialTheme.typography.bodyLarge)
         Text(
             "Lenkene åpnes i nettleseren. De som har laget kildene, har ikke vært med på å lage appen.",
@@ -47,6 +55,7 @@ fun OmAppenSkjerm(onTilbake: () -> Unit) {
             Bokstittel("Personvern")
             for (avsnitt in PERSONVERN) Text(avsnitt, style = MaterialTheme.typography.bodyLarge)
         }
+        Kildeboks(LISENSER.navn, LISENSER.kilder, LISENSER.merknad)
     }
 }
 
@@ -87,4 +96,4 @@ fun Kildeboks(tittel: String, kilder: List<Kilde>, merknad: String? = null) {
 }
 
 @Composable
-private fun Bokstittel(tekst: String) = Text(tekst, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+fun Bokstittel(tekst: String) = Text(tekst, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)

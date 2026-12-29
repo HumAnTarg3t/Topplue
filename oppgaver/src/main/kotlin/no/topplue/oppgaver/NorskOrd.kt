@@ -150,6 +150,54 @@ internal val INTETKJONN = ord("eple hus barn tog vindu hjul glass brev brød tel
 internal val HANKJONN = ord("bil skole stol hund katt sykkel nøkkel banan båt vinter")
 internal val HUNKJONN = ord("jente bok dør klokke avis lampe tann elv hånd hytte")
 
+/** Setning og riktig ord. Bytter vi ut «får» med «fikk», blir det fortsatt en setning. Med «for» blir det tull. */
+internal val FOR_ELLER_FAAR = tabell("""
+    Hun ___ ny sykkel. | får
+    Jeg ___ ikke sove. | får
+    Vi ___ besøk av bestemor. | får
+    Han ___ god hjelp av læreren. | får
+    Du ___ en klem. | får
+    De ___ tvillinger. | får
+    Katten ___ mat to ganger om dagen. | får
+    Jeg ___ vondt i hodet av bråket. | får
+    Hun ___ lov til å være oppe lenge. | får
+    Vi ___ pizza til middag. | får
+    Han ___ ikke opp døra. | får
+    Barna ___ is på stranda. | får
+    Læreren ___ mange spørsmål. | får
+    Planten ___ nye blader. | får
+    Du ___ svar på brevet. | får
+    Hunden ___ gå uten bånd. | får
+    Vi ___ snø hver vinter. | får
+    Jeg ___ lyst på kakao. | får
+    Laget ___ straffespark. | får
+    Hun ___ gode karakterer. | får
+    Han ___ skylda hver gang. | får
+    De ___ det ikke til. | får
+    Takk ___ maten. | for
+    Skoene er ___ små. | for
+    Hun er redd ___ hunder. | for
+    Han la seg, ___ han var trøtt. | for
+    Vi sparer ___ å reise. | for
+    De flyttet hit ___ to år siden. | for
+    Boka passer ___ alle. | for
+    Det er ___ kaldt til å bade. | for
+    Hva er det ___ noe? | for
+    Jeg kom ___ sent til timen. | for
+    Hun jobber ___ kommunen. | for
+    Han har ansvar ___ maten. | for
+    Vi heier på dem, ___ de er flinke. | for
+    Jeg betalte hundre kroner ___ lua. | for
+    Hun trakk ___ gardinene. | for
+    Han vant ___ første gang. | for
+    Vi tok bussen i stedet ___ toget. | for
+    Det skjedde ___ lenge siden. | for
+    Hun snakket ___ fort. | for
+    Han er kjent ___ vaflene sine. | for
+    Hun stemte ___ forslaget. | for
+    Turen er bra ___ helsa. | for
+""")
+
 /** Setning, riktig ord og setningen i fortid. */
 internal val OG_ELLER_AA = tabell("""
     Hun sitter ___ leser. | og | Hun satt og leste.

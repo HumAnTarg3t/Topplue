@@ -38,7 +38,7 @@ class NorskTest {
         val sett = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
         hverOppgave(Kategori.NORSK) { sett.add(it.sporsmal) }
         val ventet = STAVELSESORD + (INTETKJONN + HANKJONN + HUNKJONN).map { "___ $it" } +
-            listOf(KONSONANTER, SAMMENSATTE, FASTE_UTTRYKK, KJ_OG_SJ, OG_ELLER_AA, TO_BETYDNINGER).flatten().flatten().filter { "___" in it } + NYE_ORD.map { it[1] }
+            listOf(KONSONANTER, SAMMENSATTE, FASTE_UTTRYKK, KJ_OG_SJ, FOR_ELLER_FAAR, OG_ELLER_AA, TO_BETYDNINGER).flatten().flatten().filter { "___" in it } + NYE_ORD.map { it[1] }
         assertEquals(ventet.toSet(), sett.toSet())
     }
 

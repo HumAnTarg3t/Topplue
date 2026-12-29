@@ -78,6 +78,7 @@ fun opplest(tekst: String): String = tekst
     .replace(" − ", " minus ")
     .replace(" + ", " pluss ")
     .replace(" = ", " er lik ")
+    .replace(" ≈ ", " er tilnærmet lik ")
     .replace(" < ", " er mindre enn ")
     .replace(" > ", " er større enn ")
     .replace("−", "minus ")
@@ -85,7 +86,7 @@ fun opplest(tekst: String): String = tekst
     .replace(", ?", ", og så?")
     .replace(HULL, "tom plass")
 
-private val mellomromFoerEnhet = Regex("""(?<=\d) (?=%|kr(?!\p{L}))""")
+private val mellomromFoerEnhet = Regex("""(?<=\d) (?=%|(kr|mil|[kdcm]?m|[kh]?g|[dcm]?l|min|s)(?!\p{L}))|(?<=\bkl\.) (?=\d)""")
 
 /** Tallet og enheten skal stå på samme linje: aldri «25» på én linje og «%» på den neste. */
 private fun medFastEnhet(tekst: String) = tekst.replace(mellomromFoerEnhet, "\u00A0")

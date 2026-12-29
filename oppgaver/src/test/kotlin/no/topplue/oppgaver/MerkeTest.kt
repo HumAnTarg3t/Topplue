@@ -30,14 +30,14 @@ class MerkeTest {
     @Test
     fun `merkene er komplette, og id-ene er de som ligger lagret paa telefonen`() {
         assertEquals(
-            "forsteOppgave forsteOkt littAvAlt oppgaver50 oppgaver250 oppgaver1000 laertAvFeil feilfriRunde " +
-                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE NORSK-TO NORSK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE ALFABET-TO ALFABET-TRE TRAFIKK-TO TRAFIKK-TRE " +
+            "forsteOppgave forsteOkt littAvAlt oppgaver50 oppgaver250 oppgaver1000 laertAvFeil olaNordmann feilfriRunde " +
+                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE MAAL-TO MAAL-TRE NORSK-TO NORSK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE ALFABET-TO ALFABET-TRE TRAFIKK-TO TRAFIKK-TRE " +
                 "plussSkriftlig minusSkriftlig gangeSkriftlig deleSkriftlig sudoku4 sudoku6 sudoku9 ovelser10 ovelser50 alleOvelser " +
                 "morgenfugl matpakke helgekos ekstranummer takkForHjelpen gaIkkeOpp uteAvSyne kleinStillhet fastInventar " +
                 "nysgjerrig svaret42 sofagris piDagen syttendeMai nyttaar",
             Merke.alle.joinToString(" "), "en id må aldri endres eller fjernes",
         )
-        assertEquals(49, Merke.alle.map { it.navn }.toSet().size)
+        assertEquals(52, Merke.alle.map { it.navn }.toSet().size)
         for (m in Merke.alle) {
             for (tekst in listOfNotNull(m.gruppe, m.navn, m.krav, m.ledetraad) + m.symbol.lines()) sjekkTegn(tekst)
             assertTrue(m.krav.endsWith(".") && m.krav.first().isUpperCase() && !m.navn.endsWith("."), m.krav)
@@ -58,6 +58,10 @@ class MerkeTest {
         "oppgaver50" -> svar("dobling", "G".repeat(9) + "RH".repeat(25))
         "oppgaver250" -> svar("dobling", "G".repeat(9) + "RH".repeat(125))
         "oppgaver1000" -> svar("dobling", "G".repeat(9) + "RH".repeat(500))
+        // Oppgavene uten slutt teller ikke, og ikke den samme oppgaven to ganger eller med galt svar.
+        "olaNordmann" -> Oppgavetype.alle.flatMap { t -> List(t.antallUlike ?: 3) { Hendelse.Svar(dag, t, if (it % 2 == 0) Utfall.RIKTIG else Utfall.RIKTIG_MED_HJELP, "$it") } }.sortedBy { it.type.id == "gangetabellen" }.let {
+            it.dropLast(1) + it.first() + it.last().copy(utfall = Utfall.GALT) + it.last()
+        }
         "laertAvFeil" -> svar("dobling", "GRR") + svar("dobling", "R", dag.plusDays(1)) + svar("dobling", "RR", dag.plusDays(2)) + svar("dobling", "R", dag.plusDays(4))
         "feilfriRunde" -> svar("dobling", "GRRRRRRRRRR") + Hendelse.Rundeferdig(dag)
         "sudoku4" -> listOf(Hendelse.Sudokulost(dag, Sudokustorrelse.SEKS, 0), Hendelse.Sudokulost(dag, Sudokustorrelse.FIRE, 9))
@@ -88,7 +92,7 @@ class MerkeTest {
         "nyttaar" -> svar("potens", "R", LocalDate.of(2026, 12, 31)) + svar("dobling", "G", LocalDate.of(2027, 1, 1))
         else -> {
             val (kategori, nivaa) = id.split("-").let { (k, n) -> Kategori.valueOf(k) to Nivaa.valueOf(n) }
-            val (riktige, blant) = if (kategori in setOf(Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
+            val (riktige, blant) = if (kategori in setOf(Kategori.MAAL, Kategori.NORSK, Kategori.MAANEDER, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
             // Svar på lavere nivåer teller ikke, og det gjør heller ikke nok riktige spredt på for mange svar.
             val annet = Oppgavetype.typer(kategori, Nivaa.EN)[0].id
             val her = Oppgavetype.typer(kategori, nivaa).last().id
@@ -199,8 +203,9 @@ class MerkeTest {
         }
         h = h.spill(dagensOkt(h, dager.last(), random), dager.last()) { svarRiktigPaaArk() }
         h = h.medPaafunn(Paafunn.NYSGJERRIG, dager.last()).medNyeMerker(dager.last())
-        assertEquals(emptyList(), h.fremgang().filter { !it.faatt }.map { "${it.merke} ${it.antall}" })
-        assertEquals(Merke.alle.size, h.hendelser.count { it is Hendelse.NyttMerke })
+        // «Ola Nordmann» krever alle oppgavene, og prøves i OppgavetellingTest.
+        assertEquals(listOf("olaNordmann"), h.fremgang().filter { !it.faatt }.map { it.merke.id })
+        assertEquals(Merke.alle.size - 1, h.hendelser.count { it is Hendelse.NyttMerke })
         assertEquals(Paafunn.entries.size, h.hendelser.count { it is Hendelse.Gjort }, "hvert påfunn lagres bare én gang")
         val fil = File.createTempFile("merker", ".txt")
         try {

@@ -38,12 +38,20 @@ private fun britishCouncil(navn: String, side: String) = Kilde("British Council:
 private val REGNESTRATEGIER = matematikksenteret("Barns utvikling av regnestrategier", "2022-11/Barns%20utvikling%20av%20regnestrategier.pdf")
 private val TALLFORSTAAELSE = matematikksenteret("Tallforståelse – beregning", "2023-04/tallforst%C3%A5else2.pdf")
 private val DESIMALTALL = matematikkOrg("Addisjon og subtraksjon av desimaltall", "artikkel.html?tid=154312&within_tid=154309")
+private val OVERSLAG = ndla("Overslagsregning og hoderegning", "r/matematikk-1p-y---fd/overslagsregning-og-hoderegning/50e0119838")
 private val BROK_PLUSS_MINUS = matematikkOrg("Addisjon og subtraksjon med brøk", "artikkel.html?tid=125849&within_tid=125845")
 private val POTENSREGLER = matematikkOrg("Oppsummering av regneregler for potenser", "artikkel.html?tid=154288&within_tid=154286")
 private val LIKNING = matematikkOrg("Løs en førstegradslikning", "artikkel.html?tid=154271")
 private val LIKNING_NDLA = ndla("Likninger løst ved regning", "nb/r/matematikk-1p/likninger-likninger-lost-ved-regning/0f1161d4d0")
 private val PROSENTREGNING = snl("Prosentregning", "prosentregning")
 private val ARITMETISK_REKKE = snl("Aritmetisk rekke", "aritmetisk_rekke")
+private val LENGDE = ndla("Måleenheter for lengde", "nb/r/matematikk-1p/maleenheter-for-lengde/9a37e847a2")
+private val MASSE = snl("Hektogram", "hektogram")
+private val VOLUM = snl("Liter", "liter")
+private val SEKSTITALLSYSTEM = matematikkOrg("60-tallsystem", "artikkel.html?tid=155852&within_tid=154309")
+private val KLOKKE = Kilde("Lille norske leksikon: Klokke", "https://lille.snl.no/klokke")
+private val KLOKKA_MED_ORD = Kilde("NTNU, Ung i Norge: Klokka", "https://www.hf.ntnu.no/now/lny/ex/0403d.htm")
+private val KLOKKESLETT = spraakraadet("Klokkeslett", "tall-tid-dato")
 private val ETT_ELLER_FLERE_ORD = spraakraadet("Eitt eller fleire ord", "eitt-eller-fleire-ord")
 private val SUBSTANTIV = ndla("Nouns", "r/engelsk-sf/nouns/caa9f7306b")
 private val TELLELIGE = britishCouncil("Count nouns", "count-nouns")
@@ -98,6 +106,8 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "minusDesimaltall" to listOf(DESIMALTALL),
     "gangeNaerHundre" to listOf(TALLFORSTAAELSE),
     "delAvTall" to listOf(TALLFORSTAAELSE),
+    "overslag" to listOf(OVERSLAG, matematikkOrg("Overslagsregning", "oss.html?tid=231793")),
+    "overslagDesimaltall" to listOf(OVERSLAG, matematikkOrg("Overslag, avrunding og avbetaling", "oss.html?tid=88923")),
 
     "fastHoppOpp" to listOf(ARITMETISK_REKKE),
     "fastHoppNed" to listOf(ARITMETISK_REKKE),
@@ -106,11 +116,26 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "kvadrattall" to listOf(snl("Kvadrattall", "kvadrattall")),
     "toRegler" to listOf(matematikksenteret("Mønster, sammenhenger og argumentasjon", "2022-04/M%C3%B8nster%20sammenheng%20argumentasjon.pdf")),
 
+    "lengde" to listOf(LENGDE),
+    "masseOgVolum" to listOf(MASSE, VOLUM),
+    "klokka" to listOf(KLOKKE, KLOKKA_MED_ORD),
+    "timerOgMinutter" to listOf(SEKSTITALLSYSTEM, snl("Time", "time")),
+    "lengdeMedKomma" to listOf(LENGDE),
+    "masseOgVolumMedKomma" to listOf(MASSE, VOLUM),
+    "digitalklokke" to listOf(KLOKKA_MED_ORD, KLOKKESLETT),
+    "viserTilDigital" to listOf(KLOKKE, KLOKKESLETT),
+    "digitalTilViser" to listOf(KLOKKE, KLOKKESLETT),
+    "tidFram" to listOf(SEKSTITALLSYSTEM, KLOKKESLETT),
+    "toEnheter" to listOf(LENGDE, MASSE, VOLUM),
+    "timerMedKomma" to listOf(SEKSTITALLSYSTEM, matematikkOrg("Målingsforhold", "artikkel.html?tid=199511&within_tid=199510")),
+    "tidMellom" to listOf(SEKSTITALLSYSTEM),
+
     "stavelser" to listOf(snl("Stavelse", "stavelse")),
     "enkelEllerDobbel" to listOf(BOKMAALSORDBOKA, ndla("Lang eller kort vokal", "nb/r/norsk-kort-botid-yf/lang-eller-kort-vokal/535f118a3d")),
     "ettEllerToOrd" to listOf(BOKMAALSORDBOKA, ETT_ELLER_FLERE_ORD),
     "kjEllerSj" to listOf(BOKMAALSORDBOKA, ndla("Sj- og kj-lyden", "nb/r/norsk-kort-botid-yf/sj--og-kj-lyden/0b9823b226")),
     "etEllerEn" to listOf(BOKMAALSORDBOKA),
+    "forEllerFaar" to listOf(ndla("For eller får?", "nb/r/norsk-sf-vg1/for-eller-far/c1eb3f9878")),
     "ogEllerAa" to listOf(spraakraadet("Å eller og", "a-eller-og")),
     "toBetydninger" to listOf(BOKMAALSORDBOKA, ETT_ELLER_FLERE_ORD),
     "nyeOrd" to listOf(BOKMAALSORDBOKA, snl("Slang", "slang"), Kilde("Wikipedia: Årets ord", "https://no.wikipedia.org/wiki/%C3%85rets_ord")),
@@ -196,10 +221,20 @@ val kildeliste: List<Kildegruppe> =
         Kildegruppe("Bevegelse", Ovelsestype.entries.flatMap { it.kilder }.distinct()) +
         Kildegruppe("Ordlister vi har kontrollert ordene mot", ordlister)
 
+/** Lisensen til Kotlin og Compose krever at teksten følger med. Den ligger i app/src/main/assets. */
+val LISENSER = Kildegruppe(
+    "Lisenser",
+    listOf(
+        Kilde("Topplue: PolyForm Noncommercial License 1.0.0", "https://polyformproject.org/licenses/noncommercial/1.0.0"),
+        Kilde("Kotlin og Jetpack Compose: Apache License, Version 2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
+    ),
+    "Appen er gratis. Du kan bruke, endre og dele den, men ikke tjene penger på den. Den er laget med Kotlin og Jetpack Compose, som har sin egen lisens.",
+)
+
 /** Det appen lover om personvern. PersonvernTest sjekker at det stemmer. */
 val PERSONVERN = listOf(
     "Appen samler ikke inn noe om deg. Den har ikke tilgang til internett, og den har verken konto, reklame eller sporing.",
-    "Svarene, merkene og valgene dine lagres bare på telefonen. De blir borte hvis du avinstallerer appen, og de følger ikke med til en ny telefon.",
+    "Svarene, merkene og valgene dine lagres bare på telefonen, og blir borte hvis du avinstallerer appen. Under Statistikk kan du lagre fremgangen i en fil. Den havner der du selv velger, og i den står det ingenting om hvem du er.",
     "Trykker du på en kilde, åpnes nettsiden i nettleseren. Da gjelder personvernreglene til den siden.",
     "Vi vet altså ingenting om deg. Ikke engang om du liker brøk.",
 )

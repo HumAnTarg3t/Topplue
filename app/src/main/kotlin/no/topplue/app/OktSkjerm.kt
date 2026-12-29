@@ -75,7 +75,7 @@ fun OktSkjerm(
         Boks(MaterialTheme.colorScheme.surface) {
             val neste = historikk.nesteOvelse()
             Bryter("Øvelse som pause", "Midt i økta: ${neste.navn.replaceFirstChar { it.lowercaseChar() }}, ${neste.mengde}", medPause, onPause)
-            Bryter("Trafikkregler", "For deg som kjører eller skal ta førerkort. Tar plassen til én oppgave i hoderegning.", medTrafikk, onTrafikk)
+            Bryter("Trafikkregler", "For deg som kjører eller skal ta førerkort. Tar plassen til én oppgave i matte.", medTrafikk, onTrafikk)
         }
     }
 }

@@ -93,6 +93,24 @@ class OppgavetellingTest {
     }
 
     @Test
+    fun `det gaar an aa lose alt og bli Ola Nordmann`() {
+        val lost = Oppgavetype.alle.parallelStream().flatMap { type ->
+            val random = Random(8)
+            val funnet = mutableSetOf<String>()
+            var trekk = 0
+            while (funnet.size < (type.antallUlike ?: 0)) {
+                funnet += type.trekk(random, mutableSetOf(), funnet).kjennemerke
+                assertTrue(++trekk < 400, "$type blir aldri ferdig: ${funnet.size} av ${type.antallUlike}")
+            }
+            funnet.map { Hendelse.Svar(dag, type, Utfall.RIKTIG, it) }.stream()
+        }.toList()
+        fun ola(h: List<Hendelse>) = Historikk(h).fremgang().single { it.merke.navn == "Ola Nordmann" }
+        assertTrue(ola(lost).faatt)
+        assertEquals(lost.size - 1, ola(lost.drop(1)).antall)
+        assertEquals(3404, lost.size, "Endres tallet, må det være med vilje")
+    }
+
+    @Test
     fun `okta gir ogsaa helst oppgaver man ikke har lost`() {
         val h = Historikk(Nivaa.entries.flatMap { n -> Oppgavetype.typer(Kategori.MAANEDER, n) }.flatMap { type ->
             val random = Random(1)

@@ -198,6 +198,19 @@ Matteoppgaver uten utregning på skjermen skal kunne løses uten papir. Da gjeld
 - Den første metoden og hintene bruker ikke desimaltall.
 - En test går gjennom alle oppgavetypene og stopper oppgaver som bryter reglene.
 
+### Overslag [57][58]
+
+Et overslag er et svar som er nær nok. Vi runder til tall som er lette å regne med, og bruker tegnet ≈, som leses «tilnærmet lik».
+
+| Regneart | Slik runder vi | Eksempel |
+|---|---|---|
+| Pluss | Ett tall ned og ett opp | 412 + 289 ≈ 400 + 300 = 700 |
+| Minus | Begge samme vei | 812 − 389 ≈ 800 − 400 = 400 |
+| Gange | Ett tall opp og ett ned | 48 · 21 ≈ 50 · 20 = 1000 |
+| Dele | Begge samme vei, til et stykke som går opp | 632 : 8 ≈ 640 : 8 = 80 |
+
+- Oppgavene har fire alternativer, og de gale ligger minst tre ganger så langt unna som det riktige. Da er svaret det samme uansett hvordan man runder. ⚠️ (vårt valg)
+
 ## 5. Regnerekkefølge
 
 1. Parenteser
@@ -404,6 +417,11 @@ Kilder: [15], og [17] for *i morgen*.
 - «Jeg liker **å** lese» blir «Jeg likte å lese». *Lese* endrer seg ikke, altså *å*.
 - Tas ikke med, fordi begge er godtatt: *vær så snill og/å* og *vær så god og/å*. [18]
 
+### For eller får
+*Får* er en form av verbet *å få*. **Hint: bytt ut ordet med «fikk».** [59]
+- «Hun **får** ny sykkel» blir «Hun fikk ny sykkel». Det går bra, altså *får*.
+- «Takk **for** maten» blir «Takk fikk maten». Det går ikke, altså *for*.
+
 ### Enkel eller dobbel konsonant
 Lang vokal får én konsonant, kort vokal får to: *tak* og *takk*, *mat* og *matt*. [19]
 - I appen: Hint 1 spør om vokalen er lang eller kort. Hint 2 er regelen.
@@ -583,7 +601,27 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 - Tegningene er våre egne. Fargene og detaljene kan avvike litt fra de offisielle skiltene.
 - Appen er repetisjon, og ikke føreropplæring. Det står ved kildene.
 
-## 16. Hva læreplanen sier
+## 16. Mål og tid
+
+### Gjøre om enheter [60][61][62]
+- Hint 1 spør alltid hvor mange små det går i én stor: «Hvor mange centimeter er det i 1 meter?»
+- Fra stor til liten enhet ganger vi. Fra liten til stor enhet deler vi. Ganger vi med 10, 100 eller 1000, flytter vi kommaet én, to eller tre plasser.
+- Forstavelsene forklarer reglene: *kilo* er tusen, *hekto* er hundre, *desi* er tidel, *centi* er hundredel og *milli* er tusendel. En norsk mil er 10 km.
+- To enheter i samme tall, som 2 m og 7 cm, gjøres om til samme enhet før vi legger sammen.
+
+### Klokka [63][64][65]
+- Vi leser den lange viseren først, og så den korte. Det er 5 minutter mellom tallene.
+- Fra 20 til 40 minutter over går vi ut fra halv: *ti på halv ni*, *fem over halv ni*. *Halv ni* er en halv time **før** ni, ikke etter, som på engelsk.
+- Etter klokka 12 på dagen legger vi til 12 timer på en digital klokke. Oppgavene bruker bare timer der alle er enige om det er morgen, ettermiddag eller kveld. ⚠️ (vårt valg)
+- Klokkeslett skrives med punktum: *kl. 08.05*.
+
+### Regne med tid [66]
+- En time har 60 minutter, ikke 100. Det er den vanligste feilen, og den får egen forklaring.
+- Fram i tid: først timene, så minuttene via neste hele time. Den andre måten er å legge sammen minuttene og gjøre 60 av dem om til en time.
+- Mellom to klokkeslett: til neste hele time, så hele timer, så resten.
+- Timer med komma: 0,1 timer er 6 minutter, og 1,5 timer er 90 minutter.
+
+## 17. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -600,7 +638,7 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Funksjoner | 8. | Ikke i versjon 1 |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 17. Det vi ikke har sjekket
+## 18. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
@@ -685,3 +723,13 @@ Lest 28. desember 2026.
 54. Statens vegvesen, Trafikkskilt: https://www.vegvesen.no/trafikkinformasjon/vei-og-skilt/trafikkskilt/
 55. Lovdata, Vegtrafikkloven, § 6 om fartsgrensene 50 og 80 km/t: https://lovdata.no/lov/1965-06-18-4
 56. Statens vegvesen, Trafikkregler: https://www.vegvesen.no/trafikkinformasjon/trafikksikkerhet/trafikkregler/
+57. NDLA, Overslagsregning og hoderegning: https://ndla.no/r/matematikk-1p-y---fd/overslagsregning-og-hoderegning/50e0119838
+58. matematikk.org, Overslagsregning: https://www.matematikk.org/oss.html?tid=231793, og Overslag, avrunding og avbetaling: https://www.matematikk.org/oss.html?tid=88923
+59. NDLA, For eller får?: https://ndla.no/nb/r/norsk-sf-vg1/for-eller-far/c1eb3f9878
+60. NDLA, Måleenheter for lengde: https://ndla.no/nb/r/matematikk-1p/maleenheter-for-lengde/9a37e847a2
+61. Store norske leksikon, om masse og volum: https://snl.no/hektogram og https://snl.no/liter
+62. Store norske leksikon, SI-prefikser: https://snl.no/SI-prefikser
+63. Lille norske leksikon, Klokke: https://lille.snl.no/klokke
+64. NTNU, Ung i Norge, Klokka: https://www.hf.ntnu.no/now/lny/ex/0403d.htm
+65. Språkrådet, Klokkeslett: https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/
+66. matematikk.org, 60-tallsystem: https://www.matematikk.org/artikkel.html?tid=155852&within_tid=154309, og Store norske leksikon, Time: https://snl.no/time

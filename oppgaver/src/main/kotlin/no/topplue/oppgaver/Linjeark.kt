@@ -47,6 +47,12 @@ abstract class Linjeark internal constructor() : Ark {
     abstract fun vis(linje: String, tomPlass: Char): String
 
     override fun tomt() = Linjeutregning(this)
+
+    override fun hentFram(tekst: String): Linjeutregning {
+        val (valgt, hjelp, skrevet) = tekst.split(";")
+        val linjer = skrevet.split("|").take(maksLinjer)
+        return Linjeutregning(this, linjer, valgt.toInt().coerceIn(linjer.indices), brukteHjelp = hjelp.toBooleanStrict())
+    }
 }
 
 /** Det eleven har skrevet på linjearket. */
@@ -122,6 +128,8 @@ data class Linjeutregning(
         }
         return paaNeste.medHint(hint)
     }
+
+    override fun tilTekst(): String = "$valgt;$brukteHjelp;${linjer.joinToString("|")}"
 
     private fun medHint(hint: Linjehint) = copy(antallHint = 1, hinttekster = listOf(hint.sporsmal, hint.tips), brukteHjelp = true)
 

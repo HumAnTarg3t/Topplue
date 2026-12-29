@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         idag = LocalDate.now()
+        application.historikklager.lagre()
     }
 }
 
@@ -87,7 +88,7 @@ private fun TopplueApp(
                 onTilbake = bevegelse::tilForsiden,
                 merknad = STOPPREGEL,
             )
-            visStatistikk -> StatistikkSkjerm(historikk, idag, modell.medTrafikk, onTilbake = { visStatistikk = false })
+            visStatistikk -> StatistikkSkjerm(lager, idag, modell.medTrafikk, onTilbake = { visStatistikk = false })
             visPrestasjoner -> PrestasjonSkjerm(historikk, onTilbake = { visPrestasjoner = false })
             visOmAppen -> OmAppenSkjerm(onTilbake = { visOmAppen = false })
             pause != null -> Pause(pause, onSvar = modell::svarPaaPause, onAvslutt = modell::avslutt)
@@ -113,6 +114,7 @@ private fun TopplueApp(
                 onOmAppen = { visOmAppen = true },
                 nyeMerker = lager.nyeMerker,
                 onNysgjerrig = lager::nysgjerrig,
+                lagringFeilet = lager.lagringFeilet,
             )
             runde == null -> NivaaSkjerm(
                 navn = kategori!!.navn,
@@ -128,6 +130,7 @@ private fun TopplueApp(
                 nyeNivaaer = modell.nyeNivaaer,
                 antallSvar = historikk.antallSvar,
                 medTrafikk = modell.medTrafikk,
+                lagringFeilet = lager.lagringFeilet,
                 onNyRunde = modell::start,
                 onHjem = modell::tilForsiden,
             )
