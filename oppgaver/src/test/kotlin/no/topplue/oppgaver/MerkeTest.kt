@@ -31,13 +31,13 @@ class MerkeTest {
     fun `merkene er komplette, og id-ene er de som ligger lagret paa telefonen`() {
         assertEquals(
             "forsteOppgave forsteOkt littAvAlt oppgaver50 oppgaver250 oppgaver1000 laertAvFeil olaNordmann feilfriRunde " +
-                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE MAAL-TO MAAL-TRE NORSK-TO NORSK-TRE ORDLOGIKK-TO ORDLOGIKK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE KALENDER-TO KALENDER-TRE ALFABET-TO ALFABET-TRE TRAFIKK-TO TRAFIKK-TRE " +
+                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE FUNKSJONER-TO FUNKSJONER-TRE MAAL-TO MAAL-TRE NORSK-TO NORSK-TRE ORDLOGIKK-TO ORDLOGIKK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE KALENDER-TO KALENDER-TRE ALFABET-TO ALFABET-TRE TRAFIKK-TO TRAFIKK-TRE " +
                 "plussSkriftlig minusSkriftlig gangeSkriftlig deleSkriftlig sudoku4 sudoku6 sudoku9 ovelser10 ovelser50 alleOvelser " +
                 "morgenfugl matpakke helgekos ekstranummer takkForHjelpen gaIkkeOpp uteAvSyne kleinStillhet fastInventar " +
                 "nysgjerrig svaret42 sofagris piDagen syttendeMai nyttaar",
             Merke.alle.joinToString(" "), "en id må aldri endres eller fjernes",
         )
-        assertEquals(56, Merke.alle.map { it.navn }.toSet().size)
+        assertEquals(58, Merke.alle.map { it.navn }.toSet().size)
         for (m in Merke.alle) {
             for (tekst in listOfNotNull(m.gruppe, m.navn, m.krav, m.ledetraad) + m.symbol.lines()) sjekkTegn(tekst)
             assertTrue(m.krav.endsWith(".") && m.krav.first().isUpperCase() && !m.navn.endsWith("."), m.krav)

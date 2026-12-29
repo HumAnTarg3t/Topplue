@@ -58,6 +58,11 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             listOf("voksendeHopp" to "Hopp som vokser", "dobling" to "Tall som dobles"),
             listOf("kvadrattall" to "Kvadrattall", "toRegler" to "To regler på skift"),
         ) + typer(
+            Kategori.FUNKSJONER,
+            listOf("koordinater" to "Koordinater", "funksjonsverdi" to "Sette inn for x", "leseGraf" to "Lese av en graf"),
+            listOf("leddeneIFormelen" to "Stigningstall og konstantledd", "stigningIGraf" to "Stigningstall i en graf", "finnXIFunksjon" to "Finne x", "formelFraTekst" to "Fra tekst til formel"),
+            listOf("stigningToPunkter" to "Stigningstall fra to punkter", "nullpunkt" to "Nullpunkt", "skjaeringspunkt" to "Skjæringspunkt", "grafTilFormel" to "Fra graf til formel"),
+        ) + typer(
             Kategori.MAAL,
             listOf("lengde" to "Gjøre om lengder", "masseOgVolum" to "Gjøre om gram og liter", "klokka" to "Klokke med visere", "timerOgMinutter" to "Timer og minutter"),
             listOf("lengdeMedKomma" to "Lengder med komma", "masseOgVolumMedKomma" to "Gram og liter med komma", "digitalklokke" to "Digital klokke med ord", "viserTilDigital" to "Fra visere til digital", "digitalTilViser" to "Fra digital til visere", "tidFram" to "Regne fram i tid"),

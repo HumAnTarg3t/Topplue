@@ -80,7 +80,7 @@ private fun oving() = "Øving".let { gruppe ->
 
 private val kategorisymbol = mapOf(
     Kategori.MATTE to "√", Kategori.HODEREGNING to "1 + 1", Kategori.TALLREKKER to "1 2 3", Kategori.MAAL to "cm",
-    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.ORDLOGIKK to "≈", Kategori.KALENDER to "17.", Kategori.ALFABET to "ABC", Kategori.TRAFIKK to "STOP",
+    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.FUNKSJONER to "f(x)", Kategori.ORDLOGIKK to "≈", Kategori.KALENDER to "17.", Kategori.ALFABET to "ABC", Kategori.TRAFIKK to "STOP",
 )
 
 /** Mange av oppgavene her har to til fire alternativer. Da må rekken være så lang at det ikke nytter å gjette. */

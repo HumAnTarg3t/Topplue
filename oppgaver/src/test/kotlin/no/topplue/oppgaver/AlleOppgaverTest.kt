@@ -52,7 +52,8 @@ class AlleOppgaverTest {
             assertTrue(losning.hint2.isNotBlank())
             for (hint in listOf(losning.hint1, losning.hint2)) when (oppgave.form) {
                 is Svarform.Tall -> {
-                    val resultater = Regex("""= (−?\d+(?:[,/]\d+)?)""").findAll(hint).map { it.groupValues[1] }.toList()
+                    // «= 3x» er et ledd i en likning, og ikke et svar.
+                    val resultater = Regex("""= (−?\d+(?:[,/]\d+)?)(?![\dx])""").findAll(hint).map { it.groupValues[1] }.toList()
                     assertTrue(oppgave.svar !in resultater, hint)
                 }
                 is Svarform.Valg -> {
@@ -89,6 +90,8 @@ class AlleOppgaverTest {
         // I likninger er svaret x, så hver linje skal stemme når vi setter det inn.
         val x = if (oppgave.form is Svarform.Tall) regnUt(oppgave.svar) else null
         for (linje in oppgave.linjer()) if ("=" in linje.regning) {
+            // «y = 2x + 3» og «f(4) = 11» er ikke likninger for svaret. FunksjonerTest regner dem ut.
+            if (oppgave.oppgavetype.kategori == Kategori.FUNKSJONER && Regex("(y|f\\(.*?\\)) = .*").matches(linje.regning)) continue
             val sider = linje.regning.split(" = ")
             assertEquals(2, sider.size, linje.regning)
             assertEquals(regnUt(sider[0], x), regnUt(sider[1], x), linje.regning)

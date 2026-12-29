@@ -35,6 +35,15 @@ enum class Kategori(
         ),
         tallrekker,
     ),
+    FUNKSJONER(
+        "Funksjoner", "Formler, grafer og rette linjer",
+        mapOf(
+            Nivaa.EN to "Koordinater, lese av en graf, og sette inn et tall for x",
+            Nivaa.TO to "Stigningstall og konstantledd, og finne formelen til en situasjon",
+            Nivaa.TRE to "Nullpunkt, skjæringspunkt, og fra graf til formel",
+        ),
+        funksjoner,
+    ),
     MAAL(
         "Mål og tid", "Meter, liter, kilo og klokka",
         mapOf(

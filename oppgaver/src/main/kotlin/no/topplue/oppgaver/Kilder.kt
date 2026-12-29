@@ -59,6 +59,9 @@ private val MAANED = snl("Måned", "m%C3%A5ned")
 private val DAGER_I_MAANEDEN = Kilde("Lille norske leksikon: Måned", "https://lille.snl.no/m%C3%A5ned")
 private val UKE = snl("Uke", "uke")
 private val SKUDDAAR = snl("Skuddår", "skudd%C3%A5r")
+private val RETTE_LINJER = matematikkOrg("Rette linjer (lineære funksjoner)", "artikkel.html?tid=155222&within_tid=154828")
+private val STIGNINGSTALL = matematikkOrg("Stigningstall", "oss.html?tid=89208")
+private val LINEAERE_FUNKSJONER = ndla("Lineære funksjoner", "nb/r/matematikk-1p/lineare-funksjoner/9d7852f671")
 private val HYPONYM = snl("Hyponym", "hyponym")
 private val NORSK_ALFABET = snl("Norsk alfabet", "norsk_alfabet")
 
@@ -143,6 +146,18 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "ogEllerAa" to listOf(spraakraadet("Å eller og", "a-eller-og")),
     "toBetydninger" to listOf(BOKMAALSORDBOKA, ETT_ELLER_FLERE_ORD),
     "nyeOrd" to listOf(BOKMAALSORDBOKA, snl("Slang", "slang"), Kilde("Wikipedia: Årets ord", "https://no.wikipedia.org/wiki/%C3%85rets_ord")),
+
+    "koordinater" to listOf(snl("Koordinatsystem", "koordinatsystem")),
+    "funksjonsverdi" to listOf(snl("Funksjon", "funksjon_-_matematikk"), LINEAERE_FUNKSJONER),
+    "leseGraf" to listOf(snl("Graf", "graf"), LINEAERE_FUNKSJONER),
+    "leddeneIFormelen" to listOf(RETTE_LINJER, STIGNINGSTALL),
+    "stigningIGraf" to listOf(STIGNINGSTALL, RETTE_LINJER),
+    "finnXIFunksjon" to listOf(LINEAERE_FUNKSJONER, LIKNING),
+    "formelFraTekst" to listOf(LINEAERE_FUNKSJONER),
+    "stigningToPunkter" to listOf(STIGNINGSTALL, RETTE_LINJER),
+    "nullpunkt" to listOf(snl("Nullpunkt", "nullpunkt")),
+    "skjaeringspunkt" to listOf(matematikkOrg("Linjer i planet", "artikkel.html?tid=221296&within_tid=219850"), LIKNING),
+    "grafTilFormel" to listOf(RETTE_LINJER, STIGNINGSTALL),
 
     "passerIkke" to listOf(BOKMAALSORDBOKA, HYPONYM),
     "fellesNavn" to listOf(BOKMAALSORDBOKA, HYPONYM),

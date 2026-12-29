@@ -3,7 +3,7 @@ package no.topplue.oppgaver
 import java.math.BigDecimal
 import kotlin.random.Random
 
-/** Måleenheter og tid etter kapittel 16 i docs/metodeguide.md. Klokka står i Klokke.kt. */
+/** Måleenheter og tid etter kapittel 17 i docs/metodeguide.md. Klokka står i Klokke.kt. */
 internal val maalOgTid: Map<Nivaa, List<Oppgavelager>> = mapOf(
     Nivaa.EN to listOf(::lengde, ::masseOgVolum, ::klokka, ::timerOgMinutter),
     Nivaa.TO to listOf(::lengdeMedKomma, ::masseOgVolumMedKomma, ::digitalklokke, ::viserTilDigital, ::digitalTilViser, ::tidFram),

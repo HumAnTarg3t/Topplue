@@ -386,7 +386,29 @@ Knyttes til læreplanmålet om mønster. Hintet går i denne rekkefølgen [1]:
 | Kvadrattall | 1, 4, 9, 16 … [46] |
 | To regler på skift ⚠️ (vårt valg) | Matematikksenteret beskriver mønstre som gjentar seg [47], men rekkene med to regler er våre egne |
 
-## 11. Norsk
+## 11. Funksjoner
+
+Appen har bare lineære funksjoner, altså rette linjer. De skrives *y = ax + b* eller *f(x) = ax + b*. [74][75]
+
+### Koordinater og grafer [76][77]
+- x-koordinaten står først, og y-koordinaten sist: *(3, −1)* er 3 til høyre og 1 ned.
+- Vi leser en graf ved å gå fra tallet på den ene aksen til linja, og så rett til den andre aksen.
+- Å sette inn et tall for x betyr å bytte ut x: *f(4) = 3 · 4 + 2*. Den vanligste feilen er å lese *3x* som et tosifret tall.
+
+### Stigningstall og konstantledd [74][78]
+- **Stigningstallet** er tallet foran x. Det sier hvor mye y øker når x øker med 1. Går linja nedover, er det negativt.
+- **Konstantleddet** er tallet uten x. Der krysser linja y-aksen.
+- På en graf begynner vi der linja krysser y-aksen, og går én rute til høyre.
+- Kjenner vi to punkter, deler vi endringen i y på endringen i x.
+
+### Fra tekst til formel
+- Vi ser først etter det som er fast, uansett hva x er. Det er konstantleddet. Det som kommer én gang for hver x, er stigningstallet.
+
+### Nullpunkt og skjæringspunkt [79][80]
+- I nullpunktet er *f(x) = 0*. Der krysser grafen x-aksen.
+- I skjæringspunktet har linjene samme y. Vi setter uttrykkene lik hverandre og løser likningen som i kapittel 9.
+
+## 12. Norsk
 
 ### Stavelser
 Hver stavelse har en kjerne, vanligvis en vokal. En diftong teller som én: *hai* har én stavelse, *grisene* har tre. [14]
@@ -488,7 +510,7 @@ Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt h
 - **Bare ett svar er riktig:** Ord som ligger for nær hverandre, kommer aldri i samme oppgave. «Seier» og «fortjeneste» er et eksempel, for begge kan ha «tap» som det motsatte.
 - **Slik er ordene kontrollert:** `verktoy/kontroller_ordlogikk.py` slår opp alle ordene i Norsk ordbank og Bokmålsordboka. Vi har vurdert for hånd at parene er motsetninger, og at gruppene stemmer.
 
-## 12. Måneder, alfabet og sudoku
+## 13. Måneder, alfabet og sudoku
 
 ### Måneder og alfabet ⚠️ (vårt valg)
 
@@ -511,7 +533,7 @@ Hintene velger den enkleste metoden som virker på brettet slik det er nå. ⚠�
 
 **Når et tall er galt:** Appen sier først fra når eleven trykker på «Sjekk svaret». Står det samme tallet to ganger i en rad, kolonne eller boks, sier appen hvor. Bryter tallet ingen regel ennå, sier appen at resten av brettet ikke går opp.
 
-## 13. Bevegelse
+## 14. Bevegelse
 
 Øvelsene er de samme som i norske hefter og råd for trening hjemme uten utstyr. Teksten er vår egen.
 
@@ -536,7 +558,7 @@ Hintene velger den enkleste metoden som virker på brettet slik det er nå. ⚠�
 
 **Tegningene** er regnet ut fra faste mål på kroppen. Egne tester ser at armer og bein er like lange i begge stillingene, at knærne bøyes riktig vei, og at føttene står på gulvet.
 
-## 14. Engelsk
+## 15. Engelsk
 
 Læreplanen i engelsk (ENG01-06) vil at elevene skal bruke enkle regler for rettskriving etter 4. trinn, og regler for rettskriving og ordbøying etter 7. og 10. trinn. Vi fant ikke noe krav om britisk eller amerikansk skrivemåte. [36] Derfor er alle ord som skal skrives, like begge steder.
 
@@ -574,7 +596,7 @@ Mangler én bokstav, er én for mye, er én feil eller har to byttet plass, sier
 
 Åtte oversettelser er vurdert for hånd, fordi Wiktionary mangler ordet eller har det under en annen form. De står i skriptet.
 
-## 15. Trafikkregler
+## 16. Trafikkregler
 
 Reglene gjelder den som kjører motorkjøretøy. Vi sjekket dem på Lovdata 28. desember 2026. Da var trafikkreglene sist endret 1. juli 2022, og skiltforskriften 12. august 2026. [52][53]
 
@@ -609,7 +631,7 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 - Tegningene er våre egne. Fargene og detaljene kan avvike litt fra de offisielle skiltene.
 - Appen er repetisjon, og ikke føreropplæring. Det står ved kildene.
 
-## 16. Mål og tid
+## 17. Mål og tid
 
 ### Gjøre om enheter [60][61][62]
 - Hint 1 spør alltid hvor mange små det går i én stor: «Hvor mange centimeter er det i 1 meter?»
@@ -629,7 +651,7 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 - Mellom to klokkeslett: til neste hele time, så hele timer, så resten.
 - Timer med komma: 0,1 timer er 6 minutter, og 1,5 timer er 90 minutter.
 
-## 17. Kalender
+## 18. Kalender
 
 ### Dager i måneden og datoer [67][6]
 - Lengden på månedene finner vi med knokene: Månedene på en knoke har 31 dager, og de mellom knokene er kortere. Juli er på den siste knoken, og så begynner vi på nytt med august.
@@ -646,7 +668,7 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 - Årstallet må kunne deles på 4. Hele hundreår må også kunne deles på 400, så 2000 var et skuddår, men 2100 blir det ikke.
 - Er februar med i en oppgave, står årstallet der.
 
-## 18. Hva læreplanen sier
+## 19. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -660,10 +682,10 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Ulikheter | 7. og 8. | Ja |
 | Prosent, negative tall, regnerekkefølge | 7. | Ja, som repetisjon |
 | Sammensatte enheter (km/t) | Ikke mål på 8. trinn | Nei |
-| Funksjoner | 8. | Ikke i versjon 1 |
+| Funksjoner | 8. | Ja, rette linjer |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 19. Det vi ikke har sjekket
+## 20. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
@@ -763,3 +785,10 @@ Lest 28. desember 2026.
 71. Store norske leksikon, Antonym: https://snl.no/antonym
 72. Store norske leksikon, Synonym: https://snl.no/synonym
 73. Store norske leksikon, Analogi: https://snl.no/analogi
+74. matematikk.org, Rette linjer (lineære funksjoner): https://www.matematikk.org/artikkel.html?tid=155222&within_tid=154828
+75. NDLA, Lineære funksjoner: https://ndla.no/nb/r/matematikk-1p/lineare-funksjoner/9d7852f671
+76. Store norske leksikon, Koordinatsystem: https://snl.no/koordinatsystem
+77. Store norske leksikon, om grafer og funksjoner: https://snl.no/graf og https://snl.no/funksjon_-_matematikk
+78. matematikk.org, Stigningstall: https://www.matematikk.org/oss.html?tid=89208
+79. Store norske leksikon, Nullpunkt: https://snl.no/nullpunkt
+80. matematikk.org, Linjer i planet: https://www.matematikk.org/artikkel.html?tid=221296&within_tid=219850
