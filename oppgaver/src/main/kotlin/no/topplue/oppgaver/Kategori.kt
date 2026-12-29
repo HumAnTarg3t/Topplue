@@ -71,6 +71,15 @@ enum class Kategori(
         ),
         maaneder,
     ),
+    KALENDER(
+        "Kalender", "Datoer, uker og skuddår",
+        mapOf(
+            Nivaa.EN to "Dager i måneden, datoer med tall, og lese kalenderen",
+            Nivaa.TO to "Dager og uker fram, ukenummer og skuddår",
+            Nivaa.TRE to "Dager mellom to datoer, uke 1, og samme dag neste år",
+        ),
+        kalender,
+    ),
     ALFABET(
         "Alfabet", "Bokstaver og alfabetisk rekkefølge",
         mapOf(

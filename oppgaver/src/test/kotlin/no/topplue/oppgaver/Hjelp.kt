@@ -89,6 +89,7 @@ private val likhet = """−?\d+(?:,\d+)?""".let { tall ->
 private val brokstrek = Regex("""(\([^()]*\)|[\dx\u00A0]+)/(\([^()]*\)|\d+)""")
 private val skiltnummer = Regex("skilt \\d+\\.\\d+")
 private val klokkeslett = Regex("([Kk]l\\.|klokka|klokka er|klokke viser) ([01]?\\d|2[0-3])\\.[0-5]\\d(?!\\d)")
+private val datoMedTall = Regex("\\b\\d{2}\\.\\d{2}\\.\\d{4}\\b")
 private val feilTegn = Regex("""[×÷*/]|\d\.\d|\d%| - |-\d| {2}|null| [+−·:] −|−brøk|− \)|\(−? """)
 
 /** Alle regnestykker med svar i en tekst skal stemme. */
@@ -100,4 +101,4 @@ fun sjekkLikheter(tekst: String) {
 }
 
 /** Tekster skal bruke norske tegn, med riktige mellomrom. */
-fun sjekkTegn(tekst: String) = assertTrue(!feilTegn.containsMatchIn(tekst.replace("km/t", "fart").replace(skiltnummer, "skilt").replace(klokkeslett, "klokkeslett").replace(brokstrek, "brøk")), tekst)
+fun sjekkTegn(tekst: String) = assertTrue(!feilTegn.containsMatchIn(tekst.replace("km/t", "fart").replace(skiltnummer, "skilt").replace(datoMedTall, "dato").replace(klokkeslett, "klokkeslett").replace(brokstrek, "brøk")), tekst)

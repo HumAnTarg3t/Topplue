@@ -621,7 +621,24 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 - Mellom to klokkeslett: til neste hele time, så hele timer, så resten.
 - Timer med komma: 0,1 timer er 6 minutter, og 1,5 timer er 90 minutter.
 
-## 17. Hva læreplanen sier
+## 17. Kalender
+
+### Dager i måneden og datoer [67][6]
+- Lengden på månedene finner vi med knokene: Månedene på en knoke har 31 dager, og de mellom knokene er kortere. Juli er på den siste knoken, og så begynner vi på nytt med august.
+- Datoer med tall skrives dag, måned og år med punktum: *17.05.2026*.
+- Dagen vi begynner på, teller ikke med. Fra 3. til 5. mai er det 2 dager.
+- Går vi over et månedsskifte, regner vi dit først, og så resten i den nye måneden.
+
+### Uker [68]
+- Uka begynner på mandag. Uke 1 er den første uka med minst fire dager i det nye året, altså den med årets første torsdag. Den kan derfor begynne i desember.
+- Etter hele uker er det samme ukedag igjen. Derfor deler vi dagene i uker først, og teller bare resten.
+- Et år er 52 uker og 1 dag, eller 2 dager når 29. februar er imellom.
+
+### Skuddår [69]
+- Årstallet må kunne deles på 4. Hele hundreår må også kunne deles på 400, så 2000 var et skuddår, men 2100 blir det ikke.
+- Er februar med i en oppgave, står årstallet der.
+
+## 18. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -638,7 +655,7 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Funksjoner | 8. | Ikke i versjon 1 |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 18. Det vi ikke har sjekket
+## 19. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
@@ -731,3 +748,6 @@ Lest 28. desember 2026.
 64. NTNU, Ung i Norge, Klokka: https://www.hf.ntnu.no/now/lny/ex/0403d.htm
 65. Språkrådet, Klokkeslett: https://sprakradet.no/godt-og-korrekt-sprak/rettskriving-og-grammatikk/tall-tid-dato/
 66. matematikk.org, 60-tallsystem: https://www.matematikk.org/artikkel.html?tid=155852&within_tid=154309, og Store norske leksikon, Time: https://snl.no/time
+67. Lille norske leksikon, Måned: https://lille.snl.no/m%C3%A5ned
+68. Store norske leksikon, Uke: https://snl.no/uke
+69. Store norske leksikon, Skuddår: https://snl.no/skudd%C3%A5r

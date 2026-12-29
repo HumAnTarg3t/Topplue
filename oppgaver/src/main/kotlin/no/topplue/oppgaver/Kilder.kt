@@ -51,11 +51,14 @@ private val VOLUM = snl("Liter", "liter")
 private val SEKSTITALLSYSTEM = matematikkOrg("60-tallsystem", "artikkel.html?tid=155852&within_tid=154309")
 private val KLOKKE = Kilde("Lille norske leksikon: Klokke", "https://lille.snl.no/klokke")
 private val KLOKKA_MED_ORD = Kilde("NTNU, Ung i Norge: Klokka", "https://www.hf.ntnu.no/now/lny/ex/0403d.htm")
-private val KLOKKESLETT = spraakraadet("Klokkeslett", "tall-tid-dato")
+private val TALL_TID_DATO = spraakraadet("Tall, tid og dato", "tall-tid-dato")
 private val ETT_ELLER_FLERE_ORD = spraakraadet("Eitt eller fleire ord", "eitt-eller-fleire-ord")
 private val SUBSTANTIV = ndla("Nouns", "r/engelsk-sf/nouns/caa9f7306b")
 private val TELLELIGE = britishCouncil("Count nouns", "count-nouns")
 private val MAANED = snl("Måned", "m%C3%A5ned")
+private val DAGER_I_MAANEDEN = Kilde("Lille norske leksikon: Måned", "https://lille.snl.no/m%C3%A5ned")
+private val UKE = snl("Uke", "uke")
+private val SKUDDAAR = snl("Skuddår", "skudd%C3%A5r")
 private val NORSK_ALFABET = snl("Norsk alfabet", "norsk_alfabet")
 
 private val Regelverk.kilde: Kilde get() = Kilde("Lovdata: $navn", adresse)
@@ -122,10 +125,10 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "timerOgMinutter" to listOf(SEKSTITALLSYSTEM, snl("Time", "time")),
     "lengdeMedKomma" to listOf(LENGDE),
     "masseOgVolumMedKomma" to listOf(MASSE, VOLUM),
-    "digitalklokke" to listOf(KLOKKA_MED_ORD, KLOKKESLETT),
-    "viserTilDigital" to listOf(KLOKKE, KLOKKESLETT),
-    "digitalTilViser" to listOf(KLOKKE, KLOKKESLETT),
-    "tidFram" to listOf(SEKSTITALLSYSTEM, KLOKKESLETT),
+    "digitalklokke" to listOf(KLOKKA_MED_ORD, TALL_TID_DATO),
+    "viserTilDigital" to listOf(KLOKKE, TALL_TID_DATO),
+    "digitalTilViser" to listOf(KLOKKE, TALL_TID_DATO),
+    "tidFram" to listOf(SEKSTITALLSYSTEM, TALL_TID_DATO),
     "toEnheter" to listOf(LENGDE, MASSE, VOLUM),
     "timerMedKomma" to listOf(SEKSTITALLSYSTEM, matematikkOrg("Målingsforhold", "artikkel.html?tid=199511&within_tid=199510")),
     "tidMellom" to listOf(SEKSTITALLSYSTEM),
@@ -154,6 +157,19 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "framoverSammeAar" to listOf(MAANED),
     "bakover" to listOf(MAANED),
     "framoverForbiNyttaar" to listOf(MAANED),
+
+    "dagerIMaaned" to listOf(DAGER_I_MAANEDEN),
+    "datoMedTall" to listOf(TALL_TID_DATO),
+    "kalenderblad" to listOf(snl("Kalender", "kalender")),
+    "ukerOgDager" to listOf(UKE),
+    "datoFram" to listOf(DAGER_I_MAANEDEN),
+    "skuddaar" to listOf(SKUDDAAR),
+    "ukedagIMaaned" to listOf(UKE),
+    "ukenummer" to listOf(UKE),
+    "dagerMellom" to listOf(DAGER_I_MAANEDEN, SKUDDAAR),
+    "ukeEn" to listOf(UKE),
+    "ukedagNesteAar" to listOf(SKUDDAAR, UKE),
+    "skuddaarHundre" to listOf(SKUDDAAR),
 
     "bokstavEtter" to listOf(NORSK_ALFABET),
     "bokstavFoer" to listOf(NORSK_ALFABET),
