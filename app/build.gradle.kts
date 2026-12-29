@@ -28,7 +28,7 @@ android {
         // Kan ikke endres etter første utgivelse.
         applicationId = "no.topplue.app"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = versjonstall
         versionName = versjon
     }

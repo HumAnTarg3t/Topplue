@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -82,7 +83,7 @@ fun Logo(lue: Lue, trykk: Int, onTrykk: () -> Unit, onLue: (Lue) -> Unit) {
         Image(painterResource(R.drawable.ic_skalle), contentDescription = null, storrelse.graphicsLayer { alpha = (abs(plass.value) * 5).coerceAtMost(1f) })
         Image(painterResource(R.drawable.ic_hode), contentDescription = null, storrelse)
         Image(
-            painterResource(R.drawable.ic_lue), contentDescription = null,
+            painterResource(R.drawable.ic_lue_forside), contentDescription = null,
             storrelse.graphicsLayer {
                 val v = plass.value
                 transformOrigin = TransformOrigin(0.5f, 0.42f)
@@ -103,15 +104,15 @@ private object Snakkeboble : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) = with(density) {
         val hale = HALE.toPx()
         val midt = 24.dp.toPx()
-        Outline.Generic(
-            Path().apply {
-                addRoundRect(RoundRect(Rect(0f, hale, size.width, size.height), CornerRadius(16.dp.toPx())))
-                moveTo(midt - hale, hale + 1)
-                lineTo(midt, 0f)
-                lineTo(midt + hale, hale + 1)
-                close()
-            },
-        )
+        val boks = Path().apply { addRoundRect(RoundRect(Rect(0f, hale, size.width, size.height), CornerRadius(16.dp.toPx()))) }
+        val spiss = Path().apply {
+            moveTo(midt - hale, hale + 1)
+            lineTo(midt, 0f)
+            lineTo(midt + hale, hale + 1)
+            close()
+        }
+        // Ligger de bare oppå hverandre i samme form, blir det en strek der de overlapper.
+        Outline.Generic(Path.combine(PathOperation.Union, boks, spiss))
     }
 }
 

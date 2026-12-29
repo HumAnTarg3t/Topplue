@@ -1,4 +1,4 @@
-<!-- Hodet er selve ikonflaten. Lua ligger for seg, for på forsiden kan den falle av. -->
+<!-- Hodet er selve ikonflaten. Ansiktet er det samme som på forsiden. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/ic_hode" />
     <item android:drawable="@drawable/ic_lue" />
