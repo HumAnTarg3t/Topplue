@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,7 +31,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { TopplueTema { TopplueApp(application.historikklager, idag) } }
+        setContent { TopplueTema { TopplueApp(application.historikklager, application.versjonssjekk, idag) } }
     }
 
     /** Appen kan ha ligget åpen siden i går. */
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun TopplueApp(
     lager: Historikklager,
+    versjon: Versjonssjekk,
     idag: LocalDate,
     modell: RundeViewModel = viewModel(),
     sudoku: SudokuViewModel = viewModel(),
@@ -53,6 +55,7 @@ private fun TopplueApp(
     var visPrestasjoner by rememberSaveable { mutableStateOf(false) }
     var visOmAppen by rememberSaveable { mutableStateOf(false) }
     val historikk = lager.historikk
+    LaunchedEffect(idag) { versjon.sjekkEnGangOmDagen(idag) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val runde = modell.runde
         val kategori = modell.kategori
@@ -90,7 +93,7 @@ private fun TopplueApp(
             )
             visStatistikk -> StatistikkSkjerm(lager, idag, modell.medTrafikk, onTilbake = { visStatistikk = false })
             visPrestasjoner -> PrestasjonSkjerm(historikk, onTilbake = { visPrestasjoner = false })
-            visOmAppen -> OmAppenSkjerm(onTilbake = { visOmAppen = false })
+            visOmAppen -> OmAppenSkjerm(versjon, idag, onTilbake = { visOmAppen = false })
             pause != null -> Pause(pause, onSvar = modell::svarPaaPause, onAvslutt = modell::avslutt)
             runde == null && modell.iOkt -> OktSkjerm(
                 historikk = historikk,
@@ -115,6 +118,7 @@ private fun TopplueApp(
                 nyeMerker = lager.nyeMerker,
                 onNysgjerrig = lager::nysgjerrig,
                 lagringFeilet = lager.lagringFeilet,
+                versjon = versjon,
             )
             runde == null -> NivaaSkjerm(
                 navn = kategori!!.navn,

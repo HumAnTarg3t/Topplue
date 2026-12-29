@@ -67,6 +67,7 @@ fun HjemSkjerm(
     nyeMerker: List<Merke>,
     onNysgjerrig: () -> Unit,
     lagringFeilet: Boolean,
+    versjon: Versjonssjekk,
 ) = Menyside {
     var trykk by remember { mutableIntStateOf(0) }
     Row(
@@ -85,6 +86,7 @@ fun HjemSkjerm(
     }
     if (trykk >= TRYKK_FOR_NYSGJERRIG) NyeMerker(nyeMerker)
     if (lagringFeilet) IkkeLagret()
+    versjon.nyVersjon?.let { NyVersjon(it, versjon.installert) }
     Menyknapp("Dagens økt", if (oktFerdig) "Ferdig for i dag. Du kan gjerne ta en til." else "Ti blandede oppgaver på ditt nivå", onOkt, framhevet = true)
     Text(
         "Hva vil du øve på?",

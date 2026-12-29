@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Appen skal ikke ha internettillatelse. Alt lagres på telefonen. -->
+    <!-- Brukes bare til å se etter en ny versjon, i Versjonssjekk.kt. Alt eleven gjør, lagres på telefonen. Se docs/personvern.md. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".TopplueApplikasjon"
         android:allowBackup="false"

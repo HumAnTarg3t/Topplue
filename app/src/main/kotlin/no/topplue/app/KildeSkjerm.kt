@@ -10,19 +10,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import java.time.LocalDate
 import no.topplue.oppgaver.EGNE_VALG
 import no.topplue.oppgaver.Kilde
 import no.topplue.oppgaver.LISENSER
@@ -30,13 +33,19 @@ import no.topplue.oppgaver.PERSONVERN
 import no.topplue.oppgaver.kildeliste
 
 @Composable
-fun OmAppenSkjerm(onTilbake: () -> Unit) {
+fun OmAppenSkjerm(versjon: Versjonssjekk, idag: LocalDate, onTilbake: () -> Unit) {
     BackHandler(onBack = onTilbake)
+    LaunchedEffect(Unit) { versjon.sjekk(idag) }
     Menyside {
         Sidetopp("Om appen", onTilbake)
-        val context = LocalContext.current
-        Text(
-            "Topplue ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}",
+        val nyVersjon = versjon.nyVersjon
+        if (nyVersjon != null) NyVersjon(nyVersjon, versjon.installert) else Text(
+            "Topplue ${versjon.installert}. " + when (versjon.fikkSvar) {
+                null -> "Vi ser etter en nyere versjon …"
+                true -> "Det er den nyeste versjonen, så alle feil du finner, er helt ferske."
+                false -> "Vi fikk ikke sjekket om det finnes en nyere versjon."
+            },
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

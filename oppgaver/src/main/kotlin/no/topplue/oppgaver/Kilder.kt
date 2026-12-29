@@ -233,7 +233,8 @@ val LISENSER = Kildegruppe(
 
 /** Det appen lover om personvern. PersonvernTest sjekker at det stemmer. */
 val PERSONVERN = listOf(
-    "Appen samler ikke inn noe om deg. Den har ikke tilgang til internett, og den har verken konto, reklame eller sporing.",
+    "Appen samler ikke inn noe om deg. Den har verken konto, reklame eller sporing.",
+    "Appen bruker internett til én ting: å spørre GitHub om det finnes en ny versjon. Det skjer én gang om dagen, og når du åpner denne siden. GitHub ser IP-adressen din, slik alle nettsteder gjør, men appen sender ikke med noe om deg, telefonen eller svarene dine.",
     "Svarene, merkene og valgene dine lagres bare på telefonen, og blir borte hvis du avinstallerer appen. Under Statistikk kan du lagre fremgangen i en fil. Den havner der du selv velger, og i den står det ingenting om hvem du er.",
     "Trykker du på en kilde, åpnes nettsiden i nettleseren. Da gjelder personvernreglene til den siden.",
     "Vi vet altså ingenting om deg. Ikke engang om du liker brøk.",

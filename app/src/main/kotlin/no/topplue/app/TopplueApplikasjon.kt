@@ -21,6 +21,7 @@ import no.topplue.oppgaver.medPaafunn
 
 class TopplueApplikasjon : Application() {
     val historikklager by lazy { Historikklager(Historikkfil(File(filesDir, "historikk.txt"))) }
+    val versjonssjekk by lazy { Versjonssjekk(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -34,6 +35,8 @@ class TopplueApplikasjon : Application() {
 }
 
 val Application.historikklager: Historikklager get() = (this as TopplueApplikasjon).historikklager
+
+val Application.versjonssjekk: Versjonssjekk get() = (this as TopplueApplikasjon).versjonssjekk
 
 val Application.lagretRunde: SharedPreferences get() = getSharedPreferences("runde", Context.MODE_PRIVATE)
 

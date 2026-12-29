@@ -5,7 +5,8 @@ Topplue er en Android-app med små oppgaver som holder det grunnleggende ved lik
 - Appen sier ikke hva som er riktig før du sjekker svaret, og du får bare hint når du ber om det.
 - Framgangsmåtene er de norske elever lærer på skolen.
 - Alle oppgavene har en kilde du kan slå opp i.
-- Ingen reklame, ingen konto og ingen tilgang til nettet. Alt du gjør, blir på telefonen.
+- Ingen reklame, ingen konto og ingen sporing. Alt du gjør, blir på telefonen.
+- Appen bruker internett bare til å sjekke om det finnes en ny versjon. Les mer om [personvern og internett](docs/personvern.md).
 
 ## Installere
 
@@ -15,7 +16,7 @@ Telefonen må ha Android 8 eller nyere.
 2. Første gang spør Android om du vil tillate installasjon fra appen du åpnet fila med. Slå det på, og gå tilbake.
 3. Trykk på «Installer». Telefonen kan advare om at den ikke kjenner utvikleren.
 
-Gjør det samme for å oppdatere. Historikken og merkene blir værende. Du kan også lagre fremgangen i en fil nederst under «Statistikk», og hente den på en annen telefon.
+Appen sier fra når det finnes en ny versjon. Gjør det samme for å oppdatere. Historikken og merkene blir værende. Du kan også lagre fremgangen i en fil nederst under «Statistikk», og hente den på en annen telefon.
 
 ## Feil og forslag
 
