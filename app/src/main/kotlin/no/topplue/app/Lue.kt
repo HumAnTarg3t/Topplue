@@ -75,7 +75,7 @@ fun Logo(lue: Lue, trykk: Int, onTrykk: () -> Unit, onLue: (Lue) -> Unit) {
         }
     }
     Box(
-        Modifier.size(48.dp).background(colorResource(R.color.ikon_bakgrunn), CircleShape).pointerInput(lue) { detectTapGestures { onTrykk() } },
+        Modifier.size(48.dp).background(colorResource(R.color.hode), CircleShape).pointerInput(lue) { detectTapGestures { onTrykk() } },
         contentAlignment = Alignment.Center,
     ) {
         // Tegningene er 108 brede, men bare de 72 i midten synes. Derfor er de halvannen gang så store som sirkelen.
@@ -83,7 +83,7 @@ fun Logo(lue: Lue, trykk: Int, onTrykk: () -> Unit, onLue: (Lue) -> Unit) {
         Image(painterResource(R.drawable.ic_skalle), contentDescription = null, storrelse.graphicsLayer { alpha = (abs(plass.value) * 5).coerceAtMost(1f) })
         Image(painterResource(R.drawable.ic_hode), contentDescription = null, storrelse)
         Image(
-            painterResource(R.drawable.ic_lue_forside), contentDescription = null,
+            painterResource(R.drawable.ic_lue), contentDescription = null,
             storrelse.graphicsLayer {
                 val v = plass.value
                 transformOrigin = TransformOrigin(0.5f, 0.42f)

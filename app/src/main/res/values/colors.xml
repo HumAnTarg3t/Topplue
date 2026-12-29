@@ -1,4 +1,5 @@
 <resources>
     <color name="bakgrunn">#F4F8F8</color>
-    <color name="ikon_bakgrunn">#F2B84B</color>
+    <color name="hode">#F2B84B</color>
+    <color name="ikon_bakgrunn">#A9DCE2</color>
 </resources>

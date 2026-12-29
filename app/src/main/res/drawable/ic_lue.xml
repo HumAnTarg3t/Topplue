@@ -1,4 +1,4 @@
-<!-- Lua i appikonet. Plusstegnene er strikkemønsteret. Forsiden har sin egen, i ic_lue_forside.xml. -->
+<!-- Lua. Plusstegnene er strikkemønsteret. Den er større enn hodet, for den må skjule hele issen. Logoen i docs/logo har den samme. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -10,22 +10,22 @@
         android:rotation="-7">
         <path
             android:fillColor="#0B5D66"
-            android:pathData="M48.5,27 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0 Z" />
+            android:pathData="M46,11.5 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 Z" />
         <path
             android:fillColor="#C2362B"
-            android:pathData="M33.5,50 C33.5,37 42,28.5 54,28.5 C66,28.5 74.5,37 74.5,50 Z" />
+            android:pathData="M15.5,52 C15.5,28 32,14 54,14 C76,14 92.5,28 92.5,52 Z" />
         <path
-            android:pathData="M44,47.5 C44,40 46,35 49.5,31.5 M64,47.5 C64,40 62,35 58.5,31.5"
+            android:pathData="M39,46 C39,34 42.5,24 48,18 M69,46 C69,34 65.5,24 60,18 M25,46 C26,35 31,26 38,20.5 M83,46 C82,35 77,26 70,20.5"
             android:strokeColor="#94251C"
             android:strokeLineCap="round"
-            android:strokeWidth="2.2" />
+            android:strokeWidth="2.4" />
         <path
             android:fillColor="#0B5D66"
-            android:pathData="M35,48.5 H73 A7,7 0 0 1 73,62.5 H35 A7,7 0 0 1 35,48.5 Z" />
+            android:pathData="M20.5,47 H87.5 A7.5,7.5 0 0 1 87.5,62 H20.5 A7.5,7.5 0 0 1 20.5,47 Z" />
         <path
-            android:pathData="M36.9,55.5 H43.1 M40,52.4 V58.6 M50.9,55.5 H57.1 M54,52.4 V58.6 M64.9,55.5 H71.1 M68,52.4 V58.6"
+            android:pathData="M20.7,54.5 H27.3 M24,51.2 V57.8 M35.7,54.5 H42.3 M39,51.2 V57.8 M50.7,54.5 H57.3 M54,51.2 V57.8 M65.7,54.5 H72.3 M69,51.2 V57.8 M80.7,54.5 H87.3 M84,51.2 V57.8"
             android:strokeColor="#FFFFFF"
             android:strokeLineCap="round"
-            android:strokeWidth="2.7" />
+            android:strokeWidth="2.8" />
     </group>
 </vector>

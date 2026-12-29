@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Topplue" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bakgrunn</item>
-        <!-- Uten denne vises ansiktet rett på bakgrunnen når appen starter, og øynene forsvinner i mørkt tema. -->
+        <!-- Uten denne er det ingen sirkel bak figuren når appen starter, og kanten på lua synes dårlig i mørkt tema. -->
         <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@color/ikon_bakgrunn</item>
     </style>
 </resources>
