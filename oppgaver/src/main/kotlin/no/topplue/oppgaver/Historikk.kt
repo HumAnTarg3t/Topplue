@@ -123,6 +123,9 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
 
     val antallSvar: Int get() = hendelser.count { it is Hendelse.Svar }
 
+    /** Hvor mange ganger dagens økt er gjort ferdig. */
+    val antallOkter: Int get() = hendelser.count { it is Hendelse.Oktferdig }
+
     fun harSvart(kategori: Kategori): Boolean = svar(kategori).any()
 
     fun nivaa(kategori: Kategori): Nivaa =
@@ -151,7 +154,7 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
 
     /** Oppgavetypene eleven øver på i dagens økt, med den som kommer først, øverst. */
     fun repetisjoner(medTrafikk: Boolean = false): List<Repetisjon> =
-        gjennomgaaRepetisjoner().first.filter { it.type.kategori in oktfordeling(medTrafikk) }.sortedBy { it.neste }
+        gjennomgaaRepetisjoner().first.filter { it.type.kategori in oktkategorier(medTrafikk) }.sortedBy { it.neste }
 
     /** Hvor mange ganger en oppgavetype eleven hadde bommet på, har gått ut av repetisjonen. */
     internal fun ferdigOvd(): Int = gjennomgaaRepetisjoner().second

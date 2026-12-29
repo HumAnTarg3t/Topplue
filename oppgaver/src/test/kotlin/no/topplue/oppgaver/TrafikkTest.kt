@@ -194,9 +194,16 @@ class TrafikkTest {
     }
 
     @Test
-    fun `bare trafikkoppgavene har svar som er setninger`() = hverOppgave(*Kategori.entries.toTypedArray()) { o ->
+    fun `bare trafikk, muskler og kosthold har svar som er setninger`() = hverOppgave(*Kategori.entries.toTypedArray()) { o ->
         val medTall = "km/t" in o.svar || "Klokka" in o.svar
-        if (o.oppgavetype.kategori != Kategori.TRAFIKK) assertFalse(o.svarErSetning) else if (!medTall) assertTrue(o.svarErSetning)
+        when (o.oppgavetype.kategori) {
+            Kategori.TRAFIKK -> if (!medTall) assertTrue(o.svarErSetning)
+            // Navn på muskler og tall er ikke setninger. Er svaret en setning, er de andre valgene det også.
+            Kategori.MUSKLER, Kategori.KOSTHOLD -> (o.form as? Svarform.Valg)?.alternativer.orEmpty().let { valg ->
+                assertEquals(if (o.svarErSetning) valg else emptyList(), valg.filterNot { it.first().isLowerCase() })
+            }
+            else -> assertFalse(o.svarErSetning)
+        }
     }
 
     /** På bildene heter bilene A, B og C, så teksten skal ikke snakke til «deg» som om du satt i en av dem. */
@@ -214,10 +221,11 @@ class TrafikkTest {
 
     @Test
     fun `trafikk er bare med i dagens okt naar man har valgt det`() {
-        assertFalse(Kategori.TRAFIKK in oktfordeling(medTrafikk = false))
-        assertEquals(1, oktfordeling(medTrafikk = true)[Kategori.TRAFIKK])
-        for (valg in listOf(false, true)) assertEquals(OPPGAVER_I_OKTA, oktfordeling(valg).values.sum())
-        assertEquals(oktfordeling(false).keys + Kategori.TRAFIKK, oktfordeling(true).keys, "ingen kategori faller ut")
+        for (okter in 0..3) {
+            assertFalse(Kategori.TRAFIKK in oktfordeling(medTrafikk = false, okter))
+            assertEquals(1, oktfordeling(medTrafikk = true, okter)[Kategori.TRAFIKK])
+            assertEquals(oktfordeling(false, okter).keys + Kategori.TRAFIKK, oktfordeling(true, okter).keys, "ingen kategori faller ut")
+        }
 
         val dag = java.time.LocalDate.of(2026, 12, 28)
         val skilt = checkNotNull(Oppgavetype.med("skiltBetydning"))

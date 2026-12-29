@@ -11,14 +11,16 @@ enum class Farge(val rgb: Int) {
     ASFALT(0x5F6368), GRESS(0xA8D5A2), FORTAU(0xD5D8DB), FORSTE(0x0B57D0), ANDRE(0xF9AB00), TREDJE(0x9334E6),
 }
 
+enum class Justering { VENSTRE, MIDT, HOYRE }
+
 /** En del av en tegning. Stiene er skrevet som i SVG, med x mot høyre og y nedover. */
 sealed interface Lag {
     data class Flate(val sti: String, val farge: Farge) : Lag
 
     data class Strek(val sti: String, val farge: Farge, val bredde: Double, val rund: Boolean = true) : Lag
 
-    /** Fet tekst midtstilt på [x]. [y] er grunnlinja og [hoyde] er høyden på en stor bokstav. Blir den bredere enn [maksBredde], presses den sammen. */
-    data class Skrift(val tekst: String, val x: Double, val y: Double, val hoyde: Double, val farge: Farge, val maksBredde: Double) : Lag
+    /** Fet tekst med midten, eller den siden [justering] sier, på [x]. [y] er grunnlinja og [hoyde] er høyden på en stor bokstav. Blir den bredere enn [maksBredde], presses den sammen. */
+    data class Skrift(val tekst: String, val x: Double, val y: Double, val hoyde: Double, val farge: Farge, val maksBredde: Double, val justering: Justering = Justering.MIDT) : Lag
 
     /** [lag] forstørret med [skala], dreid [grader] med klokka om sitt eget nullpunkt, og flyttet til ([x], [y]). */
     data class Gruppe(val lag: List<Lag>, val x: Double, val y: Double, val skala: Double = 1.0, val grader: Double = 0.0) : Lag

@@ -51,6 +51,10 @@ class KilderTest {
                 assertTrue(oppgave.tekster().any { it.startsWith(paragraf) } || oppgave.svar == INGEN_VIKER || oppgave.type == "vikepliktTre", "$paragraf er ikke nevnt")
                 assertTrue(oppgave.kilder.none { it.navn.startsWith("Lovdata: ") }, "hele regelverket trengs ikke når vi lenker til paragrafen")
                 alle[oppslag.adresse] = oppslag.navn
+            } else if (oppgave.oppgavetype.kategori in listOf(Kategori.MUSKLER, Kategori.KOSTHOLD)) {
+                // Hvert svar har siden det står på, og den kommer først.
+                assertEquals(checkNotNull(oppslag), oppgave.kilder.first())
+                assertEquals(oppslag.navn, alle.getOrPut(oppslag.adresse) { oppslag.navn }, "samme side heter det samme overalt")
             } else if (oppgave.type !in ORDTYPER) {
                 assertNull(oppslag)
             } else if (oppslag != null) {

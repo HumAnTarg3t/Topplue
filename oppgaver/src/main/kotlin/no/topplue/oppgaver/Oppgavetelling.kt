@@ -19,6 +19,8 @@ private val ANTALL_ULIKE = mapOf(
     "passerIkke" to 60, "motsattOrd" to 112, "nestenSamme" to 112, "beggePlasser" to 32,
     "dagerIMaaned" to 13, "ukerOgDager" to 108, "skuddaar" to 24, "ukeEn" to 99, "skuddaarHundre" to 17, "rodeDager" to 27, "fridager" to 21, "rodeDagerFlytter" to 33, "fraPaasken" to 36,
     "bokstavEtter" to 28, "bokstavFoer" to 28, "bokstavFlereFram" to 102, "bokstavFlereTilbake" to 102, "sorterMedNorskeBokstaver" to 85,
+    "muskelNavn" to 11, "muskelSted" to 16, "muskelJobb" to 22, "muskelMakker" to 20, "muskelIBruk" to 18, "muskelFakta" to 15,
+    "naeringHva" to 16, "matMedMest" to 46, "naeringJobb" to 15, "naeringMer" to 13, "matmerking" to 18,
     "regelEnkel" to 13, "skiltBetydning" to 23, "vikepliktTo" to 89, "regelVidere" to 16, "skiltGruppe" to 46, "vikepliktAndre" to 127, "regelForbi" to 16, "vikepliktTre" to 150,
 )
 

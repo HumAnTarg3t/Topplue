@@ -31,13 +31,13 @@ class MerkeTest {
     fun `merkene er komplette, og id-ene er de som ligger lagret paa telefonen`() {
         assertEquals(
             "forsteOppgave forsteOkt littAvAlt oppgaver50 oppgaver250 oppgaver1000 laertAvFeil olaNordmann feilfriRunde " +
-                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE FUNKSJONER-TO FUNKSJONER-TRE MAAL-TO MAAL-TRE NORSK-TO NORSK-TRE ORDLOGIKK-TO ORDLOGIKK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE KALENDER-TO KALENDER-TRE ALFABET-TO ALFABET-TRE HUKOMMELSE-TO HUKOMMELSE-TRE TRAFIKK-TO TRAFIKK-TRE " +
+                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE FUNKSJONER-TO FUNKSJONER-TRE MAAL-TO MAAL-TRE NORSK-TO NORSK-TRE ORDLOGIKK-TO ORDLOGIKK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE KALENDER-TO KALENDER-TRE ALFABET-TO ALFABET-TRE MUSKLER-TO MUSKLER-TRE KOSTHOLD-TO KOSTHOLD-TRE HUKOMMELSE-TO HUKOMMELSE-TRE TRAFIKK-TO TRAFIKK-TRE " +
                 "plussSkriftlig minusSkriftlig gangeSkriftlig deleSkriftlig sudoku4 sudoku6 sudoku9 ovelser10 ovelser50 alleOvelser " +
                 "morgenfugl matpakke helgekos ekstranummer takkForHjelpen gaIkkeOpp uteAvSyne kleinStillhet fastInventar " +
                 "nysgjerrig svaret42 sofagris piDagen syttendeMai nyttaar",
             Merke.alle.joinToString(" "), "en id må aldri endres eller fjernes",
         )
-        assertEquals(60, Merke.alle.map { it.navn }.toSet().size)
+        assertEquals(64, Merke.alle.map { it.navn }.toSet().size)
         for (m in Merke.alle) {
             for (tekst in listOfNotNull(m.gruppe, m.navn, m.krav, m.ledetraad) + m.symbol.lines()) sjekkTegn(tekst)
             assertTrue(m.krav.endsWith(".") && m.krav.first().isUpperCase() && !m.navn.endsWith("."), m.krav)
@@ -92,7 +92,7 @@ class MerkeTest {
         "nyttaar" -> svar("potens", "R", LocalDate.of(2026, 12, 31)) + svar("dobling", "G", LocalDate.of(2027, 1, 1))
         else -> {
             val (kategori, nivaa) = id.split("-").let { (k, n) -> Kategori.valueOf(k) to Nivaa.valueOf(n) }
-            val (riktige, blant) = if (kategori in setOf(Kategori.MAAL, Kategori.NORSK, Kategori.ORDLOGIKK, Kategori.MAANEDER, Kategori.KALENDER, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
+            val (riktige, blant) = if (kategori in setOf(Kategori.MAAL, Kategori.NORSK, Kategori.ORDLOGIKK, Kategori.MAANEDER, Kategori.KALENDER, Kategori.MUSKLER, Kategori.KOSTHOLD, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
             // Svar på lavere nivåer teller ikke, og det gjør heller ikke nok riktige spredt på for mange svar.
             val annet = Oppgavetype.typer(kategori, Nivaa.EN)[0].id
             val her = Oppgavetype.typer(kategori, nivaa).last().id
@@ -206,7 +206,7 @@ class MerkeTest {
             if (nr < 3) {
                 h += Hendelse.Sudokulost(den, Sudokustorrelse.entries[nr], 0)
                 h = h.spill(Runde.ny(Kategori.MATTE, Nivaa.entries[nr], random), den) { svarRiktigPaaArk() }
-                for (kategori in Kategori.entries - oktfordeling(medTrafikk = false).keys) h = h.spill(Runde.ny(kategori, Nivaa.TRE, random), den) { svarRiktigPaaArk() }
+                for (kategori in Kategori.entries - oktkategorier(medTrafikk = false)) h = h.spill(Runde.ny(kategori, Nivaa.TRE, random), den) { svarRiktigPaaArk() }
             }
         }
         h = h.spill(dagensOkt(h, dager.last(), random), dager.last()) { svarRiktigPaaArk() }

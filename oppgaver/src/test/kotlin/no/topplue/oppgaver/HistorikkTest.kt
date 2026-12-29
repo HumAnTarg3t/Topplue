@@ -197,14 +197,39 @@ class HistorikkTest {
             val random = Random(froe)
             var h = Historikk()
             for (k in Kategori.entries) h = h.medValgtNivaa(k, Nivaa.entries.random(random), dag)
+            repeat(froe % 5) { h += Hendelse.Oktferdig(dag) }
             val okt = dagensOkt(h, dag, random, medTrafikk)
             assertNull(okt.kategori)
             assertEquals(OPPGAVER_I_OKTA, okt.oppgaver.size)
             assertEquals(OPPGAVER_I_OKTA, okt.oppgaver.map { it.noekkel }.toSet().size)
-            assertEquals(oktfordeling(medTrafikk), okt.oppgaver.groupingBy { it.oppgavetype.kategori }.eachCount())
+            assertEquals(oktfordeling(medTrafikk, okter = froe % 5), okt.oppgaver.groupingBy { it.oppgavetype.kategori }.eachCount())
             for (o in okt.oppgaver) assertEquals(h.nivaa(o.oppgavetype.kategori), o.nivaa)
             assertTrue(okt.oppgaver.zipWithNext().none { (a, b) -> a.oppgavetype.kategori == b.oppgavetype.kategori })
         }
+    }
+
+    @Test
+    fun `fire kategorier bytter paa, og alle er med i loepet av to okter`() {
+        for (medTrafikk in listOf(false, true)) {
+            for (okter in 0..5) {
+                val (denne, neste) = oktfordeling(medTrafikk, okter) to oktfordeling(medTrafikk, okter + 1)
+                assertEquals(OPPGAVER_I_OKTA, denne.values.sum())
+                assertEquals(if (medTrafikk) 1 else 2, denne[Kategori.MATTE])
+                assertEquals(2, denne[Kategori.NORSK])
+                assertEquals(oktkategorier(medTrafikk), denne.keys + neste.keys)
+                assertEquals(2, (neste.keys - denne.keys).size)
+            }
+            assertEquals(setOf(Kategori.MAANEDER, Kategori.MUSKLER), oktfordeling(medTrafikk, 0).keys - oktfordeling(medTrafikk, 1).keys)
+        }
+        // Det er øktene som teller, og ikke dagene. En halv økt teller ikke.
+        val h = Historikk() + Hendelse.Oktferdig(dag) + Hendelse.Rundeferdig(dag)
+        assertEquals(1, h.antallOkter)
+        for (den in listOf(dag, dag.plusDays(1), dag.plusDays(2))) assertTrue(dagensOkt(h, den, Random(1)).oppgaver.any { it.oppgavetype.kategori == Kategori.KOSTHOLD })
+        // Bommer man på noe som ikke er med i neste økt, kommer det i den etterpå.
+        val feil = h + Hendelse.Svar(dag, checkNotNull(Oppgavetype.med("muskelNavn")), Utfall.GALT)
+        assertEquals("muskelNavn", feil.repetisjoner().single().type.id)
+        assertTrue(dagensOkt(feil, dag.plusDays(1), Random(1)).oppgaver.none { it.type == "muskelNavn" })
+        assertTrue(dagensOkt(feil + Hendelse.Oktferdig(dag.plusDays(1)), dag.plusDays(2), Random(1)).oppgaver.any { it.type == "muskelNavn" })
     }
 
     @Test
@@ -248,18 +273,23 @@ class HistorikkTest {
 
     @Test
     fun `nivaaet finner eleven etter noen uker`() {
-        val flink = spill(14, 1) { _, _ -> true }
-        assertTrue(oktfordeling(false).keys.all { flink.nivaa(it) == Nivaa.TRE } && flink.repetisjoner().isEmpty())
+        // Fire av kategoriene er bare med i annenhver økt, så de trenger åtte økter hver.
+        val flink = spill(16, 1) { _, _ -> true }
+        assertTrue(oktkategorier(false).all { flink.nivaa(it) == Nivaa.TRE } && flink.repetisjoner().isEmpty())
         val strever = spill(14, 2) { _, _ -> false }
         assertTrue(Kategori.entries.all { strever.nivaa(it) == Nivaa.EN })
         // Klarer alt på nivå 1 og 2, men ikke på nivå 3: går mellom nivå 2 og 3.
         val midt = spill(60, 3) { type, _ -> type.nivaa != Nivaa.TRE }
-        for (k in oktfordeling(false).keys) assertTrue(midt.nivaa(k) != Nivaa.EN, k.navn)
+        for (k in oktkategorier(false)) assertTrue(midt.nivaa(k) != Nivaa.EN, k.navn)
         // Det man lærer seg, går ut av repetisjonen.
         var laert = spill(10, 4) { _, random -> random.nextInt(3) > 0 }
         assertNotNull(laert.repetisjoner().firstOrNull())
         val random = Random(5)
-        for (nr in 10L..80L) for (o in dagensOkt(laert, dag.plusDays(nr), random).oppgaver) laert += Hendelse.Svar(dag.plusDays(nr), o.oppgavetype, Utfall.RIKTIG)
+        for (nr in 10L..80L) {
+            val den = dag.plusDays(nr)
+            for (o in dagensOkt(laert, den, random).oppgaver) laert += Hendelse.Svar(den, o.oppgavetype, Utfall.RIKTIG)
+            laert += Hendelse.Oktferdig(den)
+        }
         val igjen = laert.repetisjoner().filter { it.type.nivaa <= laert.nivaa(it.type.kategori) }
         assertTrue(igjen.isEmpty(), igjen.toString())
     }

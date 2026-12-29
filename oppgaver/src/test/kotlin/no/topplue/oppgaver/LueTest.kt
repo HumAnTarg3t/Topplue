@@ -23,7 +23,7 @@ class LueTest {
                 assertEquals(type.kategori to type.nivaa, runde.kategori to runde.nivaa)
                 type
             }.toSet()
-            assertEquals((oktfordeling(medTrafikk).keys - Kategori.HUKOMMELSE).flatMap { Oppgavetype.typer(it, h.nivaa(it)) }.toSet(), typer)
+            assertEquals((oktkategorier(medTrafikk) - Kategori.HUKOMMELSE).flatMap { Oppgavetype.typer(it, h.nivaa(it)) }.toSet(), typer)
             assertEquals(medTrafikk, typer.any { it.kategori == Kategori.TRAFIKK })
         }
         assertTrue(List(200) { lueoppgave(Historikk(), false, Random(it)) }.all { it.nivaa == Nivaa.EN }, "Alle begynner på nivå 1.")
@@ -48,7 +48,7 @@ class LueTest {
         val type = Oppgavetype.typer(Kategori.MAANEDER, Nivaa.EN).first()
         val alle = List(4000) { type.lager(Random(it)).kjennemerke }.distinct()
         val h = Historikk(alle.drop(1).map { Hendelse.Svar(dag, type, Utfall.RIKTIG, it) })
-        val trukket = List(400) { lueoppgave(h, false, Random(it)).oppgaver.single() }.filter { it.oppgavetype == type }
+        val trukket = List(700) { lueoppgave(h, false, Random(it)).oppgaver.single() }.filter { it.oppgavetype == type }
         assertTrue(trukket.size > 10)
         assertEquals(setOf(alle.first()), trukket.map { it.kjennemerke }.toSet())
     }

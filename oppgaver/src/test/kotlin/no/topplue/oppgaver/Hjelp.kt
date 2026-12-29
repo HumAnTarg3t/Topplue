@@ -101,4 +101,4 @@ fun sjekkLikheter(tekst: String) {
 }
 
 /** Tekster skal bruke norske tegn, med riktige mellomrom. */
-fun sjekkTegn(tekst: String) = assertTrue(!feilTegn.containsMatchIn(tekst.replace("km/t", "fart").replace("nullpunkt", "punkt").replace(skiltnummer, "skilt").replace(datoMedTall, "dato").replace(klokkeslett, "klokkeslett").replace(brokstrek, "brøk")), tekst)
+fun sjekkTegn(tekst: String) = assertTrue(!feilTegn.containsMatchIn(tekst.replace("km/t", "fart").replace(Regex("mega-[36]"), "mega").replace("nullpunkt", "punkt").replace(skiltnummer, "skilt").replace(datoMedTall, "dato").replace(klokkeslett, "klokkeslett").replace(brokstrek, "brøk")), tekst)

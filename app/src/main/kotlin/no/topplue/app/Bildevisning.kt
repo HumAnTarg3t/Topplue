@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import no.topplue.oppgaver.Bilde
 import no.topplue.oppgaver.Farge
+import no.topplue.oppgaver.Justering
 import no.topplue.oppgaver.Lag
 
 /** Skiltet eller krysset spørsmålet handler om. [hoyde] er høyden på en tegning som er 200 høy. Skilt er 100 og blir litt lavere. */
@@ -86,7 +87,7 @@ private fun DrawScope.skriv(del: Lag.Skrift) {
     val penn = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF000000.toInt() or del.farge.rgb
         typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        textAlign = Paint.Align.CENTER
+        textAlign = when (del.justering) { Justering.VENSTRE -> Paint.Align.LEFT; Justering.MIDT -> Paint.Align.CENTER; Justering.HOYRE -> Paint.Align.RIGHT }
         textSize = PROVESTORRELSE
     }
     val skala = del.hoyde.toFloat() / (STOR_BOKSTAV * PROVESTORRELSE)

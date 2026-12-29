@@ -18,16 +18,25 @@ private val VANLIG_OKT: Map<Kategori, Int> = linkedMapOf(
     Kategori.MAANEDER to 1,
     Kategori.KALENDER to 1,
     Kategori.ALFABET to 1,
+    Kategori.MUSKLER to 1,
+    Kategori.KOSTHOLD to 1,
     Kategori.HUKOMMELSE to 2,
 )
+
+/** Med alle hver gang ville økta blitt for lang, så disse bytter på: de to første i en økt, og de to andre i den neste. */
+private val ANNENHVER = listOf(setOf(Kategori.MAANEDER, Kategori.MUSKLER), setOf(Kategori.ALFABET, Kategori.KOSTHOLD))
 
 private val OKT_MED_TRAFIKK = VANLIG_OKT + mapOf(Kategori.MATTE to 1, Kategori.TRAFIKK to 1)
 
 /**
- * Hvor mange oppgaver dagens økt har fra hver kategori. Trafikkregler er for den som kjører eller skal ta førerkort,
- * så dem må man velge selv. De tar plassen til én oppgave i matte, og økta er like lang.
+ * Hvor mange oppgaver dagens økt har fra hver kategori når eleven har gjort ferdig [okter] økter før. Vi teller økter og ikke dager,
+ * så den som øver annenhver dag, også får alle. Trafikkregler er for den som kjører eller skal ta førerkort, så dem må man velge selv.
+ * De tar plassen til én oppgave i matte, og økta er like lang.
  */
-fun oktfordeling(medTrafikk: Boolean): Map<Kategori, Int> = if (medTrafikk) OKT_MED_TRAFIKK else VANLIG_OKT
+fun oktfordeling(medTrafikk: Boolean, okter: Int): Map<Kategori, Int> = (if (medTrafikk) OKT_MED_TRAFIKK else VANLIG_OKT) - ANNENHVER[(okter + 1) % 2]
+
+/** Alle kategoriene som kommer i økta, denne gangen eller den neste. */
+fun oktkategorier(medTrafikk: Boolean): Set<Kategori> = if (medTrafikk) OKT_MED_TRAFIKK.keys else VANLIG_OKT.keys
 
 /** Øvelsen kommer når så mange oppgaver er besvart. */
 const val PAUSE_ETTER = OPPGAVER_I_OKTA / 2
@@ -44,7 +53,7 @@ internal const val MINST_IMELLOM = 3
  */
 fun dagensOkt(historikk: Historikk, dag: LocalDate, random: Random = Random.Default, medTrafikk: Boolean = false): Runde {
     val repetisjoner = historikk.repetisjoner(medTrafikk).filter { it.neste <= dag }.map { it.type }
-    val typer = oktfordeling(medTrafikk).flatMap { (kategori, antall) ->
+    val typer = oktfordeling(medTrafikk, historikk.antallOkter).flatMap { (kategori, antall) ->
         val nivaa = historikk.nivaa(kategori)
         val igjen = repetisjoner.filter { it.kategori == kategori && it.nivaa <= nivaa }
         val nye = historikk.lengstSiden(kategori, nivaa) - igjen.toSet()

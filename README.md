@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo/topplue-logo.svg" alt="Topplue" width="320"></p>
 
-Topplue er en Android-app med små oppgaver som holder det grunnleggende ved like: matte, hoderegning, mål og tid, norsk, engelsk, sudoku, trafikkregler og litt til. Den er for alle aldre.
+Topplue er en Android-app med små oppgaver som holder det grunnleggende ved like: matte, hoderegning, mål og tid, norsk, engelsk, sudoku, trafikkregler, muskler, kosthold og litt til. Den er for alle aldre.
 
 - Appen sier ikke hva som er riktig før du sjekker svaret, og du får bare hint når du ber om det.
 - Framgangsmåtene er de norske elever lærer på skolen.

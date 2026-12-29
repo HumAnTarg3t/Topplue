@@ -71,8 +71,8 @@ private val STIGNINGSTALL = matematikkOrg("Stigningstall", "oss.html?tid=89208")
 private val LINEAERE_FUNKSJONER = ndla("Lineære funksjoner", "nb/r/matematikk-1p/lineare-funksjoner/9d7852f671")
 private val SKJAERINGSPUNKT = ndla("Skjæringspunkt og nullpunkt", "nb/r/matematikk-1p/skjaringspunkt-og-nullpunkt/55db2a45c0")
 private val HYPONYM = snl("Hyponym", "hyponym")
-private val HUKOMMELSE = Kilde("Store medisinske leksikon: Hukommelse", "https://sml.snl.no/hukommelse")
-private val HUSKETEKNIKK = Kilde("Store medisinske leksikon: Mnemoteknikk", "https://sml.snl.no/mnemoteknikk")
+private val HUKOMMELSE = sml("Hukommelse", "hukommelse")
+private val HUSKETEKNIKK = sml("Mnemoteknikk", "mnemoteknikk")
 private val NORSK_ALFABET = snl("Norsk alfabet", "norsk_alfabet")
 
 private val Regelverk.kilde: Kilde get() = Kilde("Lovdata: $navn", adresse)
@@ -209,6 +209,20 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "skuddaarHundre" to listOf(SKUDDAAR),
     "fraPaasken" to listOf(HELLIGDAGSLOVEN, HIMMELFARTSDAG, PINSE),
 
+    "muskelNavn" to listOf(MUSKLENE),
+    "muskelSted" to listOf(MUSKLENE),
+    "muskelJobb" to listOf(MUSKLENE),
+    "muskelMakker" to listOf(MUSKLENE),
+    "muskelIBruk" to listOf(MUSKLENE),
+    "muskelFakta" to listOf(MUSKLENE, LILLE_MUSKLENE),
+
+    "naeringHva" to listOf(NAERINGSSTOFFER, LILLE_PROTEINER, LILLE_FETT, LILLE_KARBOHYDRATER),
+    "matMedMest" to listOf(MATVARETABELLEN),
+    "naeringJobb" to listOf(LILLE_VITAMINER),
+    "naeringMer" to listOf(NAERINGSSTOFFER, KOSTFIBER),
+    "naeringstabell" to listOf(NAERINGSDEKLARASJON, MATVARETABELLEN),
+    "matmerking" to listOf(INGREDIENSLISTE, NAERINGSDEKLARASJON, HOLDBARHET),
+
     "huskPluss" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
     "huskMinus" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
     "huskDobbelt" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
@@ -254,7 +268,7 @@ val Ovelsestype.kilder: List<Kilde>
             Kilde("Bergen kommune: Gode styrkeøvelser du kan gjøre hjemme", "https://www.bergen.kommune.no/hvaskjer/tema/senior/bedre-helse/gode-styrkeovelser-du-kan-gjore-hjemme"),
         )
         Ovelsestype.ARMHEVINGER -> listOf(
-            Kilde("NHI: Armhevinger", "https://nhi.no/trening/aktivitet-og-helse/treningsrad-generelle/armhevinger-den-perfekte-ovelsen"),
+            ARMHEVINGER,
             UNG_NO,
         )
         Ovelsestype.TAAHEV -> listOf(Kilde("Helsenorge: Øvelser for å forebygge fall", "https://www.helsenorge.no/globalassets/dokumenter/ntnu_fallforebygging_1_2016-ny.pdf"))
@@ -271,9 +285,13 @@ private val ordlister = listOf(
 /** Kildene til én del av appen. [merknad] er noe man bør vite før man stoler på dem. */
 data class Kildegruppe(val navn: String, val kilder: List<Kilde>, val merknad: String? = null)
 
-/** Regler endrer seg. Det gjør ikke gangetabellen. */
+/** Regler og matvarer endrer seg. Det gjør ikke gangetabellen. */
 val Kategori.kildemerknad: String?
-    get() = if (this == Kategori.TRAFIKK) "Vi sjekket reglene på Lovdata $REGLER_SJEKKET. De kan være endret siden da. Appen er repetisjon, og ikke føreropplæring." else null
+    get() = when (this) {
+        Kategori.TRAFIKK -> "Vi sjekket reglene på Lovdata $REGLER_SJEKKET. De kan være endret siden da. Appen er repetisjon, og ikke føreropplæring."
+        Kategori.KOSTHOLD -> "Dette forklarer maten, og sier ikke hva du bør spise. $MATVARETABELLEN_MERKNAD"
+        else -> null
+    }
 
 /** Alle kildene i appen, hver av dem én gang i gruppa. */
 val kildeliste: List<Kildegruppe> =
@@ -309,5 +327,6 @@ val EGNE_VALG = listOf(
     "Når en oppgave du har bommet på, kommer tilbake.",
     "Tallrekkene med to regler på skift.",
     "Hvor mange ganger du gjør hver øvelse.",
+    "Hvilke muskler vi har tatt med, og tegningen av kroppen. Den er forenklet.",
     "Tegningene av skilt og kryss. Skiltene er tegnet etter bildene i skiltforskriften, men små detaljer kan være annerledes.",
 )

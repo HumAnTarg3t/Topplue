@@ -125,7 +125,7 @@ class HukommelseTest {
     @Test
     fun `husk finnes bare i dagens okt`() {
         assertEquals(listOf(Kategori.HUKOMMELSE), Kategori.entries.filter { it.bareIOkta })
-        assertEquals(2, oktfordeling(false)[Kategori.HUKOMMELSE])
+        assertEquals(2, oktfordeling(medTrafikk = false, okter = 0)[Kategori.HUKOMMELSE])
         assertTrue(List(2000) { lueoppgave(Historikk(), true, Random(it)) }.none { it.kategori == Kategori.HUKOMMELSE })
     }
 }

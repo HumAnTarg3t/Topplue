@@ -59,7 +59,8 @@ fun OktSkjerm(
         )
         Button(onStart, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Start") }
         Boks(MaterialTheme.colorScheme.surface) {
-            for ((kategori, antall) in oktfordeling(medTrafikk)) {
+            val fordeling = oktfordeling(medTrafikk, historikk.antallOkter)
+            for ((kategori, antall) in fordeling) {
                 val nivaa = historikk.nivaa(kategori)
                 Column(Modifier.fillMaxWidth()) {
                     // Med stor skrift går antallet ned på egen linje.
@@ -70,6 +71,8 @@ fun OktSkjerm(
                     if (endrer) Nivaavalg(kategori, nivaa) { onNivaa(kategori, it) }
                 }
             }
+            val neste = oktfordeling(medTrafikk, historikk.antallOkter + 1).keys - fordeling.keys
+            Text("${neste.joinToString(" og ") { it.navn }} kommer i neste økt.", style = MaterialTheme.typography.bodyMedium)
             TextButton({ endrer = !endrer }) { Text(if (endrer) "Ferdig med å endre" else "Endre nivå") }
         }
         Boks(MaterialTheme.colorScheme.surface) {

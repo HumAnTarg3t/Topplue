@@ -13,7 +13,7 @@ private fun Farge.hex() = "#%06X".format(rgb)
 private fun Lag.svg(): String = when (this) {
     is Lag.Flate -> """<path d="$sti" fill="${farge.hex()}"/>"""
     is Lag.Strek -> """<path d="$sti" fill="none" stroke="${farge.hex()}" stroke-width="$bredde" stroke-linecap="${if (rund) "round" else "butt"}" stroke-linejoin="${if (rund) "round" else "miter"}"/>"""
-    is Lag.Skrift -> """<text x="$x" y="$y" font-size="${hoyde / 0.711}" font-weight="700" font-family="Roboto, Noto Sans, sans-serif" text-anchor="middle" fill="${farge.hex()}">$tekst</text>"""
+    is Lag.Skrift -> """<text x="$x" y="$y" font-size="${hoyde / 0.711}" font-weight="700" font-family="Roboto, Noto Sans, sans-serif" text-anchor="${mapOf(Justering.VENSTRE to "start", Justering.MIDT to "middle", Justering.HOYRE to "end")[justering]}" fill="${farge.hex()}">$tekst</text>"""
     is Lag.Gruppe -> """<g transform="translate($x $y) rotate($grader) scale($skala)">${lag.joinToString("") { it.svg() }}</g>"""
 }
 

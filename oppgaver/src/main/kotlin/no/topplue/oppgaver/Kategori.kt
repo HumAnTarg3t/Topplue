@@ -107,6 +107,24 @@ enum class Kategori(
         ),
         alfabet,
     ),
+    MUSKLER(
+        "Muskler", "De store musklene, og hva de gjør",
+        mapOf(
+            Nivaa.EN to "Navnene på musklene, og hvor de sitter",
+            Nivaa.TO to "Hva musklene gjør, og hvem som drar andre veien",
+            Nivaa.TRE to "Musklene i hverdagen, og hvordan de virker",
+        ),
+        muskler,
+    ),
+    KOSTHOLD(
+        "Kosthold", "Protein, fett og resten av det maten er laget av",
+        mapOf(
+            Nivaa.EN to "Hva protein, fett og karbohydrat er, og hvor det er mest av dem",
+            Nivaa.TO to "Vitaminer og mineraler, og mer om fett og kostfiber",
+            Nivaa.TRE to "Regne med tabellen på pakka, og forstå merkene",
+        ),
+        kosthold,
+    ),
     HUKOMMELSE(
         "Hukommelse", "Bruk svaret fra en tidligere oppgave",
         mapOf(

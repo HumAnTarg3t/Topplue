@@ -24,7 +24,7 @@ import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Utfall
 import no.topplue.oppgaver.engelskeDeler
 import no.topplue.oppgaver.medSvar
-import no.topplue.oppgaver.oktfordeling
+import no.topplue.oppgaver.oktkategorier
 import no.topplue.oppgaver.sluttkommentar
 
 @Composable
@@ -78,7 +78,7 @@ fun OppsummeringSkjerm(
                     CompositionLocalProvider(LocalEngelskeDeler provides oppgave::engelskeDeler) { LinjeMedForklaring(oppgave.medSvar()) }
                 }
             }
-            if (runde.kategori == null || runde.kategori in oktfordeling(medTrafikk)) {
+            if (runde.kategori == null || runde.kategori in oktkategorier(medTrafikk)) {
                 Text("Slike oppgaver kommer tilbake i dagens økt.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

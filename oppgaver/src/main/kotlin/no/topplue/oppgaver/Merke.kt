@@ -55,7 +55,7 @@ private fun Historikk.meldteMerker(): Set<Merke> = hendelser.filterIsInstance<He
 private fun komIGang() = "Kom i gang".let { gruppe ->
     listOf(
         Merke("forsteOppgave", gruppe, "1", "Første oppgave", "Løs én oppgave riktig. Alle må begynne et sted.", 1, tell = Historikk::antallLost),
-        Merke("forsteOkt", gruppe, "$OPPGAVER_I_OKTA", "Første økt", "Svar på alle oppgavene i dagens økt. I morgen er den tilbake, som om ingenting har skjedd.", 1) { h -> h.hendelser.count { it is Hendelse.Oktferdig } },
+        Merke("forsteOkt", gruppe, "$OPPGAVER_I_OKTA", "Første økt", "Svar på alle oppgavene i dagens økt. I morgen er den tilbake, som om ingenting har skjedd.", 1, tell = Historikk::antallOkter),
         Merke("littAvAlt", gruppe, "${Kategori.entries.size + 2}", "Litt av alt", "Svar på en oppgave i hver kategori, løs et sudokubrett og gjør en øvelse. Som koldtbord, bare med brøk.", Kategori.entries.size + 2) { h ->
             Kategori.entries.count(h::harSvart) + (if (h.hendelser.any { it is Hendelse.Sudokulost }) 1 else 0) + if (h.gjorteOvelser().isNotEmpty()) 1 else 0
         },
@@ -80,11 +80,11 @@ private fun oving() = "Øving".let { gruppe ->
 
 private val kategorisymbol = mapOf(
     Kategori.MATTE to "√", Kategori.HODEREGNING to "1 + 1", Kategori.TALLREKKER to "1 2 3", Kategori.MAAL to "cm",
-    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.FUNKSJONER to "f(x)", Kategori.ORDLOGIKK to "≈", Kategori.KALENDER to "17.", Kategori.ALFABET to "ABC", Kategori.HUKOMMELSE to "hm …", Kategori.TRAFIKK to "STOP",
+    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.FUNKSJONER to "f(x)", Kategori.ORDLOGIKK to "≈", Kategori.KALENDER to "17.", Kategori.ALFABET to "ABC", Kategori.MUSKLER to "au!", Kategori.KOSTHOLD to "nam", Kategori.HUKOMMELSE to "hm …", Kategori.TRAFIKK to "STOP",
 )
 
 /** Mange av oppgavene her har to til fire alternativer. Da må rekken være så lang at det ikke nytter å gjette. */
-private val KAN_GJETTES = setOf(Kategori.MAAL, Kategori.NORSK, Kategori.ORDLOGIKK, Kategori.MAANEDER, Kategori.KALENDER, Kategori.TRAFIKK)
+private val KAN_GJETTES = setOf(Kategori.MAAL, Kategori.NORSK, Kategori.ORDLOGIKK, Kategori.MAANEDER, Kategori.KALENDER, Kategori.MUSKLER, Kategori.KOSTHOLD, Kategori.TRAFIKK)
 
 /** Å velge et vanskelig nivå selv er ikke nok. Klarer man nivå 3, har man også vist at man kan nivå 2. */
 private fun mestring() = "Mestring".let { gruppe ->

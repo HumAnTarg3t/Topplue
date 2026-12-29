@@ -690,7 +690,59 @@ Huskeoppgavene finnes bare i dagens økt. Når eleven har sjekket svaret på en 
 - Hint 2 viser spørsmålet i den tidligere oppgaven igjen, så eleven kan finne tallet på nytt. Derfor bruker vi bare oppgaver som kan løses uten ark og bilde.
 - Regningen er enkel og følger kapittel 4, for det er tallet som skal være vanskelig å huske, ikke stykket som skal være vanskelig å regne.
 
-## 20. Hva læreplanen sier
+## 20. Muskler
+
+Bare de store gruppene er med, med de navnene leksikonene og skolen bruker. ⚠️ (Utvalget og tegningen er våre valg.)
+
+| Muskel | Hvor den sitter | Hva den gjør |
+|---|---|---|
+| Biceps | Foran på overarmen | Bøyer albuen |
+| Triceps | Bak på overarmen | Strekker albuen |
+| Deltamusklene | Utenpå skulderen | Løfter armen ut til siden |
+| Brystmusklene | Foran på brystkassa | Fører armen inn foran kroppen |
+| Magemusklene | Foran på magen | Bøyer overkroppen framover |
+| Kappemusklene | I nakken og øverst på ryggen | Trekker skulderen opp |
+| De brede ryggmusklene | Nederst og på sidene av ryggen | Trekker armen ned og bakover |
+| Setemusklene | I rumpa | Fører beinet bakover |
+| Quadriceps | Foran på låret | Strekker kneet |
+| Hamstrings | Bak på låret | Bøyer kneet |
+| Leggmusklene | Bak på leggen | Løfter deg opp på tå |
+
+[91][92][93]
+
+- **En muskel kan bare trekke, og aldri dytte.** Derfor jobber de i par: Biceps bøyer albuen, og triceps strekker den igjen. [91][92]
+- Mange muskler gjør flere ting, og flere muskler hjelper hverandre. Vi spør om hovedjobben, og bruker aldri en muskel som hjelper til, som galt svar.
+- Tegningen viser kroppen forfra og bakfra, og bare musklene det spørres om, er røde. Beskrivelsen for skjermleser sier hvor de sitter, men ikke hva de heter.
+- Stølhet er vanligvis verst ett til to døgn etter en hard økt. [94]
+
+## 21. Kosthold
+
+Kategorien forklarer hva maten er laget av, og hva som står på pakka. Den sier ikke hva noen bør spise, og har ikke noe om kalorier, kroppsvekt eller slanking. ⚠️ (Det er vårt valg, for barn bruker appen.)
+
+### Næringsstoffene [95][96][97][98]
+- **Protein** bygger og reparerer kroppen. Det er satt sammen av 20 aminosyrer, og ni av dem må vi få fra maten.
+- **Karbohydrat** gir energi, særlig til hjernen og musklene. Stivelse, sukker og kostfiber er karbohydrater.
+- **Fett** er lager for energi, holder på varmen og beskytter organene. Mettet fett er hardt når det er kaldt, og umettet fett er flytende.
+- **Kostfiber** er den delen av plantene vi ikke klarer å fordøye. Den binder vann og holder tarmen i gang. [99]
+- **Vitaminer og mineraler** trenger vi litt av, og de gir ikke energi. [100]
+- **Vann** er mellom 50 og 70 prosent av kroppen. [101]
+
+### Mat med mye av noe [102]
+- Tallene er fra Matvaretabellen 2026, Mattilsynet, og gjelder 100 gram. Lisensen er CC BY 4.0. Vi hentet dem 29. desember 2026, og tabellen får nye tall hvert år.
+- Det riktige svaret har alltid minst dobbelt så mye som de andre. Det er forskjellen mellom matvarene som er poenget, ikke å pugge tabellen.
+
+### Tabellen på pakka [103]
+- Rekkefølgen er fett, hvorav mettede fettsyrer, karbohydrat, hvorav sukkerarter, kostfiber, protein og salt. Kostfiber er frivillig. Vi har utelatt linja med energi.
+- Tallene gjelder 100 gram. Vi har rundet dem av slik man gjør på pakka: hele gram fra 10 gram og oppover, og én desimal under.
+- *Hvorav* betyr «og av dette». Sukkerartene er alt regnet med i karbohydratet.
+- 50 g er halvparten av 100 g, 10 g er en tidel, og 200 g er det dobbelte. Vi bruker bare mengder som er greie å regne i hodet.
+
+### Datoer og merker
+- **Siste forbruksdag:** Maten skal ikke spises etter datoen. **Best før:** Maten er ofte god etter datoen. Se, lukt og smak. [104]
+- Ingrediensene står etter vekt, med mest først. [105] Allergener skal være uthevet. [106]
+- **Nøkkelhullet** sammenligner varer av samme slag. [107] **Nyt Norge** sier at råvarene er norske. [108]
+
+## 22. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -707,12 +759,12 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Funksjoner | 8. | Ja, rette linjer |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 21. Det vi ikke har sjekket
+## 23. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
 - Grensene for å gå opp og ned et nivå, og dagene før en oppgave kommer tilbake (1, 3 og 7), er vårt valg. De er ikke hentet fra skolen eller fra forskning.
-- Lærere, trafikklærere og fysioterapeuter har ikke lest gjennom oppgavene, forklaringene og øvelsene ennå.
+- Lærere, trafikklærere, fysioterapeuter og ernæringsfysiologer har ikke lest gjennom oppgavene, forklaringene og øvelsene ennå.
 
 ## Kilder
 
@@ -824,3 +876,21 @@ Lest 28. desember 2026.
 88. Store norske leksikon, Inneklemt dag: https://snl.no/inneklemt_dag
 89. Store norske leksikon, Nyttårsaften: https://snl.no/nytt%C3%A5rsaften
 90. Arbeidsmiljøloven § 10-10: https://lovdata.no/lov/2005-06-17-62/%C2%A710-10
+91. Store medisinske leksikon, Musklene: https://sml.snl.no/musklene (og sidene om hver enkelt muskel, som appen lenker til)
+92. Lille norske leksikon, Musklene: https://lille.snl.no/musklene
+93. Store norske leksikon, Deltamuskelen: https://snl.no/deltamuskelen
+94. Store medisinske leksikon, Stølhet: https://sml.snl.no/st%C3%B8lhet
+95. Store medisinske leksikon, Næringsstoffer: https://sml.snl.no/n%C3%A6ringsstoffer
+96. Lille norske leksikon, Proteiner: https://lille.snl.no/proteiner
+97. Lille norske leksikon, Karbohydrater: https://lille.snl.no/karbohydrater
+98. Lille norske leksikon, Fett: https://lille.snl.no/fett
+99. Store medisinske leksikon, Kostfiber: https://sml.snl.no/kostfiber
+100. Lille norske leksikon, Vitaminer: https://lille.snl.no/vitaminer
+101. Store medisinske leksikon, Vann i kroppen: https://sml.snl.no/vann_-_i_kroppen
+102. Matvaretabellen 2026. Mattilsynet: https://www.matvaretabellen.no/
+103. Mattilsynet, Næringsdeklarasjon for ferdigpakket mat: https://www.mattilsynet.no/mat-og-drikke/merking-av-mat/naeringsdeklarasjon-for-ferdigpakket-mat
+104. Mattilsynet, Holdbarhetsmerking på matvarer: https://www.mattilsynet.no/mat-og-drikke/merking-av-mat/holdbarhetsmerking-pa-matvarer
+105. Mattilsynet, Ingrediensliste og mengdeangivelse: https://www.mattilsynet.no/mat-og-drikke/merking-av-mat/ingrediensliste-og-mengdeangivelse
+106. Mattilsynet, Slik skal allergenene merkes: https://www.mattilsynet.no/mat-og-drikke/merking-av-mat/slik-skal-allergenene-merkes
+107. Helsenorge, Nøkkelhullet: https://www.helsenorge.no/kosthold-og-ernaring/nokkelhullet/
+108. Nyt Norge, Om merkeordningen: https://www.nytnorge.no/om-nyt-norge/

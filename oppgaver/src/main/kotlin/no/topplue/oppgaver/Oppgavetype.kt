@@ -98,6 +98,16 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             listOf("bokstavFlereFram" to "Flere bokstaver fram", "sorterTreOrd" to "Sortere tre ord"),
             listOf("bokstavFlereTilbake" to "Flere bokstaver tilbake", "sorterMedNorskeBokstaver" to "Sortere med æ, ø og å"),
         ) + typer(
+            Kategori.MUSKLER,
+            listOf("muskelNavn" to "Navn på muskler", "muskelSted" to "Hvor musklene sitter"),
+            listOf("muskelJobb" to "Hva musklene gjør", "muskelMakker" to "Muskler som jobber i par"),
+            listOf("muskelIBruk" to "Muskler i hverdagen", "muskelFakta" to "Hvordan muskler virker"),
+        ) + typer(
+            Kategori.KOSTHOLD,
+            listOf("naeringHva" to "Hva maten er laget av", "matMedMest" to "Mat med mye protein, fett eller fiber"),
+            listOf("naeringJobb" to "Vitaminer og mineraler", "naeringMer" to "Mer om fett, protein og fiber"),
+            listOf("naeringstabell" to "Regne med næringsinnhold", "matmerking" to "Datoer, merker og ingredienser"),
+        ) + typer(
             Kategori.HUKOMMELSE,
             listOf("huskPluss" to "Huske et tall og legge til", "huskMinus" to "Huske et tall og trekke fra"),
             listOf("huskDobbelt" to "Huske et tall og doble det", "huskTilHundre" to "Huske et tall og fylle opp til hundre"),
