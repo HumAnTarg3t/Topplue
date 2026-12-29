@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,12 +53,14 @@ import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
+import no.topplue.oppgaver.engelskeDeler
 import no.topplue.oppgaver.hintinnledning
 import no.topplue.oppgaver.kildemerknad
 import no.topplue.oppgaver.kilder
 import no.topplue.oppgaver.kommentar
 import no.topplue.oppgaver.oppgavetype
 import no.topplue.oppgaver.svarErSetning
+import no.topplue.oppgaver.svarPaaEngelsk
 
 @Composable
 fun OppgaveSkjerm(
@@ -82,67 +85,83 @@ fun OppgaveSkjerm(
     val valg = (runde.oppgave.form as? Svarform.Valg)?.alternativer.orEmpty()
     // Trafikkoppgavene har bilder og lange svar. Der ruller svarene sammen med spørsmålet, og bare knappene står fast.
     val rullendeValg = !runde.besvart && runde.oppgave.oppgavetype.kategori == Kategori.TRAFIKK
-    val kontroller = @Composable { modifier: Modifier, medValg: Boolean ->
+    val knapper = @Composable {
+        if (utregning != null) {
+            HintOgSjekk(utregning.antallHint, kanSjekke(runde.oppgave.form, inndata), { onRegn(Utregning::visHint) }, onSjekk, maksHint = HINT_PER_STEG)
+        } else {
+            HintOgSjekk(runde.antallHint, kanSjekke(runde.oppgave.form, inndata), onHint, onSjekk)
+        }
+    }
+    val kontroller = @Composable { modifier: Modifier, medValg: Boolean, medKnapper: Boolean ->
         if (runde.besvart) {
             Button(onNeste, modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(if (runde.utfall.size == runde.oppgaver.size) "Se resultatet" else "Neste oppgave")
             }
-        } else if (utregning != null) {
+        } else {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                HintOgSjekk(utregning.antallHint, kanSjekke(runde.oppgave.form, inndata), { onRegn(Utregning::visHint) }, onSjekk, maksHint = HINT_PER_STEG)
+                if (medKnapper) knapper()
                 val onArktast = { tegn: Char -> onRegn { it.tast(tegn) } }
                 val onArkslett = { onRegn(Utregning::slett) }
                 when (utregning) {
                     is Arkutregning -> Talltaster(ekstratast = null, onArktast, onArkslett)
                     is Linjeutregning -> Regnetaster(utregning.ark.taster, onArktast, onArkslett, onNyLinje = { onRegn { (it as Linjeutregning).nyLinje() } })
-                }
-            }
-        } else {
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                HintOgSjekk(runde.antallHint, kanSjekke(runde.oppgave.form, inndata), onHint, onSjekk)
-                when (val form = runde.oppgave.form) {
-                    is Svarform.Tall -> Talltaster(form.ekstratast, onTast, onSlett)
-                    is Svarform.Tekst -> Bokstavtaster(onTast, onSlett)
-                    is Svarform.Valg -> if (medValg) Alternativer(form.alternativer, valgt = inndata, onVelg)
-                    is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
-                    // Ulikheter skrives på et linjeark.
-                    Svarform.Ulikhet -> Unit
+                    null -> when (val form = runde.oppgave.form) {
+                        is Svarform.Tall -> Talltaster(form.ekstratast, onTast, onSlett)
+                        is Svarform.Tekst -> Bokstavtaster(onTast, onSlett)
+                        is Svarform.Valg -> if (medValg) Svarspraak(runde.oppgave.svarPaaEngelsk) { Alternativer(form.alternativer, valgt = inndata, onVelg) }
+                        is Svarform.Rekkefolge -> Ordvalg(form.ord, valgteOrd(inndata), onVelg)
+                        // Ulikheter skrives på et linjeark.
+                        Svarform.Ulikhet -> Unit
+                    }
                 }
             }
         }
     }
+
+    val harTalltaster = !runde.besvart && (utregning != null || runde.oppgave.form is Svarform.Tall)
 
     val innhold = @Composable { modifier: Modifier, medValg: Boolean ->
         val uferdig = runde.vurdering == Vurdering.Ufullstendig
         when (utregning) {
             is Arkutregning -> Regneark(utregning, uferdig, onRute = { rute -> onRegn { (it as Arkutregning).trykk(rute) } }, modifier)
             is Linjeutregning -> Regnelinjer(utregning, runde.oppgave.instruks, uferdig, onLinje = { nr -> onRegn { (it as Linjeutregning).velg(nr) } }, modifier)
-            null -> Innhold(runde, inndata, antallSvar, modifier) { if (medValg) Alternativer(valg, valgt = inndata, onVelg) }
+            null -> Innhold(runde, inndata, antallSvar, modifier) { if (medValg) Svarspraak(runde.oppgave.svarPaaEngelsk) { Alternativer(valg, valgt = inndata, onVelg) } }
         }
     }
 
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { visAvslutt = true }) {
-                Icon(painterResource(R.drawable.ic_lukk), contentDescription = "Avslutt runden")
-            }
-            Text("Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            // I dagens økt er oppgavene blandet.
-            if (runde.kategori == null) {
-                Text(runde.oppgave.oppgavetype.kategori.navn, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            }
-        }
-        Fremdrift(runde.utfall, runde.oppgaver.size, Modifier.padding(vertical = 8.dp))
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (maxWidth > maxHeight) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    innhold(Modifier.weight(1f).fillMaxHeight(), false)
-                    Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { kontroller(Modifier, true) }
+    CompositionLocalProvider(LocalEngelskeDeler provides runde.oppgave::engelskeDeler) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { visAvslutt = true }) {
+                    Icon(painterResource(R.drawable.ic_lukk), contentDescription = "Avslutt runden")
                 }
-            } else {
-                Column {
-                    innhold(Modifier.weight(1f).fillMaxWidth(), rullendeValg)
-                    kontroller(Modifier.padding(top = 8.dp), !rullendeValg)
+                Text("Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                // I dagens økt er oppgavene blandet.
+                if (runde.kategori == null) {
+                    Text(runde.oppgave.oppgavetype.kategori.navn, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            Fremdrift(runde.utfall, runde.oppgaver.size, Modifier.padding(vertical = 8.dp))
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                if (maxWidth > maxHeight) {
+                    // Er skjermen for lav til fem rader, står knappene under oppgaven og ikke over tastene.
+                    val knapperUnderOppgaven = harTalltaster && maxHeight < LAV_TAST * 5 + 8.dp * 4
+                    CompositionLocalProvider(LocalLaveTaster provides true) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                innhold(Modifier.weight(1f).fillMaxWidth(), false)
+                                if (knapperUnderOppgaven) knapper()
+                            }
+                            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                                kontroller(Modifier, true, !knapperUnderOppgaven)
+                            }
+                        }
+                    }
+                } else {
+                    Column {
+                        innhold(Modifier.weight(1f).fillMaxWidth(), rullendeValg)
+                        kontroller(Modifier.padding(top = 8.dp), !rullendeValg, true)
+                    }
                 }
             }
         }
@@ -172,7 +191,7 @@ private fun Sporsmal(oppgave: Oppgave) {
     val stil = MaterialTheme.typography
     Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         oppgave.instruks?.let {
-            Text(it, style = stil.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            MatteTekst(it, stil.titleMedium.copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth())
         }
         oppgave.bilde?.let { Bildevisning(it) }
         if (oppgave.form is Svarform.Tall || oppgave.instruks != null && oppgave.bilde == null) {
@@ -199,7 +218,7 @@ private fun Sporsmal(oppgave: Oppgave) {
 private fun SvarOgHint(runde: Runde, inndata: String, antallSvar: Int) {
     val form = runde.oppgave.form
     // I flervalg vises valget på knappene.
-    if (form !is Svarform.Valg) Svarfelt(inndata, form)
+    if (form !is Svarform.Valg) Svarspraak(runde.oppgave.svarPaaEngelsk && inndata.isNotEmpty()) { Svarfelt(inndata, form) }
     if (runde.vurdering == Vurdering.Ufullstendig) {
         Text(
             "Skriv ferdig tallet før du sjekker svaret.",
@@ -213,6 +232,12 @@ private fun SvarOgHint(runde: Runde, inndata: String, antallSvar: Int) {
     if (runde.antallHint >= 3) Utregning(losning, sjekk = null)
 }
 
+/** Uttalen av et svar følger oppgaven og ikke ordet, for ellers hører man hvilket svar som er riktig. */
+@Composable
+private fun Svarspraak(engelsk: Boolean, innhold: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalEngelskeDeler provides { if (engelsk) listOf(it.indices) else emptyList() }, innhold)
+}
+
 @Composable
 private fun Svarfelt(inndata: String, form: Svarform) {
     val skrives = form is Svarform.Tall || form is Svarform.Tekst
@@ -222,7 +247,7 @@ private fun Svarfelt(inndata: String, form: Svarform) {
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            contentDescription = if (inndata.isEmpty()) "Svaret ditt er tomt" else "Svaret ditt: $inndata"
+            contentDescription = if (inndata.isEmpty()) "Svaret ditt er tomt" else "Svaret ditt"
         },
     ) {
         MatteTekst(

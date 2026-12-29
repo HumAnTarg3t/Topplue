@@ -53,9 +53,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
 import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Sudokusjekk
 import no.topplue.oppgaver.Sudokuspill
@@ -72,9 +74,12 @@ fun SudokuSkjerm(spill: Sudokuspill, nyeMerker: List<Merke>, onEndre: ((Sudokusp
     var spoer by rememberSaveable { mutableStateOf(false) }
     if (spoer) NyttBrettDialog(onNytt = { spoer = false; onNyttBrett() }, onFortsett = { spoer = false })
 
-    val velgRute = { rute: Int -> onEndre { it.velg(rute) } }
+    // På små telefoner er det ikke plass til både hintet, tastene og hele brettet. Da viker tastene til eleven velger en rute.
+    var leserHint by rememberSaveable { mutableStateOf(false) }
+    val velgRute = { rute: Int -> leserHint = false; onEndre { it.velg(rute) } }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
         val liggende = maxWidth > maxHeight
+        val trangt = !liggende && maxHeight < plassTilAlt(spill.storrelse)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onLukk) { Icon(painterResource(R.drawable.ic_tilbake), contentDescription = "Tilbake til nivåvalget. Brettet blir lagret.") }
@@ -88,17 +93,41 @@ fun SudokuSkjerm(spill: Sudokuspill, nyeMerker: List<Merke>, onEndre: ((Sudokusp
                     Tilpasset(spill.storrelse, Modifier.weight(1f).fillMaxHeight()) { Brett(spill, it, velgRute) }
                     Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Melding(spill, nyeMerker)
-                        Kontroller(spill, onEndre, onNyttBrett, onLukk, medSkrivevalg = false)
+                        Kontroller(spill, onEndre, onNyttBrett, onLukk, medSkrivevalg = false, onHint = { onEndre(Sudokuspill::visHint) })
                     }
                 }
             } else {
                 Tilpasset(spill.storrelse, Modifier.weight(1f).fillMaxWidth()) { Brett(spill, it, velgRute) }
                 Melding(spill, nyeMerker)
-                Kontroller(spill, onEndre, onNyttBrett, onLukk, medSkrivevalg = true)
+                val onHint = { leserHint = true; onEndre(Sudokuspill::visHint) }
+                if (trangt && leserHint && spill.hint != null) {
+                    Hintknapper(spill, onHint, onTaster = { leserHint = false })
+                } else {
+                    Kontroller(spill, onEndre, onNyttBrett, onLukk, medSkrivevalg = true, onHint = onHint)
+                }
             }
         }
     }
 }
+
+/** Høyden som trengs når hint, taster og hele brettet skal synes samtidig: topplinja, knappene, valget mellom tall og notat, tastene og hintet. */
+@Composable
+private fun plassTilAlt(storrelse: Sudokustorrelse): Dp {
+    val taster = if (storrelse.side > 6) 112.dp else 52.dp
+    val hint = with(LocalDensity.current) { 110.sp.toDp() } + 32.dp
+    return 56.dp + 64.dp + 56.dp + taster + hint + 8.dp + MINSTE_BRETT
+}
+
+/** Knappene mens eleven leser et hint og tastene er borte. */
+@Composable
+private fun Hintknapper(spill: Sudokuspill, onHint: () -> Unit, onTaster: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Hintknapp(spill.antallHint, spill.maksHint, SISTE_HINT, onHint, Modifier.weight(1f))
+        Button(onTaster, Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Vis tastene", textAlign = TextAlign.Center) }
+    }
+}
+
+private const val SISTE_HINT = "Vis tallet"
 
 /** Gjør brettet så stort som det er plass til. [innhold] får bredden på én rute. */
 @Composable
@@ -118,6 +147,7 @@ private fun Kontroller(
     onNyttBrett: () -> Unit,
     onLukk: () -> Unit,
     medSkrivevalg: Boolean,
+    onHint: () -> Unit,
 ) {
     if (spill.ferdig) {
         Button(onNyttBrett, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Nytt brett") }
@@ -125,8 +155,8 @@ private fun Kontroller(
         return
     }
     HintOgSjekk(
-        spill.antallHint, spill.harSvart, { onEndre(Sudokuspill::visHint) }, { onEndre(Sudokuspill::sjekk) },
-        maksHint = spill.maksHint, sisteHint = "Vis tallet",
+        spill.antallHint, spill.harSvart, onHint, { onEndre(Sudokuspill::sjekk) },
+        maksHint = spill.maksHint, sisteHint = SISTE_HINT,
     )
     if (medSkrivevalg) Skrivevalg(spill.skriverNotat, onEndre, Modifier.fillMaxWidth())
     val slett = 0

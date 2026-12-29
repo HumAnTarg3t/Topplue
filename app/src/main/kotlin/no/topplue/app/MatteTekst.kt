@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -26,12 +27,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
@@ -42,7 +48,22 @@ const val TOM_PLASS = '□'
 private const val DEL = """\([^()]*\)|[\dx\u00A0□]+"""
 private val spesielle = Regex("""($DEL)/($DEL)|√($DEL)""")
 
+private const val HULL = "___"
 private const val HEVET = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+
+/** Hvilke deler av en tekst som er engelske. Ellers leser skjermleseren engelske ord med norsk uttale. */
+val LocalEngelskeDeler = compositionLocalOf<(String) -> List<IntRange>> { { emptyList() } }
+
+/** Som [opplest], med de engelske delene merket. Et hull heter «blank» på engelsk, som i «fill in the blank». */
+private fun opplest(tekst: String, engelsk: List<IntRange>): AnnotatedString = buildAnnotatedString {
+    var forrige = 0
+    for (del in engelsk) {
+        append(opplest(tekst.substring(forrige, del.first)))
+        withStyle(SpanStyle(localeList = LocaleList("en"))) { append(tekst.substring(del).replace(HULL, "blank")) }
+        forrige = del.last + 1
+    }
+    append(opplest(tekst.substring(forrige)))
+}
 
 /** Skjermlesere hopper ofte over regnetegn og piler, så vi skriver dem ut som ord. */
 fun opplest(tekst: String): String = tekst
@@ -62,7 +83,7 @@ fun opplest(tekst: String): String = tekst
     .replace("−", "minus ")
     .replace(" → ", ", så ")
     .replace(", ?", ", og så?")
-    .replace("___", "tom plass")
+    .replace(HULL, "tom plass")
 
 private val mellomromFoerEnhet = Regex("""(?<=\d) (?=%|kr(?!\p{L}))""")
 
@@ -73,7 +94,13 @@ private fun medFastEnhet(tekst: String) = tekst.replace(mellomromFoerEnhet, "\u0
 @Composable
 fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, farge: Color = Color.Unspecified) {
     val blekk = farge.takeOrElse { stil.color.takeOrElse { LocalContentColor.current } }
-    val medLesetekst = modifier.semantics { contentDescription = opplest(tekst) }
+    val engelsk = LocalEngelskeDeler.current(tekst)
+    // En contentDescription er ren tekst, så språket må stå i selve teksten.
+    val medLesetekst = if (engelsk.isEmpty()) {
+        modifier.semantics { contentDescription = opplest(tekst) }
+    } else {
+        modifier.clearAndSetSemantics { text = opplest(tekst, engelsk) }
+    }
     val treff = spesielle.findAll(tekst).toList()
     if (treff.isEmpty()) {
         Text(medFastEnhet(tekst), medLesetekst, style = stil, color = blekk)

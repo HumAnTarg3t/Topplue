@@ -23,6 +23,8 @@ private fun skriveoppgave(
     /** Det engelske ordet oppgaven handler om. */
     ord: String,
     ogsaaRiktig: List<String> = emptyList(),
+    /** Resten av det som er på engelsk, så skjermleseren uttaler det riktig. */
+    engelsk: List<String> = emptyList(),
 ) = Oppgave(
     type = type,
     nivaa = nivaa,
@@ -35,7 +37,10 @@ private fun skriveoppgave(
     kjenteFeil = kjenteFeil.filter { it.svar != svar && it.svar !in ogsaaRiktig }.distinctBy { it.svar },
     instruks = instruks,
     oppslag = wiktionary(ord),
+    engelsk = paaEngelsk(engelsk + ogsaaRiktig + svar + ord),
 )
+
+private fun paaEngelsk(tekster: List<String>) = tekster.map { it.lowercase() }.toSet()
 
 /** Det norske ordet, hvis det kan skrives med de engelske bokstavene. */
 private fun norskOrd(norsk: String) = listOf(norsk).filter { ord -> ord.all { it in 'a'..'z' } }.map { KjentFeil(it, "Det er det norske ordet.") }
@@ -61,6 +66,7 @@ private fun oversettTilEngelsk(random: Random): Oppgave {
         ),
         ord = svar,
         ogsaaRiktig = riktige.drop(1),
+        engelsk = listOf(setning, setning.replace(HULL, svar)),
     )
 }
 
@@ -79,7 +85,7 @@ private fun oversettTilNorsk(random: Random): Oppgave {
         ),
         random,
         oppslag = wiktionary(ord),
-    )
+    ).copy(engelsk = paaEngelsk(andre.map { it[2].substringBefore("/") } + ord + setning.replace(HULL, ord)))
 }
 
 // Staving
@@ -95,6 +101,7 @@ private fun engelskStaving(random: Random): Oppgave {
             linjer = listOf(Linje("$norsk → $svar", huskeregel)),
         ),
         ord = svar,
+        engelsk = listOf(setning),
     )
 }
 
@@ -142,8 +149,11 @@ private fun engelskFlertall(random: Random): Oppgave {
             linjer = listOf(Linje("one $ord → two ${regel.flertall}", regel.regel)),
         ),
         ord = ord,
+        engelsk = flertallsuttrykk(ord, regel.flertall),
     )
 }
+
+private fun flertallsuttrykk(ord: String, flertall: String) = listOf("one $ord, two $HULL", "one $ord", "two $flertall")
 
 private const val SKRIV_FLERTALL = "Skriv ordet i flertall"
 private const val ENTALL = "Det er entall. Etter «two» må ordet stå i flertall."
@@ -169,6 +179,7 @@ private fun engelskUregelrett(random: Random): Oppgave {
         ),
         ord = ord,
         ogsaaRiktig = riktige.drop(1),
+        engelsk = flertallsuttrykk(ord, flertall),
     )
 }
 
@@ -196,7 +207,7 @@ private fun aEllerAn(random: Random): Oppgave {
         ),
         random,
         oppslag = wiktionary(ord.substringBefore(' ')),
-    )
+    ).copy(engelsk = paaEngelsk(listOf(ord, "$HULL $ord", "$svar $ord", "a", "an", "you", "one", "won")))
 }
 
 // Verb i fortid
@@ -214,10 +225,11 @@ private fun engelskFortid(random: Random): Oppgave {
         Losning(
             navn = "Husk de tre formene",
             hint1 = "Hva heter de tre formene av «$verb», det vil si «å $norsk»?",
-            hint2 = if (etterHave == fortid) "De to siste formene er like. Hvilket ord mangler i «I have $HULL»?" else "De tre formene er $verb, $HULL, $etterHave.",
+            hint2 = if (etterHave == fortid) "De to siste formene er like. Hvilket ord mangler i «I have $HULL»?" else "De tre formene er «$verb, $HULL, $etterHave».",
             linjer = listOf(Linje("$verb, $fortid, $etterHave", "«${setning.replace(HULL, fortid)}»")),
         ),
         ord = verb,
+        engelsk = listOf(setning, setning.replace(HULL, fortid), "$verb, $fortid, $etterHave", "$verb, $HULL, $etterHave", "I have $HULL", etterHave),
     )
 }
 
@@ -238,7 +250,7 @@ private fun falskeVenner(random: Random): Oppgave {
         ),
         random,
         oppslag = wiktionary(ord),
-    )
+    ).copy(engelsk = paaEngelsk(andre.map { it[0] } + ord + lignerPaaEngelsk + setning))
 }
 
 /**

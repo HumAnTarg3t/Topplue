@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -49,18 +50,23 @@ fun kanSjekke(form: Svarform, inndata: String): Boolean =
 @Composable
 fun HintOgSjekk(antallHint: Int, kanSjekke: Boolean, onHint: () -> Unit, onSjekk: () -> Unit, maksHint: Int = ANTALL_HINT, sisteHint: String = "Vis løsningen") {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledTonalButton(onHint, Modifier.weight(1f).heightIn(min = 56.dp), enabled = antallHint < maksHint) {
-            Text(
-                when {
-                    antallHint >= maksHint -> "Ingen flere hint"
-                    antallHint == 0 -> "Hint"
-                    antallHint == 1 -> "Neste hint"
-                    else -> sisteHint
-                },
-                textAlign = TextAlign.Center,
-            )
-        }
-        Button(onSjekk, Modifier.weight(1f).heightIn(min = 56.dp), enabled = kanSjekke) { Text("Sjekk svaret", textAlign = TextAlign.Center) }
+        Hintknapp(antallHint, maksHint, sisteHint, onHint, Modifier.weight(1f))
+        Button(onSjekk, Modifier.weight(1f).heightIn(min = knapphoyde), enabled = kanSjekke) { Text("Sjekk svaret", textAlign = TextAlign.Center) }
+    }
+}
+
+@Composable
+fun Hintknapp(antallHint: Int, maksHint: Int, sisteHint: String, onHint: () -> Unit, modifier: Modifier) {
+    FilledTonalButton(onHint, modifier.heightIn(min = knapphoyde), enabled = antallHint < maksHint) {
+        Text(
+            when {
+                antallHint >= maksHint -> "Ingen flere hint"
+                antallHint == 0 -> "Hint"
+                antallHint == 1 -> "Neste hint"
+                else -> sisteHint
+            },
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -183,13 +189,21 @@ private fun Broktast() = MatteTekst("$TOM_PLASS/$TOM_PLASS", MaterialTheme.typog
 @Composable
 fun Slettetast(navn: String = "Slett siste tegn") = Icon(painterResource(R.drawable.ic_slett), contentDescription = navn)
 
+/** Når telefonen ligger, er knappene og tastene så lave som de kan være, så alle radene får plass. */
+val LocalLaveTaster = compositionLocalOf { false }
+
+/** Mindre enn dette er vanskelig å treffe. */
+val LAV_TAST = 48.dp
+
+private val knapphoyde @Composable get() = if (LocalLaveTaster.current) LAV_TAST else 56.dp
+
 @Composable
 fun Tast(onClick: () -> Unit, modifier: Modifier, innhold: @Composable () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.heightIn(min = 52.dp).semantics { role = Role.Button },
+        modifier = modifier.heightIn(min = if (LocalLaveTaster.current) LAV_TAST else 52.dp).semantics { role = Role.Button },
     ) {
         Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) { innhold() }
     }

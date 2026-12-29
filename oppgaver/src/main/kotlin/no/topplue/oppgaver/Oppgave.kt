@@ -77,6 +77,8 @@ data class Oppgave(
     val oppslag: Kilde? = null,
     /** Skiltet eller krysset spørsmålet handler om. */
     val bilde: Bilde? = null,
+    /** Engelske ord og setninger i oppgaven, med små bokstaver. Tom utenfor engelsk. Se [engelskeDeler]. */
+    internal val engelsk: Set<String> = emptySet(),
 ) {
     /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene eller bildet er ulike. */
     internal val noekkel: String get() = "$sporsmal $svar ${bilde?.beskrivelse.orEmpty()}"

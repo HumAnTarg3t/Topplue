@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -26,6 +27,7 @@ import no.topplue.oppgaver.Merke
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Utfall
+import no.topplue.oppgaver.engelskeDeler
 import no.topplue.oppgaver.medSvar
 import no.topplue.oppgaver.oktfordeling
 import no.topplue.oppgaver.sluttkommentar
@@ -76,7 +78,7 @@ fun OppsummeringSkjerm(
             Boks(MaterialTheme.colorScheme.surface) {
                 for (oppgave in gale) {
                     oppgave.bilde?.let { Bildevisning(it, hoyde = 130.dp) }
-                    LinjeMedForklaring(oppgave.medSvar())
+                    CompositionLocalProvider(LocalEngelskeDeler provides oppgave::engelskeDeler) { LinjeMedForklaring(oppgave.medSvar()) }
                 }
             }
             if (runde.kategori == null || runde.kategori in oktfordeling(medTrafikk)) {
