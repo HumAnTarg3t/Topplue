@@ -1,39 +1,5 @@
-<!-- Hodet er selve ikonflaten. Lua har plusstegn som strikkemønster. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group
-        android:pivotX="54"
-        android:pivotY="50"
-        android:rotation="-7">
-        <path
-            android:fillColor="#0B5D66"
-            android:pathData="M48.5,27 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0 Z" />
-        <path
-            android:fillColor="#C2362B"
-            android:pathData="M33.5,50 C33.5,37 42,28.5 54,28.5 C66,28.5 74.5,37 74.5,50 Z" />
-        <path
-            android:pathData="M44,47.5 C44,40 46,35 49.5,31.5 M64,47.5 C64,40 62,35 58.5,31.5"
-            android:strokeColor="#94251C"
-            android:strokeLineCap="round"
-            android:strokeWidth="2.2" />
-        <path
-            android:fillColor="#0B5D66"
-            android:pathData="M35,48.5 H73 A7,7 0 0 1 73,62.5 H35 A7,7 0 0 1 35,48.5 Z" />
-        <path
-            android:pathData="M36.9,55.5 H43.1 M40,52.4 V58.6 M50.9,55.5 H57.1 M54,52.4 V58.6 M64.9,55.5 H71.1 M68,52.4 V58.6"
-            android:strokeColor="#FFFFFF"
-            android:strokeLineCap="round"
-            android:strokeWidth="2.7" />
-    </group>
-    <path
-        android:fillColor="#06363C"
-        android:pathData="M42.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z M60.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z" />
-    <path
-        android:pathData="M48,79 C52,79 56,78.5 60,76.5"
-        android:strokeColor="#06363C"
-        android:strokeLineCap="round"
-        android:strokeWidth="2.7" />
-</vector>
+<!-- Hodet er selve ikonflaten. Lua ligger for seg, for på forsiden kan den falle av. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_hode" />
+    <item android:drawable="@drawable/ic_lue" />
+</layer-list>

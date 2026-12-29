@@ -1,0 +1,15 @@
+<!-- Ansiktet i logoen. Selve hodet er den gule flaten bak. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#06363C"
+        android:pathData="M42.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z M60.3,70.5 a2.7,2.7 0 1 0 5.4,0 a2.7,2.7 0 1 0 -5.4,0 Z" />
+    <path
+        android:pathData="M48,79 C52,79 56,78.5 60,76.5"
+        android:strokeColor="#06363C"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.7" />
+</vector>

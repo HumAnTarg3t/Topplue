@@ -154,7 +154,7 @@ private fun hemmelige() = "Hemmelige".let { gruppe ->
         h.hendelser.count { it is Hendelse.Svar && MonthDay.from(it.dag) == MonthDay.of(maaned, dag) && (kategori == null || it.type.kategori == kategori) }
     }
     listOf(
-        Merke("nysgjerrig", gruppe, "!?", "Nysgjerrig", "Trykk ti ganger på navnet til appen. Det gjør ingenting. Nesten.", 1, "Noen klarer ikke å la være å trykke på ting.") {
+        Merke("nysgjerrig", gruppe, "!?", "Nysgjerrig", "Trykk ti ganger på lua på forsiden. Den satt visst ikke så godt.", 1, "Noen klarer ikke å la være å trykke på ting.") {
             it.antall(Paafunn.NYSGJERRIG)
         },
         Merke("svaret42", gruppe, "42", "Svaret på alt", "Løs en oppgave der svaret er 42. Spørsmålet var ikke så viktig.", 1, "Svaret har to sifre. Spørsmålet er ukjent.") {

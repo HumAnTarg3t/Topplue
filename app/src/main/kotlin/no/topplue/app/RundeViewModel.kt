@@ -19,14 +19,17 @@ import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Rundestart
 import no.topplue.oppgaver.SKILLETEGN
 import no.topplue.oppgaver.Svarform
+import no.topplue.oppgaver.Utfall
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
+import no.topplue.oppgaver.lueoppgave
 import no.topplue.oppgaver.medSvar
 import no.topplue.oppgaver.skriv
 import no.topplue.oppgaver.tilTekst
 
 private const val MED_PAUSE = "medPause"
 private const val MED_TRAFIKK = "medTrafikk"
+private const val HAR_LUE = "harLue"
 private const val START = "start"
 private const val OPPGAVE = "oppgave"
 
@@ -52,6 +55,10 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Trafikkregler i dagens økt må velges, for appen er også for dem som ikke kjører. */
     var medTrafikk by mutableStateOf(innstillinger.getBoolean(MED_TRAFIKK, false))
+        private set
+
+    /** Mister figuren på forsiden lua, er den borte til eleven har løst en oppgave, også om appen lukkes. */
+    var lue by mutableStateOf(if (innstillinger.getBoolean(HAR_LUE, true)) Lue.PAA else Lue.AV)
         private set
 
     /** Nivåene som ble endret da runden var ferdig. */
@@ -101,6 +108,18 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
         inndata = ""
     }
 
+    fun flyttLua(ny: Lue) {
+        lue = ny
+        innstillinger.edit { putBoolean(HAR_LUE, ny == Lue.PAA || ny == Lue.KOMMER_TILBAKE) }
+    }
+
+    /** Denne lagres ikke. Lukker Android appen, står figuren der fortsatt uten lue og har en ny oppgave. */
+    fun startLueoppgave() {
+        lagretRunde.edit { clear() }
+        runde = lueoppgave(historikklager.historikk, medTrafikk)
+        inndata = ""
+    }
+
     fun velgNivaa(kategori: Kategori, nivaa: Nivaa) {
         historikklager.oppdater { it.medValgtNivaa(kategori, nivaa, LocalDate.now()) }
     }
@@ -122,7 +141,8 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Går tilbake til siden der runden ble startet. */
     fun avslutt() {
-        if (runde?.ferdig == false) oppdaterNivaaer()
+        // Etter oppgaven for lua sier vi ikke noe om nivåer. Det kommer etter neste runde.
+        if (runde?.ferdig == false && runde?.forLua == false) oppdaterNivaaer()
         lagretRunde.edit { clear() }
         runde = null
         pause = null
@@ -164,11 +184,17 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
         val naa = runde ?: return
         if (varBesvart || !naa.besvart) return
         historikklager.oppdater { it.medSvar(naa, LocalDateTime.now()) }
+        if (naa.forLua && naa.utfall.last() != Utfall.GALT) flyttLua(Lue.KOMMER_TILBAKE)
     }
 
     fun neste() {
         // To raske trykk skal ikke telle to ganger. Da ville beskjeden om nytt nivå bli borte.
         if (runde?.besvart != true) return
+        if (runde?.forLua == true) {
+            if (lue == Lue.AV) return startLueoppgave()
+            historikklager.meldMerker()
+            return tilForsiden()
+        }
         inndata = ""
         endreRunde(Runde::neste)
         val naa = runde ?: return

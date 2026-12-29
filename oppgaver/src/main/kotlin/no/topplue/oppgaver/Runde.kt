@@ -19,6 +19,8 @@ data class Runde(
     val antallHint: Int = 0,
     val vurdering: Vurdering? = null,
     internal val paabegynt: Utregning? = null,
+    /** Én oppgave for å få tilbake lua på forsiden. Svaret teller som andre svar, men det er ingen hel runde. */
+    val forLua: Boolean = false,
 ) {
     /** Er oppgaven besvart, peker vi fortsatt på den til eleven går videre. */
     val indeks: Int get() = if (besvart) utfall.size - 1 else utfall.size

@@ -42,7 +42,7 @@ internal fun Runde.hendelser(dag: LocalDate): List<Hendelse> = buildList {
     add(Hendelse.Svar(dag, oppgave.oppgavetype, utfall.last(), oppgave.kjennemerke))
     if (regnetPaaArk) add(Hendelse.PaaArk(dag, oppgave.oppgavetype))
     // Runden er ferdig når den siste oppgaven er besvart, også om eleven lukker appen før resultatet vises.
-    if (utfall.size == oppgaver.size) add(if (kategori == null) Hendelse.Oktferdig(dag) else Hendelse.Rundeferdig(dag))
+    if (utfall.size == oppgaver.size && !forLua) add(if (kategori == null) Hendelse.Oktferdig(dag) else Hendelse.Rundeferdig(dag))
 }
 
 private fun Runde.paafunn(naa: LocalDateTime): List<Paafunn> = buildList {

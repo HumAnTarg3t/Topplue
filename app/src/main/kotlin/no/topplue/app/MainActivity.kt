@@ -119,6 +119,9 @@ private fun TopplueApp(
                 onNysgjerrig = lager::nysgjerrig,
                 lagringFeilet = lager.lagringFeilet,
                 versjon = versjon,
+                lue = modell.lue,
+                onLue = modell::flyttLua,
+                onLueoppgave = modell::startLueoppgave,
             )
             runde == null -> NivaaSkjerm(
                 navn = kategori!!.navn,

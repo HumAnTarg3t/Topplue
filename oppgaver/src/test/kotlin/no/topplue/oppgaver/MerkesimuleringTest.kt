@@ -91,7 +91,8 @@ private class Elev(froe: Int) {
             val liste = siste.getOrPut(type.kategori to nivaa) { mutableListOf() }.apply { add(utfall == Utfall.RIKTIG); if (size > blant) removeAt(0) }
             "${type.kategori}-$nivaa" to (liste.count { it } >= krav)
         }
-        val ferdig = runde.utfall.size == runde.oppgaver.size
+        // Oppgaven for å få tilbake lua er ingen runde.
+        val ferdig = !runde.forLua && runde.utfall.size == runde.oppgaver.size
         val okt = ferdig && runde.kategori == null
         if (okt) okter += dag
         gjor(
@@ -151,7 +152,10 @@ private class Elev(froe: Int) {
                 gjor({ it + Hendelse.Sudokulost(dag, storrelse, random.nextInt(4)) }, "sudoku${storrelse.side}" to true, *aktivKrav())
             }
             1 -> { val gjor = random.nextInt(3) > 0; repeat(5) { ovelse(gjor || random.nextInt(6) == 0) } }
-            2 -> if (random.nextInt(4) == 0) gjor({ it.medPaafunn(Paafunn.NYSGJERRIG, dag) }, "nysgjerrig" to true)
+            2 -> {
+                if (random.nextInt(4) == 0) gjor({ it.medPaafunn(Paafunn.NYSGJERRIG, dag) }, "nysgjerrig" to true)
+                while (svar(lueoppgave(h, random.nextBoolean(), random), flink, paaArk = false).utfall.single() == Utfall.GALT) { /* Ny oppgave til lua er tilbake. */ }
+            }
             else -> {
                 var runde = if (random.nextInt(3) == 0) dagensOkt(h, dag, random, medTrafikk = random.nextBoolean())
                 else Runde.ny(Kategori.entries.random(random), Nivaa.entries.random(random), random, h)

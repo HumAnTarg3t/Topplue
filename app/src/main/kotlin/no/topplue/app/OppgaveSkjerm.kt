@@ -51,6 +51,7 @@ import no.topplue.oppgaver.Linjeutregning
 import no.topplue.oppgaver.Oppgave
 import no.topplue.oppgaver.Runde
 import no.topplue.oppgaver.Svarform
+import no.topplue.oppgaver.Utfall
 import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
 import no.topplue.oppgaver.engelskeDeler
@@ -78,7 +79,9 @@ fun OppgaveSkjerm(
     onAvslutt: () -> Unit,
 ) {
     var visAvslutt by rememberSaveable { mutableStateOf(false) }
-    BackHandler { visAvslutt = true }
+    // Med bare én oppgave er det ingenting å miste.
+    val spoerOmAvslutt = { if (runde.forLua) onAvslutt() else visAvslutt = true }
+    BackHandler(onBack = spoerOmAvslutt)
     if (visAvslutt) AvsluttDialog(onAvslutt = onAvslutt, onFortsett = { visAvslutt = false })
 
     val utregning = runde.utregning?.takeIf { !runde.besvart }
@@ -96,7 +99,13 @@ fun OppgaveSkjerm(
     val kontroller = @Composable { modifier: Modifier, medValg: Boolean, medKnapper: Boolean ->
         if (runde.besvart) {
             Button(onNeste, modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(if (runde.utfall.size == runde.oppgaver.size) "Se resultatet" else "Neste oppgave")
+                Text(
+                    when {
+                        runde.forLua -> if (runde.utfall.last() == Utfall.GALT) "Prøv en ny oppgave" else "Gi tilbake lua"
+                        runde.utfall.size == runde.oppgaver.size -> "Se resultatet"
+                        else -> "Neste oppgave"
+                    },
+                )
             }
         } else {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,16 +142,16 @@ fun OppgaveSkjerm(
     CompositionLocalProvider(LocalEngelskeDeler provides runde.oppgave::engelskeDeler) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { visAvslutt = true }) {
+                IconButton(onClick = spoerOmAvslutt) {
                     Icon(painterResource(R.drawable.ic_lukk), contentDescription = "Avslutt runden")
                 }
-                Text("Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                // I dagens økt er oppgavene blandet.
-                if (runde.kategori == null) {
+                Text(if (runde.forLua) "Løs den for lua" else "Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                // Her har ikke eleven valgt kategorien selv.
+                if (runde.kategori == null || runde.forLua) {
                     Text(runde.oppgave.oppgavetype.kategori.navn, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            Fremdrift(runde.utfall, runde.oppgaver.size, Modifier.padding(vertical = 8.dp))
+            if (!runde.forLua) Fremdrift(runde.utfall, runde.oppgaver.size, Modifier.padding(vertical = 8.dp))
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 if (maxWidth > maxHeight) {
                     // Er skjermen for lav til fem rader, står knappene under oppgaven og ikke over tastene.
