@@ -118,20 +118,25 @@ private fun GjortOgIgjen(historikk: Historikk) {
             val igjen = faste.sumOf { it.igjen ?: 0 }
             val laget = endelose.sumOf { it.lost }
             Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Radtekst(kategori.navn, "$lost av ${lost + igjen}", FontWeight.SemiBold)
-                LinearProgressIndicator(
-                    progress = { lost / (lost + igjen).toFloat() },
-                    Modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics {},
-                    trackColor = MaterialTheme.colorScheme.outlineVariant,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
-                )
-                Text(
-                    (if (igjen == 0) "Tomt. Nå får du de samme om igjen." else "$igjen igjen.") +
-                        if (laget == 0) "" else " I tillegg har du løst $laget av dem appen lager selv.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = dempet,
-                )
+                if (faste.isEmpty()) {
+                    // Huskeoppgavene henter tallene fra resten av økta, så der er det ingen liste å bli ferdig med.
+                    Radtekst(kategori.navn, "$laget løst", FontWeight.SemiBold)
+                } else {
+                    Radtekst(kategori.navn, "$lost av ${lost + igjen}", FontWeight.SemiBold)
+                    LinearProgressIndicator(
+                        progress = { lost / (lost + igjen).toFloat() },
+                        Modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics {},
+                        trackColor = MaterialTheme.colorScheme.outlineVariant,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
+                    )
+                    Text(
+                        (if (igjen == 0) "Tomt. Nå får du de samme om igjen." else "$igjen igjen.") +
+                            if (laget == 0) "" else " I tillegg har du løst $laget av dem appen lager selv.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = dempet,
+                    )
+                }
             }
             if (visTyper) Column(Modifier.padding(start = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 for ((type, antall) in typer) Radtekst(type.navn, type.antallUlike?.let { "$antall av $it" } ?: "$antall løst")

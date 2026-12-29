@@ -62,7 +62,10 @@ private val SKUDDAAR = snl("Skuddår", "skudd%C3%A5r")
 private val RETTE_LINJER = matematikkOrg("Rette linjer (lineære funksjoner)", "artikkel.html?tid=155222&within_tid=154828")
 private val STIGNINGSTALL = matematikkOrg("Stigningstall", "oss.html?tid=89208")
 private val LINEAERE_FUNKSJONER = ndla("Lineære funksjoner", "nb/r/matematikk-1p/lineare-funksjoner/9d7852f671")
+private val SKJAERINGSPUNKT = ndla("Skjæringspunkt og nullpunkt", "nb/r/matematikk-1p/skjaringspunkt-og-nullpunkt/55db2a45c0")
 private val HYPONYM = snl("Hyponym", "hyponym")
+private val HUKOMMELSE = Kilde("Store medisinske leksikon: Hukommelse", "https://sml.snl.no/hukommelse")
+private val HUSKETEKNIKK = Kilde("Store medisinske leksikon: Mnemoteknikk", "https://sml.snl.no/mnemoteknikk")
 private val NORSK_ALFABET = snl("Norsk alfabet", "norsk_alfabet")
 
 private val Regelverk.kilde: Kilde get() = Kilde("Lovdata: $navn", adresse)
@@ -155,8 +158,8 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "finnXIFunksjon" to listOf(LINEAERE_FUNKSJONER, LIKNING),
     "formelFraTekst" to listOf(LINEAERE_FUNKSJONER),
     "stigningToPunkter" to listOf(STIGNINGSTALL, RETTE_LINJER),
-    "nullpunkt" to listOf(snl("Nullpunkt", "nullpunkt")),
-    "skjaeringspunkt" to listOf(matematikkOrg("Linjer i planet", "artikkel.html?tid=221296&within_tid=219850"), LIKNING),
+    "nullpunkt" to listOf(SKJAERINGSPUNKT, snl("Nullpunkt", "nullpunkt")),
+    "skjaeringspunkt" to listOf(SKJAERINGSPUNKT, LIKNING),
     "grafTilFormel" to listOf(RETTE_LINJER, STIGNINGSTALL),
 
     "passerIkke" to listOf(BOKMAALSORDBOKA, HYPONYM),
@@ -193,6 +196,13 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "ukeEn" to listOf(UKE),
     "ukedagNesteAar" to listOf(SKUDDAAR, UKE),
     "skuddaarHundre" to listOf(SKUDDAAR),
+
+    "huskPluss" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
+    "huskMinus" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
+    "huskDobbelt" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
+    "huskTilHundre" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
+    "huskSum" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
+    "huskToSteg" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
 
     "bokstavEtter" to listOf(NORSK_ALFABET),
     "bokstavFoer" to listOf(NORSK_ALFABET),

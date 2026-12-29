@@ -31,13 +31,13 @@ class MerkeTest {
     fun `merkene er komplette, og id-ene er de som ligger lagret paa telefonen`() {
         assertEquals(
             "forsteOppgave forsteOkt littAvAlt oppgaver50 oppgaver250 oppgaver1000 laertAvFeil olaNordmann feilfriRunde " +
-                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE FUNKSJONER-TO FUNKSJONER-TRE MAAL-TO MAAL-TRE NORSK-TO NORSK-TRE ORDLOGIKK-TO ORDLOGIKK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE KALENDER-TO KALENDER-TRE ALFABET-TO ALFABET-TRE TRAFIKK-TO TRAFIKK-TRE " +
+                "MATTE-TO MATTE-TRE HODEREGNING-TO HODEREGNING-TRE TALLREKKER-TO TALLREKKER-TRE FUNKSJONER-TO FUNKSJONER-TRE MAAL-TO MAAL-TRE NORSK-TO NORSK-TRE ORDLOGIKK-TO ORDLOGIKK-TRE ENGELSK-TO ENGELSK-TRE MAANEDER-TO MAANEDER-TRE KALENDER-TO KALENDER-TRE ALFABET-TO ALFABET-TRE HUKOMMELSE-TO HUKOMMELSE-TRE TRAFIKK-TO TRAFIKK-TRE " +
                 "plussSkriftlig minusSkriftlig gangeSkriftlig deleSkriftlig sudoku4 sudoku6 sudoku9 ovelser10 ovelser50 alleOvelser " +
                 "morgenfugl matpakke helgekos ekstranummer takkForHjelpen gaIkkeOpp uteAvSyne kleinStillhet fastInventar " +
                 "nysgjerrig svaret42 sofagris piDagen syttendeMai nyttaar",
             Merke.alle.joinToString(" "), "en id må aldri endres eller fjernes",
         )
-        assertEquals(58, Merke.alle.map { it.navn }.toSet().size)
+        assertEquals(60, Merke.alle.map { it.navn }.toSet().size)
         for (m in Merke.alle) {
             for (tekst in listOfNotNull(m.gruppe, m.navn, m.krav, m.ledetraad) + m.symbol.lines()) sjekkTegn(tekst)
             assertTrue(m.krav.endsWith(".") && m.krav.first().isUpperCase() && !m.navn.endsWith("."), m.krav)
@@ -124,6 +124,15 @@ class MerkeTest {
         // Seks riktige i den første runden og fire i den andre er ikke ti i samme runde.
         val toRunder = svar("dobling", "GGGGRRRRRR") + Hendelse.Rundeferdig(dag) + svar("dobling", "RRRRGGGGGG") + Hendelse.Rundeferdig(dag)
         assertEquals(6, Historikk(toRunder).antall("feilfriRunde"))
+        // Økta har femten oppgaver, og alle må være riktige. Økter fra før versjon 0.4.0 hadde ti og ingen huskeoppgaver.
+        fun okt(svar: String) = svar("huskSum", svar.take(1)) + svar("dobling", svar.drop(1)) + Hendelse.Oktferdig(dag)
+        assertEquals(10, Historikk(svar("dobling", "G") + okt("R".repeat(15))).antall("feilfriRunde"))
+        assertEquals(9, Historikk(okt("RRRRR" + "R".repeat(9) + "G")).antall("feilfriRunde"))
+        assertEquals(9, Historikk(okt("RH" + "R".repeat(13))).antall("feilfriRunde"))
+        assertEquals(0, Historikk(okt("G".repeat(15))).antall("feilfriRunde"))
+        assertEquals(10, Historikk(svar("dobling", "GGGGG" + "R".repeat(10)) + Hendelse.Oktferdig(dag)).antall("feilfriRunde"))
+        assertEquals(5, Historikk(okt("RGGGGG" + "R".repeat(9))).antall("gaIkkeOpp"))
+        assertEquals(4, Historikk(svar("dobling", "GGG" + "GGGG" + "R".repeat(6)) + Hendelse.Oktferdig(dag)).antall("gaIkkeOpp"))
         // En runde som ble avbrutt, teller ikke.
         assertEquals(0, Historikk(svar("dobling", "RRRRRRRRR")).antall("feilfriRunde"))
     }

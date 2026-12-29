@@ -53,7 +53,7 @@ fun OktSkjerm(
     Menyside {
         Sidetopp("Dagens økt", onTilbake)
         Text(
-            if (historikk.oktFerdig(idag)) "Du er ferdig for i dag. Du kan gjerne ta en økt til." else "Ti blandede oppgaver uten tidspress. Du kan få hint når du vil.",
+            if (historikk.oktFerdig(idag)) "Du er ferdig for i dag. Du kan gjerne ta en økt til." else "Femten blandede oppgaver uten tidspress. Du kan få hint når du vil. Noen av svarene får du bruk for igjen senere i økta.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

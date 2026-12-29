@@ -131,7 +131,9 @@ private class Elev(froe: Int) {
     private fun gaaVidere() {
         val dager = when (random.nextInt(20)) {
             in 0..10 -> 0L
-            in 11..15 -> 1L
+            in 11..14 -> 1L
+            // Lange nok pauser til at alle månedene kommer med, ikke bare de rundt de spesielle dagene.
+            15 -> random.nextLong(10, 60)
             16 -> random.nextLong(2, 6)
             17 -> random.nextLong(6, 10)
             18 -> random.nextLong(28, 34)
@@ -158,8 +160,8 @@ private class Elev(froe: Int) {
             }
             else -> {
                 var runde = if (random.nextInt(3) == 0) dagensOkt(h, dag, random, medTrafikk = random.nextBoolean())
-                else Runde.ny(Kategori.entries.random(random), Nivaa.entries.random(random), random, h)
-                val slutter = if (random.nextInt(8) == 0) random.nextInt(1, 10) else 10
+                else Runde.ny(Kategori.entries.filterNot { it.bareIOkta }.random(random), Nivaa.entries.random(random), random, h)
+                val slutter = if (random.nextInt(8) == 0) random.nextInt(1, 10) else OPPGAVER_I_OKTA
                 val paaArk = random.nextInt(4) == 0
                 while (!runde.ferdig && runde.utfall.size < slutter) {
                     runde = svar(runde, flink, paaArk).neste()

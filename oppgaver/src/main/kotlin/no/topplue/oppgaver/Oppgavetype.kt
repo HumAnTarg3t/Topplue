@@ -98,6 +98,11 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             listOf("bokstavFlereFram" to "Flere bokstaver fram", "sorterTreOrd" to "Sortere tre ord"),
             listOf("bokstavFlereTilbake" to "Flere bokstaver tilbake", "sorterMedNorskeBokstaver" to "Sortere med æ, ø og å"),
         ) + typer(
+            Kategori.HUKOMMELSE,
+            listOf("huskPluss" to "Huske et tall og legge til", "huskMinus" to "Huske et tall og trekke fra"),
+            listOf("huskDobbelt" to "Huske et tall og doble det", "huskTilHundre" to "Huske et tall og fylle opp til hundre"),
+            listOf("huskSum" to "Huske to tall og legge sammen", "huskToSteg" to "Huske et tall og regne i to steg"),
+        ) + typer(
             Kategori.TRAFIKK,
             listOf("regelEnkel" to "De viktigste reglene", "skiltBetydning" to "Vanlige skilt", "vikepliktTo" to "Vikeplikt med to biler"),
             listOf("regelVidere" to "Parkering, buss og utkjørsler", "skiltGruppe" to "Skiltgrupper", "vikepliktAndre" to "Vikeplikt for gående, syklende og buss"),

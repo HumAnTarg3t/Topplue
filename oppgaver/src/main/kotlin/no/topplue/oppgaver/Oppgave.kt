@@ -81,6 +81,8 @@ data class Oppgave(
     val valgbilder: Map<String, Bilde> = emptyMap(),
     /** Engelske ord og setninger i oppgaven, med små bokstaver. Tom utenfor engelsk. Se [engelskeDeler]. */
     internal val engelsk: Set<String> = emptySet(),
+    /** Numrene på oppgavene tidligere i økta som denne trenger svaret fra. Tom utenfor hukommelse. */
+    internal val husker: List<Int> = emptyList(),
 ) {
     /** Skiller oppgaver fra hverandre, også når spørsmålet er likt og bare alternativene eller bildet er ulike. */
     internal val noekkel: String get() = "$sporsmal $svar ${bilde?.beskrivelse.orEmpty()}"
@@ -100,7 +102,9 @@ val Oppgave.svarErSetning: Boolean get() = form is Svarform.Valg && form.alterna
 fun Oppgave.medSvar(): Linje = when (form) {
     is Svarform.Tall -> when {
         vis(svar) != svar -> Linje(vis(svar), sporsmal)
-        sporsmal.endsWith("?") -> Linje(sporsmal.dropLast(1) + svar)
+        // «1, 4, 9, 16, ?» er en plass å fylle ut. «Hva er stigningstallet?» er et spørsmål.
+        sporsmal.endsWith(" ?") -> Linje(sporsmal.dropLast(1) + svar)
+        sporsmal.endsWith("?") -> Linje(svar, sporsmal)
         else -> Linje("$sporsmal = $svar")
     }
     is Svarform.Valg, is Svarform.Tekst, Svarform.Ulikhet -> Linje(svar, sporsmal)

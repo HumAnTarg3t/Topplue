@@ -668,7 +668,17 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 - Årstallet må kunne deles på 4. Hele hundreår må også kunne deles på 400, så 2000 var et skuddår, men 2100 blir det ikke.
 - Er februar med i en oppgave, står årstallet der.
 
-## 19. Hva læreplanen sier
+## 19. Hukommelse
+
+Huskeoppgavene finnes bare i dagens økt. Når eleven har sjekket svaret på en oppgave, sier appen «Husk tallet 24 fra oppgave 2. Du får bruk for det senere i økta.» Minst tre oppgaver senere kommer en oppgave som bruker tallet. [81]
+
+- **Å hente fram noe etter en stund** er det vi øver på. ⚠️ (At appen gjør det på denne måten, er vårt valg.) Vi lover ikke at det gir bedre hukommelse ellers.
+- Det er alltid det riktige svaret som skal huskes, også når eleven svarte galt.
+- Hint 1 spør hva den tidligere oppgaven handlet om. Å knytte tallet til noe man kjenner, gjør det lettere å huske. [82]
+- Hint 2 viser spørsmålet i den tidligere oppgaven igjen, så eleven kan finne tallet på nytt. Derfor bruker vi bare oppgaver som kan løses uten ark og bilde.
+- Regningen er enkel og følger kapittel 4, for det er tallet som skal være vanskelig å huske, ikke stykket som skal være vanskelig å regne.
+
+## 20. Hva læreplanen sier
 
 Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2]
 
@@ -685,7 +695,7 @@ Gjeldende læreplan er MAT01-06, som avløste MAT01-05 fra 1. august 2026. [1][2
 | Funksjoner | 8. | Ja, rette linjer |
 | Algoritmer og programmering | 8. | Ikke i versjon 1 |
 
-## 20. Det vi ikke har sjekket
+## 21. Det vi ikke har sjekket
 
 - Lærebøkene skolene kjøper, er ikke lest. Skoler og bøker kan ha små forskjeller i oppsett.
 - Flere kilder om likninger, prosent, regnerekkefølge og ulikheter er fra NDLA, som er laget for videregående. Reglene er de samme, men språket i appen må være enklere.
@@ -791,4 +801,6 @@ Lest 28. desember 2026.
 77. Store norske leksikon, om grafer og funksjoner: https://snl.no/graf og https://snl.no/funksjon_-_matematikk
 78. matematikk.org, Stigningstall: https://www.matematikk.org/oss.html?tid=89208
 79. Store norske leksikon, Nullpunkt: https://snl.no/nullpunkt
-80. matematikk.org, Linjer i planet: https://www.matematikk.org/artikkel.html?tid=221296&within_tid=219850
+80. NDLA, Skjæringspunkt og nullpunkt: https://ndla.no/nb/r/matematikk-1p/skjaringspunkt-og-nullpunkt/55db2a45c0
+81. Store medisinske leksikon, Hukommelse: https://sml.snl.no/hukommelse
+82. Store medisinske leksikon, Mnemoteknikk: https://sml.snl.no/mnemoteknikk

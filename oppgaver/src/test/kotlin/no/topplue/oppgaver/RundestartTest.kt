@@ -71,7 +71,7 @@ class RundestartTest {
     fun `runden fortsetter der man slapp, uansett naar appen blir lukket`() {
         val random = Random(1)
         val gammel = Spill(Kategori.MATTE, Nivaa.EN, false, random, Historikk()).apply { while (!runde.ferdig) { spillOppgaven(); runde = runde.neste() } }.historikk
-        val valg = Kategori.entries.flatMap { k -> Nivaa.entries.map { k to it } } + List(4) { null to null }
+        val valg = Kategori.entries.filterNot { it.bareIOkta }.flatMap { k -> Nivaa.entries.map { k to it } } + List(8) { null to null }
         for ((nr, v) in valg.withIndex()) {
             val spill = Spill(v.first, v.second, medTrafikk = nr % 2 == 0, random, gammel)
             while (true) {

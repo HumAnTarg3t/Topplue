@@ -17,6 +17,10 @@ class AlleOppgaverTest {
     fun `riktig svar godtas, og formen passer`() = hverOppgave(*alle) { oppgave ->
         assertEquals(Vurdering.Riktig(), oppgave.vurder(oppgave.svar))
         assertEquals(Vurdering.Ufullstendig, oppgave.vurder(""))
+        assertEquals(oppgave.oppgavetype.kategori == Kategori.HUKOMMELSE, oppgave.husker.isNotEmpty())
+        // I oppsummeringen skal svaret aldri være limt på et spørsmål med ord.
+        val linje = oppgave.medSvar()
+        assertTrue(linje.forklaring != null || oppgave.sporsmal.last() != '?' || oppgave.sporsmal.endsWith(", ?"), "$linje")
         when (val form = oppgave.form) {
             is Svarform.Tall -> {
                 val verdi = regnUt(oppgave.svar)

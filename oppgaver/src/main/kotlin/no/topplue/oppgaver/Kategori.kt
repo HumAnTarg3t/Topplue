@@ -107,6 +107,15 @@ enum class Kategori(
         ),
         alfabet,
     ),
+    HUKOMMELSE(
+        "Hukommelse", "Bruk svaret fra en tidligere oppgave",
+        mapOf(
+            Nivaa.EN to "Husk ett tall, og legg til eller trekk fra",
+            Nivaa.TO to "Husk ett tall, doble det eller fyll opp til hundre",
+            Nivaa.TRE to "Husk to tall, eller regn videre i to steg",
+        ),
+        hukommelse,
+    ),
     TRAFIKK(
         "Trafikkregler", "Regler, skilt og vikeplikt for deg som kjører",
         mapOf(
@@ -117,6 +126,9 @@ enum class Kategori(
         trafikk,
     ),
     ;
+
+    /** Huskeoppgavene trenger noe å huske, og kan ikke øves på alene. */
+    val bareIOkta: Boolean get() = this == HUKOMMELSE
 
     fun innhold(nivaa: Nivaa): String = innhold.getValue(nivaa)
 

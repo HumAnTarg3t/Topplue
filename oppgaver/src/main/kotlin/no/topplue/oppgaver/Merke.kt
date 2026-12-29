@@ -55,7 +55,7 @@ private fun Historikk.meldteMerker(): Set<Merke> = hendelser.filterIsInstance<He
 private fun komIGang() = "Kom i gang".let { gruppe ->
     listOf(
         Merke("forsteOppgave", gruppe, "1", "Første oppgave", "Løs én oppgave riktig. Alle må begynne et sted.", 1, tell = Historikk::antallLost),
-        Merke("forsteOkt", gruppe, "10", "Første økt", "Svar på alle oppgavene i dagens økt. I morgen er den tilbake, som om ingenting har skjedd.", 1) { h -> h.hendelser.count { it is Hendelse.Oktferdig } },
+        Merke("forsteOkt", gruppe, "$OPPGAVER_I_OKTA", "Første økt", "Svar på alle oppgavene i dagens økt. I morgen er den tilbake, som om ingenting har skjedd.", 1) { h -> h.hendelser.count { it is Hendelse.Oktferdig } },
         Merke("littAvAlt", gruppe, "${Kategori.entries.size + 2}", "Litt av alt", "Svar på en oppgave i hver kategori, løs et sudokubrett og gjør en øvelse. Som koldtbord, bare med brøk.", Kategori.entries.size + 2) { h ->
             Kategori.entries.count(h::harSvart) + (if (h.hendelser.any { it is Hendelse.Sudokulost }) 1 else 0) + if (h.gjorteOvelser().isNotEmpty()) 1 else 0
         },
@@ -80,7 +80,7 @@ private fun oving() = "Øving".let { gruppe ->
 
 private val kategorisymbol = mapOf(
     Kategori.MATTE to "√", Kategori.HODEREGNING to "1 + 1", Kategori.TALLREKKER to "1 2 3", Kategori.MAAL to "cm",
-    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.FUNKSJONER to "f(x)", Kategori.ORDLOGIKK to "≈", Kategori.KALENDER to "17.", Kategori.ALFABET to "ABC", Kategori.TRAFIKK to "STOP",
+    Kategori.NORSK to "ord", Kategori.ENGELSK to "the", Kategori.MAANEDER to "mai", Kategori.FUNKSJONER to "f(x)", Kategori.ORDLOGIKK to "≈", Kategori.KALENDER to "17.", Kategori.ALFABET to "ABC", Kategori.HUKOMMELSE to "hm …", Kategori.TRAFIKK to "STOP",
 )
 
 /** Mange av oppgavene her har to til fire alternativer. Da må rekken være så lang at det ikke nytter å gjette. */
@@ -88,7 +88,10 @@ private val KAN_GJETTES = setOf(Kategori.MAAL, Kategori.NORSK, Kategori.ORDLOGIK
 
 /** Å velge et vanskelig nivå selv er ikke nok. Klarer man nivå 3, har man også vist at man kan nivå 2. */
 private fun mestring() = "Mestring".let { gruppe ->
-    listOf(Merke("feilfriRunde", gruppe, "10\nav 10", "Feilfri runde", "Få ti riktige uten hjelp i samme runde eller økt. Hintknappen føler seg forbigått.", OPPGAVER_PER_RUNDE) { it.flestIRunde(Utfall.RIKTIG) }) +
+    listOf(Merke("feilfriRunde", gruppe, "10\nav 10", "Feilfri runde", "Svar riktig uten hjelp på alt i en hel runde eller økt. Hintknappen føler seg forbigått.", OPPGAVER_PER_RUNDE) { h ->
+        // I økta er det flere oppgaver, så der teller vi ned for hver som ikke var riktig uten hjelp.
+        h.runder().maxOfOrNull { svar -> OPPGAVER_PER_RUNDE - svar.count { it.utfall != Utfall.RIKTIG } }?.coerceAtLeast(0) ?: 0
+    }) +
         Kategori.entries.flatMap { kategori ->
             val (riktige, antall) = if (kategori in KAN_GJETTES) 18 to 20 else RIKTIGE_FOR_AA_GAA_OPP to SISTE_SVAR
             listOf(Nivaa.TO, Nivaa.TRE).map { nivaa ->
@@ -142,7 +145,7 @@ private fun unodvendige() = "Helt unødvendige".let { gruppe ->
         Merke("takkForHjelpen", gruppe, "hjelp", "Takk for hjelpen", "Løs 25 oppgaver riktig med hjelp. Hintene begynte å føle seg oversett.", 25) { h ->
             h.hendelser.count { it is Hendelse.Svar && it.utfall == Utfall.RIKTIG_MED_HJELP }
         },
-        Merke("gaIkkeOpp", gruppe, "huff", "Ga ikke opp", "Fullfør en runde eller økt med minst fem gale svar. Dårlige runder fortjener også en slutt.", 5) { it.flestIRunde(Utfall.GALT) },
+        Merke("gaIkkeOpp", gruppe, "huff", "Ga ikke opp", "Fullfør en runde eller økt med minst fem gale svar. Dårlige runder fortjener også en slutt.", 5) { h -> h.runder().maxOfOrNull { svar -> svar.count { it.utfall == Utfall.GALT } } ?: 0 },
         Merke("uteAvSyne", gruppe, "ute", "Ute av syne", "Hold deg unna appen i sju dager, og kom tilbake. Vi satt ikke og ventet.", 7, tell = Historikk::lengstePause),
         Merke("kleinStillhet", gruppe, "…", "Klein stillhet", "Vær borte i 30 dager, og kom tilbake. Vi later som ingenting.", 30, tell = Historikk::lengstePause),
         Merke("fastInventar", gruppe, "jan\ndes", "Fast inventar", "Bruk appen i alle tolv månedene. De trenger ikke å være fra samme år.", 12) { h -> h.aktiveDager().distinctBy { it.month }.size },
@@ -183,16 +186,18 @@ private fun Historikk.antallLost(): Int = hendelser.count { it is Hendelse.Svar 
 
 private fun Historikk.gjorteOvelser(): List<Ovelsestype> = hendelser.filterIsInstance<Hendelse.Ovelsesvar>().filter { it.gjort }.map { it.type }
 
-/** Flest svar med dette utfallet i en hel runde eller økt. De ti siste svarene før runden er ferdig, er svarene i runden. */
-private fun Historikk.flestIRunde(utfall: Utfall): Int {
-    val svar = mutableListOf<Utfall>()
-    var best = 0
+/** Svarene i hver runde og økt som ble fullført. De siste svarene før runden er ferdig, er svarene i runden. */
+private fun Historikk.runder(): List<List<Hendelse.Svar>> {
+    val svar = mutableListOf<Hendelse.Svar>()
+    val runder = mutableListOf<List<Hendelse.Svar>>()
     for (h in hendelser) when (h) {
-        is Hendelse.Svar -> svar += h.utfall
-        is Hendelse.Rundeferdig, is Hendelse.Oktferdig -> best = maxOf(best, svar.takeLast(OPPGAVER_PER_RUNDE).count { it == utfall })
+        is Hendelse.Svar -> svar += h
+        is Hendelse.Rundeferdig -> runder += svar.takeLast(OPPGAVER_PER_RUNDE)
+        // Før versjon 0.4.0 hadde økta ti oppgaver, og ingen av dem var huskeoppgaver.
+        is Hendelse.Oktferdig -> runder += svar.takeLast(OPPGAVER_I_OKTA).let { siste -> if (siste.any { it.type.kategori == Kategori.HUKOMMELSE }) siste else siste.takeLast(OPPGAVER_PER_RUNDE) }
         else -> {}
     }
-    return best
+    return runder
 }
 
 /** Flest riktige uten hjelp blant så mange svar på rad, på nivået eller høyere. */

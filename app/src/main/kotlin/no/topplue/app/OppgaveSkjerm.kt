@@ -56,6 +56,7 @@ import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
 import no.topplue.oppgaver.engelskeDeler
 import no.topplue.oppgaver.hintinnledning
+import no.topplue.oppgaver.huskebeskjed
 import no.topplue.oppgaver.kildemerknad
 import no.topplue.oppgaver.kilder
 import no.topplue.oppgaver.kommentar
@@ -87,8 +88,9 @@ fun OppgaveSkjerm(
     val utregning = runde.utregning?.takeIf { !runde.besvart }
     val valg = (runde.oppgave.form as? Svarform.Valg)?.alternativer.orEmpty()
     val valgbilder = runde.oppgave.valgbilder
-    // Trafikkoppgavene har bilder og lange svar. Der ruller svarene sammen med spørsmålet, og bare knappene står fast.
-    val rullendeValg = !runde.besvart && (runde.oppgave.oppgavetype.kategori == Kategori.TRAFIKK || valgbilder.isNotEmpty())
+    // Bilder og lange svar i trafikk tar mye plass. Der ruller svarene sammen med spørsmålet, og bare knappene står fast.
+    val medBilde = valg.isNotEmpty() && runde.oppgave.bilde != null || valgbilder.isNotEmpty()
+    val rullendeValg = !runde.besvart && (runde.oppgave.oppgavetype.kategori == Kategori.TRAFIKK || medBilde)
     val knapper = @Composable {
         if (utregning != null) {
             HintOgSjekk(utregning.antallHint, kanSjekke(runde.oppgave.form, inndata), { onRegn(Utregning::visHint) }, onSjekk, maksHint = HINT_PER_STEG)
@@ -318,6 +320,12 @@ private fun Tilbakemelding(runde: Runde, inndata: String, antallSvar: Int) {
             galt.forklaring?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
         }
         kommentar(runde.utfall.last(), antallSvar)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
+    }
+    // Beskjeden står før utregningen, så den synes uten å rulle.
+    runde.huskebeskjed?.let {
+        Boks(MaterialTheme.colorScheme.primaryContainer, Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+            Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        }
     }
     // Har eleven bare skrevet svaret, er det ingen utregning å vise.
     val feil = galt?.ruter ?: (runde.vurdering as? Vurdering.Riktig)?.ruter.orEmpty()

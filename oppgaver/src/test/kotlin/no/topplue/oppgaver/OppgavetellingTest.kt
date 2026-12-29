@@ -20,7 +20,9 @@ class OppgavetellingTest {
     /** Teller ved å trekke til det ikke kommer nye. Blir en liste lengre eller kortere, må tallet i appen endres. */
     @Test
     fun `antallet ulike oppgaver stemmer for alle typene`() {
-        val feil = Oppgavetype.alle.parallelStream().map { type ->
+        // Tallene i huskeoppgavene kommer fra resten av økta, så der er det ingenting å telle.
+        assertTrue(Oppgavetype.alle.filter { it.kategori == Kategori.HUKOMMELSE }.all { it.antallUlike == null })
+        val feil = Oppgavetype.alle.filter { it.kategori != Kategori.HUKOMMELSE }.parallelStream().map { type ->
             val random = Random(11)
             val sett = mutableMapOf<String, String>()
             var sidenNy = 0

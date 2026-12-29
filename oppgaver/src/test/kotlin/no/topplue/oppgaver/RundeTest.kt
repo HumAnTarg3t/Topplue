@@ -155,6 +155,10 @@ class RundeTest {
         assertEquals("46 + 29 = 75", finn(Kategori.HODEREGNING, Nivaa.EN) { it.sporsmal == "46 + 29" }.medSvar().regning)
         assertEquals("1, 4, 9, 16, 25", finn(Kategori.TALLREKKER, Nivaa.TRE) { it.sporsmal == "1, 4, 9, 16, ?" }.medSvar().regning)
         assertEquals(
+            Linje("5", "Hva er konstantleddet i y = 3x + 5?"),
+            finn(Kategori.FUNKSJONER, Nivaa.TO) { it.sporsmal == "Hva er konstantleddet i y = 3x + 5?" }.medSvar(),
+        )
+        assertEquals(
             Linje("april", "Hvilken måned kommer rett etter mars?"),
             finn(Kategori.MAANEDER, Nivaa.EN) { it.sporsmal == "Hvilken måned kommer rett etter mars?" }.medSvar(),
         )

@@ -91,13 +91,13 @@ fun HjemSkjerm(
     if (trykk >= TRYKK_LUA_TAALER || lue == Lue.KOMMER_TILBAKE) NyeMerker(nyeMerker)
     if (lagringFeilet) IkkeLagret()
     versjon.nyVersjon?.let { NyVersjon(it, versjon.installert) }
-    Menyknapp("Dagens økt", if (oktFerdig) "Ferdig for i dag. Du kan gjerne ta en til." else "Ti blandede oppgaver på ditt nivå", onOkt, framhevet = true)
+    Menyknapp("Dagens økt", if (oktFerdig) "Ferdig for i dag. Du kan gjerne ta en til." else "Femten blandede oppgaver på ditt nivå", onOkt, framhevet = true)
     Text(
         "Hva vil du øve på?",
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.padding(top = 16.dp).semantics { heading() },
     )
-    Kategori.entries.forEach { Menyknapp(it.navn, it.beskrivelse, { onVelg(it) }) }
+    Kategori.entries.filterNot { it.bareIOkta }.forEach { Menyknapp(it.navn, it.beskrivelse, { onVelg(it) }) }
     Menyknapp("Sudoku", "Brett i tre størrelser", onSudoku)
     Menyknapp("Bevegelse", "Fem korte øvelser uten utstyr", onBevegelse)
     Menyknapp("Statistikk", "Hva du har løst, og hva du bør øve på", onStatistikk)

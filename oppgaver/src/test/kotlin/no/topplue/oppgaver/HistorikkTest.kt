@@ -192,15 +192,15 @@ class HistorikkTest {
     // Dagens økt
 
     @Test
-    fun `okta har ti ulike oppgaver, riktig fordelt og godt blandet`() {
+    fun `okta har femten ulike oppgaver, riktig fordelt og godt blandet`() {
         for (froe in 1..300) for (medTrafikk in listOf(false, true)) {
             val random = Random(froe)
             var h = Historikk()
             for (k in Kategori.entries) h = h.medValgtNivaa(k, Nivaa.entries.random(random), dag)
             val okt = dagensOkt(h, dag, random, medTrafikk)
             assertNull(okt.kategori)
-            assertEquals(OPPGAVER_PER_RUNDE, okt.oppgaver.size)
-            assertEquals(OPPGAVER_PER_RUNDE, okt.oppgaver.map { it.noekkel }.toSet().size)
+            assertEquals(OPPGAVER_I_OKTA, okt.oppgaver.size)
+            assertEquals(OPPGAVER_I_OKTA, okt.oppgaver.map { it.noekkel }.toSet().size)
             assertEquals(oktfordeling(medTrafikk), okt.oppgaver.groupingBy { it.oppgavetype.kategori }.eachCount())
             for (o in okt.oppgaver) assertEquals(h.nivaa(o.oppgavetype.kategori), o.nivaa)
             assertTrue(okt.oppgaver.zipWithNext().none { (a, b) -> a.oppgavetype.kategori == b.oppgavetype.kategori })

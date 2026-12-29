@@ -216,7 +216,7 @@ class TrafikkTest {
     fun `trafikk er bare med i dagens okt naar man har valgt det`() {
         assertFalse(Kategori.TRAFIKK in oktfordeling(medTrafikk = false))
         assertEquals(1, oktfordeling(medTrafikk = true)[Kategori.TRAFIKK])
-        for (valg in listOf(false, true)) assertEquals(OPPGAVER_PER_RUNDE, oktfordeling(valg).values.sum())
+        for (valg in listOf(false, true)) assertEquals(OPPGAVER_I_OKTA, oktfordeling(valg).values.sum())
         assertEquals(oktfordeling(false).keys + Kategori.TRAFIKK, oktfordeling(true).keys, "ingen kategori faller ut")
 
         val dag = java.time.LocalDate.of(2026, 12, 28)

@@ -23,7 +23,7 @@ class LueTest {
                 assertEquals(type.kategori to type.nivaa, runde.kategori to runde.nivaa)
                 type
             }.toSet()
-            assertEquals(oktfordeling(medTrafikk).keys.flatMap { Oppgavetype.typer(it, h.nivaa(it)) }.toSet(), typer)
+            assertEquals((oktfordeling(medTrafikk).keys - Kategori.HUKOMMELSE).flatMap { Oppgavetype.typer(it, h.nivaa(it)) }.toSet(), typer)
             assertEquals(medTrafikk, typer.any { it.kategori == Kategori.TRAFIKK })
         }
         assertTrue(List(200) { lueoppgave(Historikk(), false, Random(it)) }.all { it.nivaa == Nivaa.EN }, "Alle begynner på nivå 1.")
