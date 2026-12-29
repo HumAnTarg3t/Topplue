@@ -668,6 +668,18 @@ Hint 1 spør om form og farge. Skiltgruppene er fareskilt, vikeplikt- og forkjø
 - Årstallet må kunne deles på 4. Hele hundreår må også kunne deles på 400, så 2000 var et skuddår, men 2100 blir det ikke.
 - Er februar med i en oppgave, står årstallet der.
 
+### Røde dager [83][84][85]
+- Røde dager er søndager, helligdager og de to offentlige høytidsdagene 1. og 17. mai. Kalenderbladet i appen viser alle i rødt.
+- Fem har fast dato: nyttårsdag, 1. mai, 17. mai, 1. juledag og 2. juledag. Sju følger påsken: skjærtorsdag, langfredag, 1. og 2. påskedag, Kristi himmelfartsdag og 1. og 2. pinsedag.
+- Julaften, nyttårsaften, påskeaften og pinseaften er ikke røde. Det er heller ikke flaggdager som 8. mai og 6. februar.
+- Fra påske regner vi i uker, slik loven gjør: Kristi himmelfartsdag er den sjette torsdagen etter 1. påskedag (39 dager), og 1. pinsedag er den sjuende søndagen (49 dager). [86][87] Noen kilder sier 40 og 50 dager. Da er 1. påskedag dag nummer 1.
+
+### Fridager [88][89][90]
+- En *inneklemt dag* ligger alene mellom en rød dag og helga, for eksempel fredagen etter Kristi himmelfartsdag. Mange tar fri, men ingen har krav på det.
+- Julaften og nyttårsaften kaller vi *en halv fridag for mange*. Arbeidsmiljøloven gir vanligvis fri fra klokka 15 på julaften. Den nevner ikke nyttårsaften, men mange går tidlig hjem da også.
+- Når vi teller arbeidsdager, jobber man mandag til fredag. ⚠️ (vårt valg, for ikke alle gjør det) Uker der julaften eller nyttårsaften er på en hverdag, er ikke med.
+- Skoleferier er ikke med, for de er ulike fra sted til sted.
+
 ## 19. Hukommelse
 
 Huskeoppgavene finnes bare i dagens økt. Når eleven har sjekket svaret på en oppgave, sier appen «Husk tallet 24 fra oppgave 2. Du får bruk for det senere i økta.» Minst tre oppgaver senere kommer en oppgave som bruker tallet. [81]
@@ -804,3 +816,11 @@ Lest 28. desember 2026.
 80. NDLA, Skjæringspunkt og nullpunkt: https://ndla.no/nb/r/matematikk-1p/skjaringspunkt-og-nullpunkt/55db2a45c0
 81. Store medisinske leksikon, Hukommelse: https://sml.snl.no/hukommelse
 82. Store medisinske leksikon, Mnemoteknikk: https://sml.snl.no/mnemoteknikk
+83. Lille norske leksikon, Helligdag: https://lille.snl.no/helligdag
+84. Lov om helligdager og helligdagsfred, § 2: https://lovdata.no/lov/1995-02-24-12
+85. Lov om 1 og 17 mai som høgtidsdager, § 1: https://lovdata.no/lov/1947-04-26-1
+86. Store norske leksikon, Kristi himmelfartsdag: https://snl.no/Kristi_himmelfartsdag
+87. Store norske leksikon, Pinse: https://snl.no/pinse (og Påske: https://snl.no/p%C3%A5ske)
+88. Store norske leksikon, Inneklemt dag: https://snl.no/inneklemt_dag
+89. Store norske leksikon, Nyttårsaften: https://snl.no/nytt%C3%A5rsaften
+90. Arbeidsmiljøloven § 10-10: https://lovdata.no/lov/2005-06-17-62/%C2%A710-10

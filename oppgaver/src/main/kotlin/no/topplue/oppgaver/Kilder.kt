@@ -59,6 +59,13 @@ private val MAANED = snl("Måned", "m%C3%A5ned")
 private val DAGER_I_MAANEDEN = Kilde("Lille norske leksikon: Måned", "https://lille.snl.no/m%C3%A5ned")
 private val UKE = snl("Uke", "uke")
 private val SKUDDAAR = snl("Skuddår", "skudd%C3%A5r")
+private val HELLIGDAG = Kilde("Lille norske leksikon: Helligdag", "https://lille.snl.no/helligdag")
+private val HELLIGDAGSLOVEN = Kilde("Lovdata: Lov om helligdager og helligdagsfred", "https://lovdata.no/lov/1995-02-24-12")
+private val MAILOVEN = Kilde("Lovdata: Lov om 1 og 17 mai som høgtidsdager", "https://lovdata.no/lov/1947-04-26-1")
+private val ARBEIDSMILJOLOVEN = Kilde("Lovdata: Arbeidsmiljøloven § 10-10", "https://lovdata.no/lov/2005-06-17-62/%C2%A710-10")
+private val INNEKLEMT = snl("Inneklemt dag", "inneklemt_dag")
+private val PINSE = snl("Pinse", "pinse")
+private val HIMMELFARTSDAG = snl("Kristi himmelfartsdag", "Kristi_himmelfartsdag")
 private val RETTE_LINJER = matematikkOrg("Rette linjer (lineære funksjoner)", "artikkel.html?tid=155222&within_tid=154828")
 private val STIGNINGSTALL = matematikkOrg("Stigningstall", "oss.html?tid=89208")
 private val LINEAERE_FUNKSJONER = ndla("Lineære funksjoner", "nb/r/matematikk-1p/lineare-funksjoner/9d7852f671")
@@ -186,16 +193,21 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
 
     "dagerIMaaned" to listOf(DAGER_I_MAANEDEN),
     "datoMedTall" to listOf(TALL_TID_DATO),
-    "kalenderblad" to listOf(snl("Kalender", "kalender")),
+    "kalenderblad" to listOf(snl("Kalender", "kalender"), HELLIGDAG),
+    "rodeDager" to listOf(HELLIGDAG, HELLIGDAGSLOVEN, MAILOVEN),
+    "fridager" to listOf(INNEKLEMT, HELLIGDAG, snl("Nyttårsaften", "nytt%C3%A5rsaften"), ARBEIDSMILJOLOVEN),
     "ukerOgDager" to listOf(UKE),
     "datoFram" to listOf(DAGER_I_MAANEDEN),
     "skuddaar" to listOf(SKUDDAAR),
     "ukedagIMaaned" to listOf(UKE),
     "ukenummer" to listOf(UKE),
+    "rodeDagerFlytter" to listOf(HELLIGDAG, HELLIGDAGSLOVEN, snl("Påske", "p%C3%A5ske")),
+    "inneklemt" to listOf(INNEKLEMT, HELLIGDAG),
     "dagerMellom" to listOf(DAGER_I_MAANEDEN, SKUDDAAR),
     "ukeEn" to listOf(UKE),
     "ukedagNesteAar" to listOf(SKUDDAAR, UKE),
     "skuddaarHundre" to listOf(SKUDDAAR),
+    "fraPaasken" to listOf(HELLIGDAGSLOVEN, HIMMELFARTSDAG, PINSE),
 
     "huskPluss" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),
     "huskMinus" to listOf(HUKOMMELSE, HUSKETEKNIKK, REGNESTRATEGIER),

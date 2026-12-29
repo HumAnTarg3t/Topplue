@@ -89,8 +89,8 @@ fun opplest(tekst: String): String = tekst
 
 private val mellomromFoerEnhet = Regex("""(?<=\d) (?=%|(kr|mil|[kdcm]?m|[kh]?g|[dcm]?l|min|s)(?!\p{L}))|(?<=\bkl\.|\buke) (?=\d)""")
 
-/** «7. februar» */
-private val mellomromIDato = Regex("""(?<=\d\.) (?=(${MAANEDER.joinToString("|")})(?!\p{L}))""")
+/** «7. februar» og «2. pinsedag» */
+private val mellomromIDato = Regex("""(?<=\d\.) (?=(${MAANEDER.joinToString("|")}|juledag|påskedag|pinsedag)(?!\p{L}))""")
 
 /** Det som står etter likhetstegnet i formelen til en rett linje, for eksempel «3x − 18». */
 private val formel = Regex("""(?<== )(−?\d*x [+−] \d+|−?\d+ [+−] \d*x)(?! [+−·:])""")

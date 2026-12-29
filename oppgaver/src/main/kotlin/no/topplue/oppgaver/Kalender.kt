@@ -11,9 +11,9 @@ import no.topplue.oppgaver.Lag.Flate
 import no.topplue.oppgaver.Lag.Skrift
 
 internal val kalender: Map<Nivaa, List<Oppgavelager>> = mapOf(
-    Nivaa.EN to listOf(::dagerIMaaned, ::datoMedTall, ::kalenderblad),
-    Nivaa.TO to listOf(::ukerOgDager, ::datoFram, ::skuddaar, ::ukedagIMaaned, ::ukenummer),
-    Nivaa.TRE to listOf(::dagerMellom, ::ukeEn, ::ukedagNesteAar, ::skuddaarHundre),
+    Nivaa.EN to listOf(::dagerIMaaned, ::datoMedTall, ::kalenderblad, ::rodeDager, ::fridager),
+    Nivaa.TO to listOf(::ukerOgDager, ::datoFram, ::skuddaar, ::ukedagIMaaned, ::ukenummer, ::rodeDagerFlytter, ::inneklemt),
+    Nivaa.TRE to listOf(::dagerMellom, ::ukeEn, ::ukedagNesteAar, ::skuddaarHundre, ::fraPaasken),
 )
 
 private val UKEDAGER = listOf("mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag")
@@ -34,8 +34,8 @@ internal fun LocalDate.langt(): String = "${kort()} $year"
 /** «17.05.2026» */
 private fun LocalDate.medTall(): String = "$dayOfMonth".padStart(2, '0') + "." + "$monthValue".padStart(2, '0') + ".$year"
 
-private fun antallDager(antall: Int) = if (antall == 1) "1 dag" else "$antall dager"
-private fun antallUker(antall: Int) = if (antall == 1) "1 uke" else "$antall uker"
+internal fun antallDager(antall: Int) = if (antall == 1) "1 dag" else "$antall dager"
+internal fun antallUker(antall: Int) = if (antall == 1) "1 uke" else "$antall uker"
 
 private fun Random.dato(aar: IntRange = AAR): LocalDate = LocalDate.ofYearDay(aar.random(this), nextInt(1, 366))
 
@@ -123,7 +123,7 @@ private fun datoMedTall(random: Random): Oppgave {
 private const val KOLONNE = 32.0
 private const val RAD = 23.0
 
-/** Kalenderen for måneden til [dag], med mandag først og røde søndager, slik norske kalendere er. */
+/** Kalenderen for måneden til [dag], med mandag først og alle de røde dagene, slik norske kalendere er. */
 private fun kalenderbilde(dag: LocalDate): Bilde {
     val forste = dag.withDayOfMonth(1)
     val bredde = 7 * KOLONNE + 16
@@ -136,11 +136,13 @@ private fun kalenderbilde(dag: LocalDate): Bilde {
         for (nr in 1..7) add(Skrift(UKEDAGER[nr - 1].take(2), x(nr), 45.0, 8.5, if (nr == 7) Farge.ROED else Farge.ASFALT, KOLONNE))
         for (nr in 1..forste.lengthOfMonth()) {
             val plass = nr + forste.dayOfWeek.value - 2
-            add(Skrift("$nr", x(plass % 7 + 1), 66.0 + RAD * (plass / 7), 10.0, if (plass % 7 == 6) Farge.ROED else Farge.SVART, KOLONNE))
+            add(Skrift("$nr", x(plass % 7 + 1), 66.0 + RAD * (plass / 7), 10.0, if (forste.withDayOfMonth(nr).erRod) Farge.ROED else Farge.SVART, KOLONNE))
         }
     }
+    val rode = (1..forste.lengthOfMonth()).map(forste::withDayOfMonth).filter { it.erRod && it.dayOfWeek != DayOfWeek.SUNDAY }.map { "${it.dayOfMonth}." }
     return Bilde(
-        "Kalenderen for ${dag.month.navn} ${dag.year}. ${storForbokstav(forste.ukedag)} er den første dagen, og måneden har ${forste.lengthOfMonth()} dager.",
+        "Kalenderen for ${dag.month.navn} ${dag.year}. ${storForbokstav(forste.ukedag)} er den første dagen, og måneden har ${forste.lengthOfMonth()} dager. " +
+            if (rode.isEmpty()) "Søndagene er røde." else "Søndagene er røde, og det er ${ramseOpp(rode)} ${dag.month.navn} også.",
         Vektortegning(bredde, 200.0, lag),
     )
 }

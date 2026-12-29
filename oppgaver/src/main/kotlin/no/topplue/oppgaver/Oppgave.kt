@@ -63,7 +63,7 @@ data class KjentFeil(val svar: String, val forklaring: String) {
 }
 
 /** Enhetene som er ord, og som bøyes når det bare er én. */
-private val ENTALL = mapOf(" sekunder" to " sekund", " minutter" to " minutt", " timer" to " time", " dager" to " dag", " uker" to " uke")
+private val ENTALL = mapOf(" sekunder" to " sekund", " minutter" to " minutt", " timer" to " time", " dager" to " dag", " uker" to " uke", " arbeidsdager" to " arbeidsdag")
 
 data class Oppgave(
     val type: String,
@@ -102,7 +102,7 @@ data class Oppgave(
 }
 
 /** Om svarene man velger mellom, er hele setninger eller fraser med stor forbokstav, som «Du skal vike». */
-val Oppgave.svarErSetning: Boolean get() = form is Svarform.Valg && form.alternativer.any { it.length > 1 && it.first().isUpperCase() }
+val Oppgave.svarErSetning: Boolean get() = form is Svarform.Valg && form.alternativer.any { it.length > 1 && it.first().isUpperCase() && it != HIMMELFART }
 
 /** Oppgaven med riktig svar, kort nok til en liste. */
 fun Oppgave.medSvar(): Linje = when (form) {

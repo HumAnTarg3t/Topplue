@@ -89,9 +89,9 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             listOf("bakover" to "Flere måneder tilbake", "framoverForbiNyttaar" to "Fram til neste år"),
         ) + typer(
             Kategori.KALENDER,
-            listOf("dagerIMaaned" to "Dager i måneden", "datoMedTall" to "Datoer med tall", "kalenderblad" to "Lese kalenderen"),
-            listOf("ukerOgDager" to "Uker og dager", "datoFram" to "Datoen noen dager fram", "skuddaar" to "Skuddår", "ukedagIMaaned" to "Ukedagen senere i måneden", "ukenummer" to "Ukenummer"),
-            listOf("dagerMellom" to "Dager mellom to datoer", "ukeEn" to "Når uke 1 begynner", "ukedagNesteAar" to "Ukedagen neste år", "skuddaarHundre" to "Skuddår og hundreår"),
+            listOf("dagerIMaaned" to "Dager i måneden", "datoMedTall" to "Datoer med tall", "kalenderblad" to "Lese kalenderen", "rodeDager" to "Røde dager", "fridager" to "Fridager"),
+            listOf("ukerOgDager" to "Uker og dager", "datoFram" to "Datoen noen dager fram", "skuddaar" to "Skuddår", "ukedagIMaaned" to "Ukedagen senere i måneden", "ukenummer" to "Ukenummer", "rodeDagerFlytter" to "Røde dager som flytter seg", "inneklemt" to "Inneklemte dager og arbeidsdager"),
+            listOf("dagerMellom" to "Dager mellom to datoer", "ukeEn" to "Når uke 1 begynner", "ukedagNesteAar" to "Ukedagen neste år", "skuddaarHundre" to "Skuddår og hundreår", "fraPaasken" to "Fra påske til pinse"),
         ) + typer(
             Kategori.ALFABET,
             listOf("bokstavEtter" to "Bokstaven rett etter", "bokstavFoer" to "Bokstaven rett før"),
