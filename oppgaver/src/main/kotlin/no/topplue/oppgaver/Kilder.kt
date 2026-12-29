@@ -59,6 +59,7 @@ private val MAANED = snl("Måned", "m%C3%A5ned")
 private val DAGER_I_MAANEDEN = Kilde("Lille norske leksikon: Måned", "https://lille.snl.no/m%C3%A5ned")
 private val UKE = snl("Uke", "uke")
 private val SKUDDAAR = snl("Skuddår", "skudd%C3%A5r")
+private val HYPONYM = snl("Hyponym", "hyponym")
 private val NORSK_ALFABET = snl("Norsk alfabet", "norsk_alfabet")
 
 private val Regelverk.kilde: Kilde get() = Kilde("Lovdata: $navn", adresse)
@@ -142,6 +143,13 @@ private val PER_TYPE: Map<String, List<Kilde>> = mapOf(
     "ogEllerAa" to listOf(spraakraadet("Å eller og", "a-eller-og")),
     "toBetydninger" to listOf(BOKMAALSORDBOKA, ETT_ELLER_FLERE_ORD),
     "nyeOrd" to listOf(BOKMAALSORDBOKA, snl("Slang", "slang"), Kilde("Wikipedia: Årets ord", "https://no.wikipedia.org/wiki/%C3%85rets_ord")),
+
+    "passerIkke" to listOf(BOKMAALSORDBOKA, HYPONYM),
+    "fellesNavn" to listOf(BOKMAALSORDBOKA, HYPONYM),
+    "motsattOrd" to listOf(BOKMAALSORDBOKA, snl("Antonym", "antonym")),
+    "nestenSamme" to listOf(BOKMAALSORDBOKA, snl("Synonym", "synonym")),
+    "ordpar" to listOf(BOKMAALSORDBOKA, snl("Analogi", "analogi")),
+    "beggePlasser" to listOf(BOKMAALSORDBOKA, ETT_ELLER_FLERE_ORD),
 
     "oversettTilEngelsk" to listOf(WIKTIONARY),
     "oversettTilNorsk" to listOf(WIKTIONARY),

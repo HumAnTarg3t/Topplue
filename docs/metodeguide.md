@@ -480,6 +480,14 @@ Skriptet `verktoy/kontroller_norsk.py` sjekker alle ordene. Kjør det på nytt h
 
 *I så fall* og *så klart* er ikke egne oppslag i Bokmålsordboka. De er hentet fra lista til Språkrådet. [15]
 
+### Ordlogikk [70][71][72][73]
+- **Grupper:** Først finner vi det ordene har felles. Fellesordet, som *fugl*, heter overbegrep. Ordene under det, som *spurv* og *ørn*, er underbegreper.
+- **Motsatte ord** kalles antonymer. Ord som betyr nesten det samme, kalles synonymer. To ord betyr sjelden *helt* det samme, så vi spør etter «nesten».
+- **Ordpar:** Si sammenhengen mellom de to første ordene som en setning, og lag den samme setningen om det tredje. «Ungen til ei ku heter kalv» blir «Ungen til en sau heter lam».
+- **Ord på to plasser:** Prøv én plass om gangen. På norsk skriver vi sammensatte ord i ett. [15]
+- **Bare ett svar er riktig:** Ord som ligger for nær hverandre, kommer aldri i samme oppgave. «Seier» og «fortjeneste» er et eksempel, for begge kan ha «tap» som det motsatte.
+- **Slik er ordene kontrollert:** `verktoy/kontroller_ordlogikk.py` slår opp alle ordene i Norsk ordbank og Bokmålsordboka. Vi har vurdert for hånd at parene er motsetninger, og at gruppene stemmer.
+
 ## 12. Måneder, alfabet og sudoku
 
 ### Måneder og alfabet ⚠️ (vårt valg)
@@ -751,3 +759,7 @@ Lest 28. desember 2026.
 67. Lille norske leksikon, Måned: https://lille.snl.no/m%C3%A5ned
 68. Store norske leksikon, Uke: https://snl.no/uke
 69. Store norske leksikon, Skuddår: https://snl.no/skudd%C3%A5r
+70. Store norske leksikon, Hyponym: https://snl.no/hyponym
+71. Store norske leksikon, Antonym: https://snl.no/antonym
+72. Store norske leksikon, Synonym: https://snl.no/synonym
+73. Store norske leksikon, Analogi: https://snl.no/analogi

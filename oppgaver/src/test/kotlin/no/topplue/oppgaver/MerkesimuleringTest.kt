@@ -87,7 +87,7 @@ private class Elev(froe: Int) {
         }
 
         val mestring = listOf(Nivaa.TO, Nivaa.TRE).filter { type.nivaa >= it }.map { nivaa ->
-            val (krav, blant) = if (type.kategori in setOf(Kategori.MAAL, Kategori.NORSK, Kategori.MAANEDER, Kategori.KALENDER, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
+            val (krav, blant) = if (type.kategori in setOf(Kategori.MAAL, Kategori.NORSK, Kategori.ORDLOGIKK, Kategori.MAANEDER, Kategori.KALENDER, Kategori.TRAFIKK)) 18 to 20 else 4 to 5
             val liste = siste.getOrPut(type.kategori to nivaa) { mutableListOf() }.apply { add(utfall == Utfall.RIKTIG); if (size > blant) removeAt(0) }
             "${type.kategori}-$nivaa" to (liste.count { it } >= krav)
         }

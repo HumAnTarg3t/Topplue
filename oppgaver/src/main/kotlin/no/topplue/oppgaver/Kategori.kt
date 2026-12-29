@@ -53,6 +53,15 @@ enum class Kategori(
         ),
         norsk,
     ),
+    ORDLOGIKK(
+        "Ordlogikk", "Ord som hører sammen, og ord som ikke gjør det",
+        mapOf(
+            Nivaa.EN to "Finn ordet som ikke passer inn, og et ord som dekker alle",
+            Nivaa.TO to "Motsatte ord, og ord som betyr nesten det samme",
+            Nivaa.TRE to "Ordpar, og ord som passer på to plasser",
+        ),
+        ordlogikk,
+    ),
     ENGELSK(
         "Engelsk", "Oversette, stave og bøye engelske ord",
         mapOf(

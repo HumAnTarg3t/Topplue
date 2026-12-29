@@ -12,6 +12,7 @@ import kotlin.test.assertTrue
 class KilderTest {
     private val ORDTYPER = setOf(
         "enkelEllerDobbel", "ettEllerToOrd", "kjEllerSj", "etEllerEn", "toBetydninger", "nyeOrd", "oversettTilEngelsk", "oversettTilNorsk",
+        "passerIkke", "fellesNavn", "motsattOrd", "nestenSamme", "ordpar", "beggePlasser",
         "engelskStaving", "engelskFlertall", "aEllerAn", "engelskUregelrett", "engelskFortid", "falskeVenner",
     )
 

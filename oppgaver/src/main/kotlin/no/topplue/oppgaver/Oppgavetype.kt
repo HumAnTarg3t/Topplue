@@ -68,6 +68,11 @@ data class Oppgavetype(val id: String, val kategori: Kategori, val nivaa: Nivaa,
             listOf("ettEllerToOrd" to "Ett ord eller to", "kjEllerSj" to "Kj, sj og skj", "etEllerEn" to "Et eller en", "forEllerFaar" to "For eller får"),
             listOf("ogEllerAa" to "Og eller å", "toBetydninger" to "Uttrykk med to betydninger", "nyeOrd" to "Nye ord og slang"),
         ) + typer(
+            Kategori.ORDLOGIKK,
+            listOf("passerIkke" to "Ordet som ikke passer inn", "fellesNavn" to "Ett ord for alle"),
+            listOf("motsattOrd" to "Motsatte ord", "nestenSamme" to "Nesten samme betydning"),
+            listOf("ordpar" to "Ordpar", "beggePlasser" to "Ord på to plasser"),
+        ) + typer(
             Kategori.ENGELSK,
             listOf("oversettTilEngelsk" to "Oversette til engelsk", "oversettTilNorsk" to "Oversette til norsk"),
             listOf("engelskStaving" to "Stave engelske ord", "engelskFlertall" to "Engelsk flertall", "aEllerAn" to "A eller an"),
