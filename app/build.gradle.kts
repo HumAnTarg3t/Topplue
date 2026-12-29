@@ -69,4 +69,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)
+
+    // Lint har sine egne pakker. Se build.gradle.kts i rotmappa.
+    constraints {
+        libs.bundles.sikre.get().forEach { "androidLintTool"(it) }
+    }
 }
