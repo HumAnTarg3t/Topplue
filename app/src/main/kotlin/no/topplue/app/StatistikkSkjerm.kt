@@ -102,11 +102,12 @@ private fun Kategoriresultat(kategori: Kategori, nivaa: Int, resultat: Resultat)
 @Composable
 private fun GjortOgIgjen(historikk: Historikk) {
     val telling = remember(historikk) { historikk.telling() }
+    val ulike = telling.sumOf { it.lost }
     var visTyper by rememberSaveable { mutableStateOf(false) }
     val dempet = MaterialTheme.colorScheme.onSurfaceVariant
     Text("Gjort og igjen", Modifier.padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
     Text(
-        "Du har løst ${telling.sumOf { it.lost }} ulike oppgaver. Noen lister har en slutt, og der ser du hva som er igjen. " +
+        "Du har løst ${if (ulike == 1) "1 oppgave" else "$ulike ulike oppgaver"}. Noen lister har en slutt, og der ser du hva som er igjen. " +
             "Resten lager appen selv, med nye tall eller ord. Der finnes det hundrevis eller tusenvis, så vi teller ikke ned.",
         style = MaterialTheme.typography.bodyMedium,
         color = dempet,
