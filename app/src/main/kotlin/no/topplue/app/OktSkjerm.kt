@@ -73,8 +73,7 @@ fun OktSkjerm(
             TextButton({ endrer = !endrer }) { Text(if (endrer) "Ferdig med å endre" else "Endre nivå") }
         }
         Boks(MaterialTheme.colorScheme.surface) {
-            val neste = historikk.nesteOvelse()
-            Bryter("Øvelse som pause", "Midt i økta: ${neste.navn.replaceFirstChar { it.lowercaseChar() }}, ${neste.mengde}", medPause, onPause)
+            Bryter("Øvelse som pause", "En kort øvelse midt i økta. Hvilken det blir, ser du når den kommer.", medPause, onPause)
             Bryter("Trafikkregler", "For deg som kjører eller skal ta førerkort. Tar plassen til én oppgave i matte.", medTrafikk, onTrafikk)
         }
     }
