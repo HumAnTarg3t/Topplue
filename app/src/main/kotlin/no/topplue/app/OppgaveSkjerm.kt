@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -187,14 +188,40 @@ private fun Innhold(runde: Runde, inndata: String, antallSvar: Int, modifier: Mo
     LaunchedEffect(runde.antallHint, rulling.maxValue) {
         if (runde.antallHint in 1 until ANTALL_HINT && !runde.besvart) rulling.animateScrollTo(rulling.maxValue)
     }
-    Column(modifier.verticalScroll(rulling), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Sporsmal(runde.oppgave)
-        if (runde.besvart) Tilbakemelding(runde, inndata, antallSvar) else {
-            valg()
-            SvarOgHint(runde, inndata, antallSvar)
+    val oppgave = runde.oppgave
+    BoxWithConstraints(modifier) {
+        val bilde = oppgave.bilde.takeIf { !runde.besvart && oppgave.form is Svarform.Tall && maxHeight < PLASS_TIL_BILDE && LocalDensity.current.fontScale <= MAKS_SKRIFT_VED_BILDE }
+        val bildebredde = maxWidth * 0.55f
+        Column(Modifier.fillMaxWidth().verticalScroll(rulling), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (bilde != null) {
+                // Talltastene tar mye av en lav skjerm. Da står bildet ved siden av spørsmålet og svaret, så alt synes på en gang.
+                Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    Bildevisning(bilde, Modifier.width(bildebredde), hoyde = minOf(220.dp, bildebredde * (bilde.tegning.hoyde / bilde.tegning.bredde).toFloat()))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        oppgave.instruks?.let { Text(it, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
+                        Text(medFasteMellomrom(oppgave.sporsmal), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                        Svarfelt(inndata, oppgave.form)
+                    }
+                }
+                Hintene(runde, antallSvar)
+            } else {
+                Sporsmal(oppgave)
+                if (runde.besvart) Tilbakemelding(runde, inndata, antallSvar) else {
+                    valg()
+                    // I flervalg vises valget på knappene.
+                    if (oppgave.form !is Svarform.Valg) Svarspraak(oppgave.svarPaaEngelsk && inndata.isNotEmpty()) { Svarfelt(inndata, oppgave.form) }
+                    Hintene(runde, antallSvar)
+                }
+            }
         }
     }
 }
+
+/** Høyden som trengs for å ha bilde, spørsmål og svar under hverandre. */
+private val PLASS_TIL_BILDE = 370.dp
+
+/** Med større skrift enn dette får ikke spørsmålet plass ved siden av bildet. */
+private const val MAKS_SKRIFT_VED_BILDE = 1.3f
 
 private const val MAKS_STORT_SPORSMAL = 60
 
@@ -215,7 +242,7 @@ private fun Sporsmal(oppgave: Oppgave) {
             Regnestykke(oppgave.sporsmal, stor.copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth())
         } else {
             Text(
-                oppgave.sporsmal,
+                medFasteMellomrom(oppgave.sporsmal),
                 // Spørsmål med bilde eller mye tekst trenger plassen til noe annet enn store bokstaver.
                 style = if (oppgave.bilde == null && oppgave.sporsmal.length <= MAKS_STORT_SPORSMAL) stil.headlineMedium else stil.titleLarge,
                 fontWeight = FontWeight.SemiBold,
@@ -227,10 +254,7 @@ private fun Sporsmal(oppgave: Oppgave) {
 }
 
 @Composable
-private fun SvarOgHint(runde: Runde, inndata: String, antallSvar: Int) {
-    val form = runde.oppgave.form
-    // I flervalg vises valget på knappene.
-    if (form !is Svarform.Valg) Svarspraak(runde.oppgave.svarPaaEngelsk && inndata.isNotEmpty()) { Svarfelt(inndata, form) }
+private fun Hintene(runde: Runde, antallSvar: Int) {
     if (runde.vurdering == Vurdering.Ufullstendig) {
         Text(
             "Skriv ferdig tallet før du sjekker svaret.",
@@ -265,7 +289,7 @@ private fun Svarfelt(inndata: String, form: Svarform) {
         MatteTekst(
             when {
                 inndata.isEmpty() -> if (skrives) "Skriv svaret" else "Trykk på ordene i riktig rekkefølge"
-                form is Svarform.Tall -> form.foran + (if (inndata.endsWith('/')) inndata + TOM_PLASS else inndata) + form.bak
+                form is Svarform.Tall -> form.vis(if (inndata.endsWith('/')) inndata + TOM_PLASS else inndata)
                 else -> inndata
             },
             stil.copy(textAlign = TextAlign.Center),

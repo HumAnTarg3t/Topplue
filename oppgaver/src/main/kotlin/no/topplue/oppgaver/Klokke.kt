@@ -382,6 +382,8 @@ internal fun timerOgMinutter(random: Random): Oppgave {
 /** Deler av en time som er lette å finne, i hundredeler. */
 private val deler = listOf(10, 20, 25, 25, 30, 40, 50, 50, 60, 70, 75, 75, 80, 90)
 
+private fun minutter(antall: Int) = if (antall == 1) "1 minutt" else "$antall minutter"
+
 internal fun timerMedKomma(random: Random): Oppgave {
     val hele = random.nextInt(0, 4)
     val del = deler.random(random)
@@ -415,9 +417,9 @@ internal fun timerMedKomma(random: Random): Oppgave {
         ),
         Linje("$svar : 60 = $timer", "Sjekk med motsatt regneart."),
         listOf(
-            feil(hele * I_TIMEN + del, "Det ser ut som du leste $deltall timer som $del minutter. $hvorfor $slik"),
+            feil(hele * I_TIMEN + del, "Det ser ut som du leste $deltall timer som ${minutter(del)}. $hvorfor $slik"),
             feil(100 * hele + del, "Det ser ut som du regnet med 100 minutter i en time. Det er 60."),
-            feil(hele * I_TIMEN + del / 10, "Det ser ut som du leste $deltall timer som ${del / 10} minutter. $hvorfor $slik"),
+            feil(hele * I_TIMEN + del / 10, "Det ser ut som du leste $deltall timer som ${minutter(del / 10)}. $hvorfor $slik"),
             feil(hele * I_TIMEN, "Du mangler $deltall timer."),
         ),
         form = Svarform.Tall(bak = " minutter"),

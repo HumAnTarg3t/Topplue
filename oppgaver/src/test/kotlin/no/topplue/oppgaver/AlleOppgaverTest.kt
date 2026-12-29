@@ -104,6 +104,14 @@ class AlleOppgaverTest {
     }
 
     @Test
+    fun `en dag er ikke en dager`() = hverOppgave(*alle) { oppgave ->
+        val entallMedFlertall = Regex("""(?<![\d,])1 (dager|uker|timer|minutter|sekunder|måneder|kroner)\b""")
+        val visninger = (oppgave.form as? Svarform.Tall)?.let { listOf(it.vis("1"), it.vis(oppgave.svar)) }.orEmpty()
+        for (t in oppgave.tekster() + visninger) assertTrue(!entallMedFlertall.containsMatchIn(t), t)
+        (oppgave.form as? Svarform.Tall)?.let { assertTrue(it.vis("21").endsWith(it.bak), it.vis("21")) }
+    }
+
+    @Test
     fun `tekstene bruker norske tegn`() = hverOppgave(*alle) { oppgave ->
         oppgave.tekster().forEach(::sjekkTegn)
     }

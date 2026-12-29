@@ -41,6 +41,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
+import no.topplue.oppgaver.MAANEDER
 
 /** Står i stedet for tallene i en brøk som ikke er skrevet ferdig. */
 const val TOM_PLASS = '□'
@@ -86,10 +87,17 @@ fun opplest(tekst: String): String = tekst
     .replace(", ?", ", og så?")
     .replace(HULL, "tom plass")
 
-private val mellomromFoerEnhet = Regex("""(?<=\d) (?=%|(kr|mil|[kdcm]?m|[kh]?g|[dcm]?l|min|s)(?!\p{L}))|(?<=\bkl\.) (?=\d)""")
+private val mellomromFoerEnhet = Regex("""(?<=\d) (?=%|(kr|mil|[kdcm]?m|[kh]?g|[dcm]?l|min|s)(?!\p{L}))|(?<=\bkl\.|\buke) (?=\d)""")
 
-/** Tallet og enheten skal stå på samme linje: aldri «25» på én linje og «%» på den neste. */
-private fun medFastEnhet(tekst: String) = tekst.replace(mellomromFoerEnhet, "\u00A0")
+/** «7. februar» */
+private val mellomromIDato = Regex("""(?<=\d\.) (?=(${MAANEDER.joinToString("|")})(?!\p{L}))""")
+
+/** Det som står etter likhetstegnet i formelen til en rett linje, for eksempel «3x − 18». */
+private val formel = Regex("""(?<== )(−?\d*x [+−] \d+|−?\d+ [+−] \d*x)(?! [+−·:])""")
+
+/** Det som hører sammen, skal stå på samme linje: aldri «25» på én linje og «%» på den neste. Det gjelder også datoer og leddene i en formel. */
+internal fun medFasteMellomrom(tekst: String) = tekst.replace(mellomromFoerEnhet, "\u00A0").replace(mellomromIDato, "\u00A0")
+    .replace(formel) { it.value.replace(' ', '\u00A0') }
 
 /** Tekst der brøker får vannrett brøkstrek og rottegn dekker hele uttrykket, som i skolebøkene. */
 @Composable
@@ -104,7 +112,7 @@ fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, fa
     }
     val treff = spesielle.findAll(tekst).toList()
     if (treff.isEmpty()) {
-        Text(medFastEnhet(tekst), medLesetekst, style = stil, color = blekk)
+        Text(medFasteMellomrom(tekst), medLesetekst, style = stil, color = blekk)
         return
     }
     val maaler = rememberTextMeasurer()
@@ -114,7 +122,7 @@ fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, fa
         var forrige = 0
         with(LocalDensity.current) {
             for ((nr, m) in treff.withIndex()) {
-                append(medFastEnhet(tekst.substring(forrige, m.range.first)))
+                append(medFasteMellomrom(tekst.substring(forrige, m.range.first)))
                 forrige = m.range.last + 1
                 val (teller, nevner, rot) = m.destructured
                 val id = "del$nr"
@@ -136,7 +144,7 @@ fun MatteTekst(tekst: String, stil: TextStyle, modifier: Modifier = Modifier, fa
                 appendInlineContent(id, m.value)
             }
         }
-        append(medFastEnhet(tekst.substring(forrige)))
+        append(medFasteMellomrom(tekst.substring(forrige)))
     }
     // Uten fast linjehøyde får linjer med brøk den plassen de trenger.
     Text(merket, medLesetekst, style = stil.copy(lineHeight = TextUnit.Unspecified), color = blekk, inlineContent = innhold)

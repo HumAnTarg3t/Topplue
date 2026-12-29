@@ -1,6 +1,7 @@
 package no.topplue.oppgaver
 
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -30,18 +31,33 @@ class FunksjonerTest {
         private val akser = lag.filterIsInstance<Lag.Strek>().filter { it.farge == Farge.SVART }.map { ender(it.sti) }
         private val nullX = akser.single { it[0] == it[2] }[0]
         private val nullY = akser.single { it[1] == it[3] }[1]
-        val bortover = skrift.filter { it.tekst.last().isDigit() && abs(it.y - nullY - 9.5) < 0.01 }
-        val oppover = skrift.filter { it.tekst.last().isDigit() && it !in bortover }
-        private val rute = bortover.first { it.tekst == "2" }.x - bortover.first { it.tekst == "1" }.x
+        val oppover = skrift.filter { it.tekst.last().isDigit() && abs(it.x - nullX) < 9 }
+        val bortover = skrift.filter { it.tekst.last().isDigit() && it !in oppover }
+        /** Rutenettet er det man leser av mot, så avstanden hentes derfra og ikke fra tallene. */
+        private val rute = lag.filterIsInstance<Lag.Strek>().filter { it.farge == Farge.FORTAU }.map { ender(it.sti) }.filter { it[0] == it[2] }.map { it[0] }.sorted().zipWithNext { a, b -> b - a }.min()
         private fun x(x: Double) = (x - nullX) / rute
         private fun y(y: Double) = (nullY - y) / rute
         val linje = lag.filterIsInstance<Lag.Strek>().singleOrNull { it.farge == Farge.FORSTE }?.let { ender(it.sti) }?.let { (a, b, c, d) -> listOf(x(a) to y(b), x(c) to y(d)) }
         val punkter = skrift.filter { it.farge == Farge.ROED }.associate { it.tekst to (x(it.x - 8) to y(it.y + 4)) }
 
         init {
-            for (s in bortover) assertEquals(s.tekst.replace(MINUS, '-').toDouble(), x(s.x), 0.02)
-            for (s in oppover) assertEquals(s.tekst.replace(MINUS, '-').toDouble(), y(s.y - 3.1), 0.02)
+            for (s in bortover) assertEquals(s.tekst.replace(MINUS, '-').toDouble(), x(s.x), 0.36, "tallet skal stå nærmest sin egen strek")
+            for (s in oppover) assertEquals(s.tekst.replace(MINUS, '-').toDouble(), y(s.y - 2.3), 0.36, "tallet skal stå nærmest sin egen strek")
             assertTrue(bortover.size >= 8 && bortover.size == oppover.size)
+            for (s in bortover) assertTrue(abs(s.y - nullY) < 12, "tallene på x-aksen skal stå ved aksen")
+            // Uten negative tall står tallene utenfor rutenettet, og da skal ingen av dem være flyttet.
+            if (bortover.none { it.tekst.first() == MINUS }) for (s in bortover + oppover) assertTrue(abs(x(s.x) - x(s.x).roundToInt()) < 0.01 || abs(y(s.y - 2.3) - y(s.y - 2.3).roundToInt()) < 0.01)
+            else linje?.let { (fra, til) ->
+                // Linja skal være hel, og ikke gå gjennom noen av tallene.
+                val strek = lag.indexOfFirst { it is Lag.Strek && it.farge == Farge.FORSTE }
+                assertTrue(lag.drop(strek).none { it is Lag.Flate && it.farge == Farge.HVIT }, "noe hvitt ligger over linja")
+                val (dx, dy) = til.first - fra.first to til.second - fra.second
+                for (s in bortover + oppover) {
+                    val (tx, ty) = x(s.x) to y(s.y - 2.3)
+                    val avstand = abs(dx * (ty - fra.second) - dy * (tx - fra.first)) / kotlin.math.sqrt(dx * dx + dy * dy) * rute
+                    assertTrue(avstand >= 5, "linja går gjennom ${s.tekst}: $avstand i ${bilde.beskrivelse}")
+                }
+            }
             // Alt som er skrevet, skal være inne på tegningen.
             for (s in skrift) assertTrue(s.x - 5 >= 0 && s.x + 5 <= bilde.tegning.bredde && s.y - s.hoyde >= 0 && s.y + 1 <= bilde.tegning.hoyde, "$s")
         }

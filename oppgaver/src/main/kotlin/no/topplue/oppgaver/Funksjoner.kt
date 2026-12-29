@@ -1,6 +1,8 @@
 package no.topplue.oppgaver
 
 import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import no.topplue.oppgaver.Lag.Flate
 import no.topplue.oppgaver.Lag.Skrift
@@ -41,6 +43,13 @@ private const val KANT = 10.0
 /** Plass til tallene når aksene ligger helt i kanten av rutenettet. */
 private const val TALLKANT = 18.0
 
+/** Så langt fra linja må midten av et tall være for at linja ikke skal gå gjennom det. */
+private const val LUFT_TIL_LINJA = 5.0
+private const val HALV_TALLHOYDE = 2.3
+
+/** Et tall på en av aksene, med midten i ([x], [y]). */
+private class Aksetall(val verdi: Int, val x: Double, val y: Double, val bredde: Double)
+
 /** Et rutenett der hver rute er 1, med tall på aksene. Linja er klippet til rutenettet. */
 private fun koordinatsystem(omraade: IntRange, beskrivelse: String, linje: Linjefunksjon? = null, punkter: Map<String, Koordinat> = emptyMap()): Bilde {
     val storrelse = (omraade.last - omraade.first) * RUTE
@@ -50,6 +59,20 @@ private fun koordinatsystem(omraade: IntRange, beskrivelse: String, linje: Linje
     fun y(verdi: Double) = side - x(verdi)
     fun strek(x1: Double, y1: Double, x2: Double, y2: Double) = "M${tall(x(x1))} ${tall(y(y1))} L${tall(x(x2))} ${tall(y(y2))}"
     val (fra, til) = omraade.first.toDouble() to omraade.last.toDouble()
+
+    /** Hvor langt det er fra linja til et tall. Uten negative tall på aksene står tallene utenfor rutenettet, og der er det ingen linje. */
+    fun avstand(t: Aksetall) = if (linje == null || omraade.first == 0) Double.MAX_VALUE else abs(linje.a * (t.x - x(0.0)) + t.y - y(linje.b.toDouble())) / hypot(linje.a.toDouble(), 1.0)
+
+    // Tallene står til venstre for y-aksen og under x-aksen. Går linja gjennom et tall, flytter vi det over på den andre siden
+    // av aksen, eller litt bort til siden når linja krysser aksen akkurat der.
+    val tallene = omraade.filter { it != 0 && it != omraade.last }.flatMap { v ->
+        val bredde = if (v < 0) 11.0 else 6.5
+        val ut = 2.4 + bredde / 2
+        fun paaX(bort: Double, ned: Double) = Aksetall(v, x(v.toDouble()) + bort, y(0.0) + ned, bredde)
+        fun paaY(bort: Double, ned: Double) = Aksetall(v, x(0.0) + bort, y(v.toDouble()) + ned, bredde)
+        listOf(listOf(paaX(0.0, 7.0), paaX(0.0, -6.0), paaX(6.0, 7.0), paaX(-6.0, 7.0)), listOf(paaY(-ut, 0.0), paaY(ut, 0.0), paaY(-ut, 5.0), paaY(-ut, -5.0)))
+            .map { plasser -> plasser.firstOrNull { avstand(it) >= LUFT_TIL_LINJA } ?: plasser.maxBy { avstand(it).roundToInt() } }
+    }
     val lag = buildList {
         add(Flate(rektangel(0.0, 0.0, side, side, 8.0), Farge.HVIT))
         for (v in omraade) if (v != 0) {
@@ -60,21 +83,15 @@ private fun koordinatsystem(omraade: IntRange, beskrivelse: String, linje: Linje
         add(Strek(strek(0.0, fra, 0.0, til), Farge.SVART, 1.4))
         add(Flate("M${tall(x(til) + 6)} ${tall(y(0.0))} l-6 -3.5 v7 Z", Farge.SVART))
         add(Flate("M${tall(x(0.0))} ${tall(y(til) - 6)} l-3.5 6 h7 Z", Farge.SVART))
+        // Den hvite bunnen skjuler rutene bak tallene. Den ligger under linja, så linja alltid er hel.
+        for (t in tallene) add(Flate(rektangel(t.x - t.bredde / 2, t.y - 4.1, t.bredde, 8.2), Farge.HVIT))
         if (linje != null) {
             // Der linja går ut av rutenettet, enten i siden eller oppe og nede.
             val ender = listOf(fra, til).map { kant -> kant to linje.a * kant + linje.b } + listOf(fra, til).map { kant -> (kant - linje.b) / linje.a to kant }
             val (start, slutt) = ender.filter { (a, b) -> a in fra..til && b in fra..til }.distinct().sortedBy { it.first }.let { it.first() to it.last() }
             add(Strek(strek(start.first, start.second, slutt.first, slutt.second), Farge.FORSTE, 2.6))
         }
-        // Tallene ligger over linja, med hvit bunn, så de kan leses også der linja er bratt.
-        for (v in omraade) if (v != 0 && v != omraade.last) {
-            val bredde = if (v < 0) 11.0 else 6.5
-            val (vedX, vedY) = x(v.toDouble()) to y(v.toDouble())
-            add(Flate(rektangel(vedX - bredde / 2, y(0.0) + 2.4, bredde, 8.2), Farge.HVIT))
-            add(Skrift(v.norsk(), vedX, y(0.0) + 9.5, 6.2, Farge.ASFALT, RUTE))
-            add(Flate(rektangel(x(0.0) - 2.4 - bredde, vedY - 4.1, bredde, 8.2), Farge.HVIT))
-            add(Skrift(v.norsk(), x(0.0) - 2.4 - bredde / 2, vedY + 3.1, 6.2, Farge.ASFALT, 11.0))
-        }
+        for (t in tallene) add(Skrift(t.verdi.norsk(), t.x, t.y + HALV_TALLHOYDE, 6.2, Farge.ASFALT, 11.0))
         add(Skrift("x", x(til) - 1, y(0.0) + 10, 7.5, Farge.SVART, RUTE))
         add(Skrift("y", x(0.0) - 8, y(til) + 4, 7.5, Farge.SVART, RUTE))
         for ((navn, p) in punkter) {

@@ -8,7 +8,10 @@ enum class Nivaa(val nummer: Int) { EN(1), TO(2), TRE(3) }
 /** Hvordan eleven svarer. Svaret er alltid en tekst, slik den skal vises på norsk. */
 sealed interface Svarform {
     /** [foran] og [bak] vises sammen med svaret, for eksempel «x = 5» og «204 kr». */
-    data class Tall(val ekstratast: Ekstratast = Ekstratast.KOMMA, val foran: String = "", val bak: String = "") : Svarform
+    data class Tall(val ekstratast: Ekstratast = Ekstratast.KOMMA, val foran: String = "", val bak: String = "") : Svarform {
+        /** Tallet slik det skal vises, for eksempel «x = 3», «14 dager» og «1 dag». */
+        fun vis(tall: String): String = foran + tall + if (tall == "1") ENTALL[bak] ?: bak else bak
+    }
 
     /** Er svaret et ord vi snakker om, som «takk», settes det i hermetegn med [hermetegn]. */
     data class Valg(val alternativer: List<String>, val hermetegn: Boolean = false) : Svarform
@@ -59,6 +62,9 @@ data class KjentFeil(val svar: String, val forklaring: String) {
     constructor(svar: BigDecimal, forklaring: String) : this(svar.norsk(), forklaring)
 }
 
+/** Enhetene som er ord, og som bøyes når det bare er én. */
+private val ENTALL = mapOf(" sekunder" to " sekund", " minutter" to " minutt", " timer" to " time", " dager" to " dag", " uker" to " uke")
+
 data class Oppgave(
     val type: String,
     val nivaa: Nivaa,
@@ -89,7 +95,7 @@ data class Oppgave(
 
     /** Et svar slik det skal vises, med «x =», enhet eller hermetegn. */
     fun vis(svar: String): String = when {
-        form is Svarform.Tall -> form.foran + svar + form.bak
+        form is Svarform.Tall -> form.vis(svar)
         form is Svarform.Tekst || form is Svarform.Valg && form.hermetegn -> "«$svar»"
         else -> svar
     }
