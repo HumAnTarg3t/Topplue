@@ -21,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,6 +65,7 @@ import no.topplue.oppgaver.kommentar
 import no.topplue.oppgaver.oppgavetype
 import no.topplue.oppgaver.svarErSetning
 import no.topplue.oppgaver.svarPaaEngelsk
+import no.topplue.oppgaver.tips
 
 @Composable
 fun OppgaveSkjerm(
@@ -85,6 +87,9 @@ fun OppgaveSkjerm(
     val spoerOmAvslutt = { if (runde.forLua) onAvslutt() else visAvslutt = true }
     BackHandler(onBack = spoerOmAvslutt)
     if (visAvslutt) AvsluttDialog(onAvslutt = onAvslutt, onFortsett = { visAvslutt = false })
+    var visTips by rememberSaveable(runde.indeks) { mutableStateOf(false) }
+    val tips = runde.oppgave.tips
+    if (visTips && tips != null) TipsArk(tips, runde.oppgave, onLukk = { visTips = false })
 
     val utregning = runde.utregning?.takeIf { !runde.besvart }
     val valg = (runde.oppgave.form as? Svarform.Valg)?.alternativer.orEmpty()
@@ -148,11 +153,15 @@ fun OppgaveSkjerm(
                 IconButton(onClick = spoerOmAvslutt) {
                     Icon(painterResource(R.drawable.ic_lukk), contentDescription = "Avslutt runden")
                 }
-                Text(if (runde.forLua) "Løs den for lua" else "Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                // Her har ikke eleven valgt kategorien selv.
-                if (runde.kategori == null || runde.forLua) {
-                    Text(runde.oppgave.oppgavetype.kategori.navn, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Column(Modifier.weight(1f)) {
+                    Text(if (runde.forLua) "Løs den for lua" else "Oppgave ${runde.indeks + 1} av ${runde.oppgaver.size}", style = MaterialTheme.typography.titleMedium)
+                    // Her har ikke eleven valgt kategorien selv.
+                    if (runde.kategori == null || runde.forLua) {
+                        Text(runde.oppgave.oppgavetype.kategori.navn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
+                // Tipset er det samme for alle oppgaver av samme type. Derfor teller det ikke som hint, og det kan leses etter at svaret er sjekket også.
+                if (tips != null) OutlinedButton({ visTips = true }) { Text("Tips") }
             }
             if (!runde.forLua) Fremdrift(runde.utfall, runde.oppgaver.size, Modifier.padding(vertical = 8.dp))
             BoxWithConstraints(Modifier.fillMaxSize()) {

@@ -111,6 +111,20 @@ data class Resultat(val riktig: Int, val medHjelp: Int, val galt: Int) {
     val prosent: Int get() = if (antall == 0) 0 else ((riktig + medHjelp) * 200 + antall) / (2 * antall)
 }
 
+/** Nivået i en kategori rett før og rett etter at runden ble gjort opp. */
+data class Nivaaendring(val kategori: Kategori, val foer: Nivaa, val naa: Nivaa)
+
+/**
+ * Nivåene i kategoriene [runde] hadde oppgaver fra, med dem som gikk opp, øverst, og så dem som gikk ned. [foer] og [naa] er historikken før og etter [Historikk.medNyeNivaaer].
+ * Svar på oppgaven for lua teller også, så en kategori utenfor runden kan ha fått nytt nivå. Den er med når den har det.
+ */
+fun nivaaendringer(runde: Runde, foer: Historikk, naa: Historikk): List<Nivaaendring> {
+    val iRunden = runde.oppgaver.map { it.oppgavetype.kategori }.toSet()
+    return Kategori.entries.map { Nivaaendring(it, foer.nivaa(it), naa.nivaa(it)) }
+        .filter { it.kategori in iRunden || it.foer != it.naa }
+        .sortedWith(compareBy({ it.naa == it.foer }, { it.naa < it.foer }))
+}
+
 /** Dagene det går før en oppgavetype kommer tilbake. */
 private val PAUSER = listOf(1L, 3L, 7L)
 private const val RIKTIGE_FOR_AA_GAA_UT = 2
@@ -130,6 +144,13 @@ data class Historikk(val hendelser: List<Hendelse> = emptyList()) {
 
     fun nivaa(kategori: Kategori): Nivaa =
         (hendelser.lastOrNull { it is Hendelse.NyttNivaa && it.kategori == kategori } as Hendelse.NyttNivaa?)?.nivaa ?: Nivaa.EN
+
+    /** Snittet av nivåene i kategoriene som kan komme i dagens økt, med én desimal: «1,4». */
+    fun snittnivaa(medTrafikk: Boolean): String {
+        val nivaaer = oktkategorier(medTrafikk).map { nivaa(it).nummer }
+        val tideler = (nivaaer.sum() * 20 + nivaaer.size) / (nivaaer.size * 2)
+        return "${tideler / 10},${tideler % 10}"
+    }
 
     /** Eleven velger selv. Er det samme nivå som før, fortsetter tellingen av svar. */
     fun medValgtNivaa(kategori: Kategori, nivaa: Nivaa, dag: LocalDate): Historikk =

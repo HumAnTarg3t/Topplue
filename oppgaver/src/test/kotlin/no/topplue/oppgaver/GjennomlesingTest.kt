@@ -37,7 +37,8 @@ class GjennomlesingTest {
                 val oppgaver = generateSequence { type.lager(random) }.take(500).distinctBy { it.noekkel }.take(EKSEMPLER).toList()
                 assertEquals(EKSEMPLER, oppgaver.size, type.id)
                 sett += type
-                "<h2>Nivå ${type.nivaa.nummer}: ${type.navn.html()}</h2>" + oppgaver.joinToString("") { it.html() }
+                "<h2>Nivå ${type.nivaa.nummer}: ${type.navn.html()}</h2>" +
+                    oppgaver.first().tips?.let { tips -> "<h3>Tips: ${tips.tittel.html()}</h3>" + tips.forklaring.joinToString("") { "<p>${it.html()}</p>" } }.orEmpty() + oppgaver.joinToString("") { it.html() }
             }
             val fil = File("build/gjennomlesing/${kategori.name.lowercase()}.html")
             fil.parentFile.mkdirs()

@@ -61,6 +61,45 @@ class HistorikkTest {
     }
 
     @Test
+    fun `etter okta staar alle kategoriene med nivaaet foer og etter`() {
+        val tallrekke = Oppgavetype.typer(Kategori.TALLREKKER, Nivaa.TO).first()
+        val trafikk = Oppgavetype.typer(Kategori.TRAFIKK, Nivaa.EN).first()
+        val foer = Historikk().medValgtNivaa(Kategori.TALLREKKER, Nivaa.TO, dag)
+            .svar(tallrekke, *utfall("GGG")).svar(gange, *utfall("RRRR")).svar(trafikk, *utfall("RRRR"))
+        val okt = dagensOkt(foer, dag, Random(1))
+        val endringer = nivaaendringer(okt, foer, foer.medNyeNivaaer(dag))
+        assertEquals(
+            listOf(
+                Nivaaendring(Kategori.HODEREGNING, Nivaa.EN, Nivaa.TO),
+                // Ikke med i økta, men nivået ble endret.
+                Nivaaendring(Kategori.TRAFIKK, Nivaa.EN, Nivaa.TO),
+                Nivaaendring(Kategori.TALLREKKER, Nivaa.TO, Nivaa.EN),
+            ),
+            endringer.take(3),
+        )
+        assertTrue(endringer.drop(3).all { it.foer == Nivaa.EN && it.naa == Nivaa.EN })
+        assertEquals(oktfordeling(medTrafikk = false, okter = 0).keys + Kategori.TRAFIKK, endringer.map { it.kategori }.toSet())
+        assertEquals(endringer.size, endringer.map { it.kategori }.toSet().size)
+
+        val runde = Runde.ny(Kategori.HODEREGNING, Nivaa.EN, Random(1), foer)
+        assertEquals(listOf(Nivaaendring(Kategori.HODEREGNING, Nivaa.EN, Nivaa.EN)), nivaaendringer(runde, foer, foer))
+    }
+
+    @Test
+    fun `snittnivaaet er for kategoriene i okta og har en desimal`() {
+        fun Historikk.med(nivaa: Nivaa, vararg kategorier: Kategori) = kategorier.fold(this) { h, k -> h.medValgtNivaa(k, nivaa, dag) }
+        val vanlige = oktkategorier(medTrafikk = false).toTypedArray()
+        assertEquals("1,0", Historikk().snittnivaa(false))
+        // Allerede etter den første kategorien skal det synes at man går opp.
+        assertEquals("1,1", Historikk().med(Nivaa.TO, Kategori.MATTE).snittnivaa(false))
+        assertEquals("1,5", Historikk().med(Nivaa.TO, *vanlige.take(vanlige.size / 2).toTypedArray()).snittnivaa(false))
+        assertEquals("3,0", Historikk().med(Nivaa.TRE, *vanlige).snittnivaa(false))
+        assertEquals("2,9", Historikk().med(Nivaa.TRE, *vanlige).snittnivaa(true))
+        assertEquals("2,9", Historikk().med(Nivaa.TRE, *vanlige).med(Nivaa.TO, Kategori.MATTE).snittnivaa(false))
+        assertEquals("1,0", Historikk().med(Nivaa.TRE, Kategori.TRAFIKK).snittnivaa(false))
+    }
+
+    @Test
     fun `svar foer nivaaet ble endret, og svar paa andre nivaaer og kategorier, teller ikke`() {
         val opp = Historikk().svar(gange, *utfall("RRRRR")).medNyeNivaaer(dag)
         assertEquals(2, opp.niva())

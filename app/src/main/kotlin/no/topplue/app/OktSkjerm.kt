@@ -35,7 +35,7 @@ import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.Nivaa
 import no.topplue.oppgaver.oktfordeling
 
-/** Startsiden for dagens økt. Her ser eleven hva som kommer, og kan endre nivåene. */
+/** Startsiden for dagens økt. Her ser eleven hva som kommer. Nivåene vises ikke før økta er ferdig, med mindre eleven vil endre dem. */
 @Composable
 fun OktSkjerm(
     historikk: Historikk,
@@ -61,18 +61,17 @@ fun OktSkjerm(
         Boks(MaterialTheme.colorScheme.surface) {
             val fordeling = oktfordeling(medTrafikk, historikk.antallOkter)
             for ((kategori, antall) in fordeling) {
-                val nivaa = historikk.nivaa(kategori)
                 Column(Modifier.fillMaxWidth()) {
                     // Med stor skrift går antallet ned på egen linje.
                     FlowRow(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(kategori.navn, Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        Text(if (antall == 1) "1 oppgave, nivå ${nivaa.nummer}" else "$antall oppgaver, nivå ${nivaa.nummer}", style = MaterialTheme.typography.bodyLarge)
+                        Text(if (antall == 1) "1 oppgave" else "$antall oppgaver", style = MaterialTheme.typography.bodyLarge)
                     }
-                    if (endrer) Nivaavalg(kategori, nivaa) { onNivaa(kategori, it) }
+                    if (endrer) Nivaavalg(kategori, historikk.nivaa(kategori)) { onNivaa(kategori, it) }
                 }
             }
             val neste = oktfordeling(medTrafikk, historikk.antallOkter + 1).keys - fordeling.keys
-            Text("${neste.joinToString(" og ") { it.navn }} kommer i neste økt.", style = MaterialTheme.typography.bodyMedium)
+            Text("${neste.joinToString(" og ") { it.navn }} kommer i neste økt. Nivåene ser du når økta er ferdig.", style = MaterialTheme.typography.bodyMedium)
             TextButton({ endrer = !endrer }) { Text(if (endrer) "Ferdig med å endre" else "Endre nivå") }
         }
         Boks(MaterialTheme.colorScheme.surface) {

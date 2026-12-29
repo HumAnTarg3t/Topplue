@@ -20,6 +20,15 @@ Alle hint, løsninger og feilmeldinger i appen skal følge denne guiden, slik at
 | Hint 2 | Første steg | Trekk fra 5 på begge sider. |
 | Hint 3 | Hele løsningen, linje for linje | Se kapittel 9. |
 
+### Tips: forklaring for den som ikke kan det fra før ⚠️ (vårt valg)
+
+Hintene hjelper den som kjenner temaet, men står fast. «Tips» er for den som ikke vet hva en funksjon er. Alle oppgavetyper med regning har et tips: matte, hoderegning, tallrekker, funksjoner, mål og tid, og næringstabellen i kosthold.
+
+- **Forklaringen** er to til fire korte avsnitt. Den sier hva ordene betyr, og hvordan man går fram. Metodene er de samme som i hintene. Sammenligningene er hentet fra norske kilder: en funksjon er en maskin man putter tall inn i [109], og en likning er en skålvekt i balanse. [110]
+- **Eksempelet** er en annen oppgave av samme type, løst linje for linje. Det har alltid et annet svar enn oppgaven eleven har. «Nytt eksempel» gir en til.
+- Tipset er likt for alle oppgaver av samme type og røper ikke svaret. Derfor teller det ikke som hint, og eleven kan fortsatt få «riktig uten hjelp».
+- Tipset vises bare når eleven trykker på knappen. Det kan også leses etter at svaret er sjekket.
+
 ### Når svaret er feil
 
 1. Si hva som sannsynligvis skjedde: «Det ser ut som du la sammen nevnerne også.»
@@ -894,3 +903,5 @@ Lest 28. desember 2026.
 106. Mattilsynet, Slik skal allergenene merkes: https://www.mattilsynet.no/mat-og-drikke/merking-av-mat/slik-skal-allergenene-merkes
 107. Helsenorge, Nøkkelhullet: https://www.helsenorge.no/kosthold-og-ernaring/nokkelhullet/
 108. Nyt Norge, Om merkeordningen: https://www.nytnorge.no/om-nyt-norge/
+109. NDLA, Funksjonsbegrepet: https://ndla.no/nn/r/matematikk-1t-y---sr/funksjonsbegrepet-definisjonsmengde-og-verdimengde/308814fe81
+110. matematikk.org, Løs en førstegradslikning: https://www.matematikk.org/artikkel.html?tid=154271&within_tid=67209

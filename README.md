@@ -3,6 +3,7 @@
 Topplue er en Android-app med små oppgaver som holder det grunnleggende ved like: matte, hoderegning, mål og tid, norsk, engelsk, sudoku, trafikkregler, muskler, kosthold og litt til. Den er for alle aldre.
 
 - Appen sier ikke hva som er riktig før du sjekker svaret, og du får bare hint når du ber om det.
+- Er temaet nytt, forklarer «Tips» hva regneoppgaven handler om, og viser et eksempel.
 - Framgangsmåtene er de norske elever lærer på skolen.
 - Alle oppgavene har en kilde du kan slå opp i.
 - Ingen reklame, ingen konto og ingen sporing. Alt du gjør, blir på telefonen.

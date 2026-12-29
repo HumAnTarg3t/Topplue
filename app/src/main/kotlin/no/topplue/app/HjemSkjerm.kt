@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -33,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +49,8 @@ import no.topplue.oppgaver.Nivaa
 
 @Composable
 fun HjemSkjerm(
+    /** Snittet av nivåene, som «1,4». */
+    snittnivaa: String,
     oktFerdig: Boolean,
     onOkt: () -> Unit,
     onVelg: (Kategori) -> Unit,
@@ -63,29 +68,33 @@ fun HjemSkjerm(
     onLueoppgave: () -> Unit,
 ) = Menyside {
     var trykk by remember { mutableIntStateOf(0) }
-    Row(
-        // Lua faller foran det som står under.
-        Modifier.zIndex(1f),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    FlowRow(
+        // Lua faller foran det som står under. Med stor skrift går nivået ned på egen linje.
+        Modifier.fillMaxWidth().zIndex(1f),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Logo(
-            lue, trykk,
-            onTrykk = {
-                if (trykk < TRYKK_LUA_TAALER && lue == Lue.PAA && ++trykk == TRYKK_LUA_TAALER) {
-                    onLue(Lue.FALLER)
-                    onNysgjerrig()
-                }
-            },
-            onLue,
-        )
-        Text(
-            stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Logo(
+                lue, trykk,
+                onTrykk = {
+                    if (trykk < TRYKK_LUA_TAALER && lue == Lue.PAA && ++trykk == TRYKK_LUA_TAALER) {
+                        onLue(Lue.FALLER)
+                        onNysgjerrig()
+                    }
+                },
+                onLue,
+            )
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        Snittnivaa(snittnivaa)
     }
     Lueboble(lue, onLueoppgave)
     if (trykk >= TRYKK_LUA_TAALER || lue == Lue.KOMMER_TILBAKE) NyeMerker(nyeMerker)
@@ -103,6 +112,18 @@ fun HjemSkjerm(
     Menyknapp("Statistikk", "Hva du har løst, og hva du bør øve på", onStatistikk)
     Menyknapp("Prestasjoner", "Merker du har fått, og merker du kan få", onPrestasjoner)
     Menyknapp("Om appen", "Kildene våre, så du kan sjekke oss", onOmAppen)
+}
+
+@Composable
+private fun Snittnivaa(snitt: String) = Surface(
+    shape = RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.primaryContainer,
+    modifier = Modifier.clearAndSetSemantics { contentDescription = "Du er på nivå $snitt i snitt" },
+) {
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Nivå $snitt", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text("i snitt", style = MaterialTheme.typography.labelMedium)
+    }
 }
 
 @Composable

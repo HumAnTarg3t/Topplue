@@ -13,6 +13,7 @@ import kotlin.random.Random
 import no.topplue.oppgaver.Hendelse
 import no.topplue.oppgaver.Kategori
 import no.topplue.oppgaver.Nivaa
+import no.topplue.oppgaver.Nivaaendring
 import no.topplue.oppgaver.Ovelse
 import no.topplue.oppgaver.PAUSE_ETTER
 import no.topplue.oppgaver.Runde
@@ -24,6 +25,7 @@ import no.topplue.oppgaver.Utregning
 import no.topplue.oppgaver.Vurdering
 import no.topplue.oppgaver.lueoppgave
 import no.topplue.oppgaver.medSvar
+import no.topplue.oppgaver.nivaaendringer
 import no.topplue.oppgaver.skriv
 import no.topplue.oppgaver.tilTekst
 
@@ -61,8 +63,8 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     var lue by mutableStateOf(if (innstillinger.getBoolean(HAR_LUE, true)) Lue.PAA else Lue.AV)
         private set
 
-    /** Nivåene som ble endret da runden var ferdig. */
-    var nyeNivaaer by mutableStateOf(emptyList<Hendelse.NyttNivaa>())
+    /** Nivåene i kategoriene i runden, før og etter at den ble ferdig. */
+    var nivaaendringer by mutableStateOf(emptyList<Nivaaendring>())
         private set
     var kategori by mutableStateOf<Kategori?>(null)
         private set
@@ -208,7 +210,9 @@ class RundeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun oppdaterNivaaer() {
-        nyeNivaaer = historikklager.oppdater { it.medNyeNivaaer(LocalDate.now()) }.map { it as Hendelse.NyttNivaa }
+        val foer = historikklager.historikk
+        historikklager.oppdater { it.medNyeNivaaer(LocalDate.now()) }
+        nivaaendringer = nivaaendringer(runde ?: return, foer, historikklager.historikk)
     }
 
     private fun endreInndata(endring: (String) -> String) {
