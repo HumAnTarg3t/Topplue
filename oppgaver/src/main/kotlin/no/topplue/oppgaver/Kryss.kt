@@ -108,8 +108,7 @@ internal data class Kryss(val veger: Set<Arm>, val trafikanter: List<Trafikant>,
         addAll(vegkryss(veger))
         if (vikeskilt.isNotEmpty()) for (arm in veger) {
             if (arm in vikeskilt) add(sett(arm, VIKELINJE))
-            val (x, y) = plass(arm, 54.0, 56.0)
-            add(Gruppe(skilt(arm).bilde().tegning.lag, x - 16, y - 16, 0.32))
+            add(sett(arm, skiltPaaStolpe(skilt(arm))))
         }
         for (t in trafikanter) add(sett(t.fra, svingpil(t.sving, t.hvem.farge)))
         for (t in trafikanter) addAll(kjoretoy(t.hvem, t.fra, VEGFELT, 62.0))
@@ -144,7 +143,14 @@ internal fun vegkryss(veger: Set<Arm>): List<Lag> =
         veger.map { sett(it, (0..3).map { nr -> Flate(rektangel(-0.9, KANT + 8 + 17.0 * nr, 1.8, 9.0), HVIT) }) }
 
 /** De hvite trekantene på tvers av kjørefeltet, med spissen mot den som skal vike. */
-private val VIKELINJE: List<Lag> = (0..3).map { Flate("M${3.0 + 6.6 * it} ${KANT + 1} h5.4 l-2.7 6 Z", HVIT) }
+private val VIKELINJE: List<Lag> = (0..3).map { Flate("M${2.6 + 6.8 * it} ${KANT + 0.5} h6 l-3 8.5 Z", HVIT) }
+
+/**
+ * Skiltet slik den som kommer nedenfra, ser det: på høyre side, helt inntil sin egen veg.
+ * Stolpen viser hvilken vei det er vendt, så ingen tror at det gjelder vegen på tvers.
+ */
+private fun skiltPaaStolpe(skilt: Skilt): List<Lag> =
+    listOf(Strek("M${KANT + 19} 72 V97", SVART, 3.0, rund = false), Gruppe(skilt.bilde().tegning.lag, KANT + 2, 45.0, 0.34))
 
 internal fun svingpil(sving: Sving, farge: Farge): List<Lag> = when (sving) {
     Sving.RETT_FRAM -> pilstrek("M$VEGFELT 40 V-40", farge, VEGFELT, -40.0, 0.0)
@@ -187,6 +193,8 @@ internal const val SIST_FRAM = "Den som kommer sist fram, skal vike"
 internal const val FORST_FRAM = "Den som kommer først fram, kjører først"
 internal const val INGEN_VIKER = "Ingen trenger å vike"
 internal const val FORST_FORKLARING = "Hvem som kommer først fram, har ikke noe å si i de norske trafikkreglene. Det som teller, er skiltene, hvor man kommer fra og hvor man skal."
+
+private const val SKILTENE_STAAR = "Skiltene står til høyre for dem de gjelder for."
 
 internal fun viker(hvem: Hvem) = "${storForbokstav(hvem.navn)} skal vike"
 
@@ -234,7 +242,7 @@ internal fun lagToKjoretoy(type: String, nivaa: Nivaa, andre: Hvem, random: Rand
         navn = "Skilt først, så høyre",
         hint1 = "Er det skilt i krysset, og kommer de to i det hele tatt i vegen for hverandre?",
         hint2 = when {
-            kryss.vikeskilt.isNotEmpty() && forst.fra in kryss.vikeskilt != den.fra in kryss.vikeskilt -> "Skilt gjelder foran regelen om å vike for høyre. Se hvem av dem som har den hvite trekanten med rød kant."
+            kryss.vikeskilt.isNotEmpty() && forst.fra in kryss.vikeskilt != den.fra in kryss.vikeskilt -> "Skilt gjelder foran regelen om å vike for høyre. $SKILTENE_STAAR Se hvem av dem som har den hvite trekanten med rød kant."
             den.fra == Arm.OVER -> "De to kommer mot hverandre. Følg pilene, og se om noen svinger til venstre foran den andre."
             else -> "Her er det regelen om høyre som gjelder. Se krysset fra plassen til hver av dem: Hvem har den andre på høyre side?"
         },
@@ -262,7 +270,7 @@ internal fun lagTreKjoretoy(random: Random): Oppgave {
     val losning = Losning(
         navn = "Ett kjøretøy om gangen",
         hint1 = if (medSkilt) "Hvem er på forkjørsveg, og hvem av dem har ingen å vike for?" else "Hvem av de tre har ingen på høyre side?",
-        hint2 = (if (medSkilt) "De med skiltet Vikeplikt må vente på alle på forkjørsvegen. " else "") +
+        hint2 = (if (medSkilt) "$SKILTENE_STAAR De med skiltet Vikeplikt må vente på alle på forkjørsvegen. " else "") +
             "Gå gjennom de tre, én om gangen: Har den noen på høyre side, også midt i en venstresving, må den vente.",
         linjer = rekkefolge.mapIndexed { nr, sammen ->
             val hvem = ramseOpp(sammen.map { it.hvem.navn })

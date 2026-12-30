@@ -625,6 +625,7 @@ Appen spør i samme rekkefølge hver gang:
 | En del av vegen er sperret | Den som har sperringen på sin side | § 7 nr. 6 |
 | Gående i gangfelt eller på veg ut i det, uten trafikklys | Bilen | § 9 nr. 2 |
 
+- **Skiltene i kryssene** står helt inntil den vegen de gjelder for, på høyre side og vendt mot den som kommer der. Stolpen viser hvilken vei skiltet er vendt. ⚠️ (Tegnemåten er vårt valg.)
 - **Navn:** Bilene heter A, B og C, og teksten bruker de samme navnene. Bil A er alltid blå og kommer nedenfra.
 - **Hvem som kommer først fram,** har ikke noe å si. Det er et eget galt svar med egen forklaring.
 - **Tre kjøretøy:** Løsningen viser rekkefølgen, én linje for hvert kjøretøy. Kryss der alle må vente på hverandre, blir ikke brukt.

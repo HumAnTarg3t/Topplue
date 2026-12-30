@@ -65,6 +65,26 @@ class TrafikkTest {
         assertNull(laast.rekkefolge())
     }
 
+    @Test
+    fun `hvert skilt staar ved sin egen veg og er vendt mot den som kommer der`() {
+        val side = setOf(Arm.NEDE, Arm.OVER)
+        for (vikeskilt in listOf(side, alleVeger - side)) {
+            val lag = kryss(RETT_FRAM, Arm.VENSTRE, RETT_FRAM, vikeskilt).bilde().tegning.lag
+            for (arm in Arm.entries) {
+                val skilt = if (arm in vikeskilt) Skilt.VIKEPLIKT else Skilt.FORKJORSVEG
+                // Skiltet ligger inne i en gruppe som er dreid slik som vegen, så det er vendt mot den som kommer der.
+                val dreid = lag.filterIsInstance<Lag.Gruppe>().single { g -> g.grader == arm.grader && g.lag.any { it is Lag.Gruppe && it.lag == skilt.bilde().tegning.lag } }
+                val plata = dreid.lag.filterIsInstance<Lag.Gruppe>().single()
+                assertEquals(0.0, plata.grader)
+                val (x, y) = plass(arm, plata.x + 50 * plata.skala, plata.y + 50 * plata.skala)
+                // Nærmest den som kommer på denne vegen, og godt til side for alle de andre.
+                val avstand = Arm.entries.associateWith { a -> plass(a, VEGFELT, 62.0).let { (u, v) -> hypot(x - u, y - v) } }
+                assertEquals(arm, avstand.minBy { it.value }.key)
+                assertTrue(avstand.filterKeys { it != arm }.values.min() > 1.9 * avstand.getValue(arm), "$arm: $avstand")
+            }
+        }
+    }
+
     /** Punkter langs sporet, lest ut av pila som blir tegnet. */
     private fun spor(t: Trafikant): List<Pair<Double, Double>> {
         val sti = (svingpil(t.sving, Farge.FORSTE).first() as Lag.Strek).sti
