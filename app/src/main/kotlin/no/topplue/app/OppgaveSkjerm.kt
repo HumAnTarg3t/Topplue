@@ -214,7 +214,8 @@ private fun Innhold(runde: Runde, inndata: String, antallSvar: Int, modifier: Mo
                 }
                 Hintene(runde, antallSvar)
             } else {
-                Sporsmal(oppgave)
+                // Bildet i forklaringen viser det samme og litt til, så da trengs ikke bildet i spørsmålet.
+                Sporsmal(oppgave, visBilde = (runde.vurdering as? Vurdering.Galt)?.bilde == null)
                 if (runde.besvart) Tilbakemelding(runde, inndata, antallSvar) else {
                     valg()
                     // I flervalg vises valget på knappene.
@@ -235,13 +236,13 @@ private const val MAKS_SKRIFT_VED_BILDE = 1.3f
 private const val MAKS_STORT_SPORSMAL = 60
 
 @Composable
-private fun Sporsmal(oppgave: Oppgave) {
+private fun Sporsmal(oppgave: Oppgave, visBilde: Boolean) {
     val stil = MaterialTheme.typography
     Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         oppgave.instruks?.let {
             MatteTekst(it, stil.titleMedium.copy(textAlign = TextAlign.Center), Modifier.fillMaxWidth())
         }
-        oppgave.bilde?.let { Bildevisning(it) }
+        if (visBilde) oppgave.bilde?.let { Bildevisning(it) }
         if (oppgave.form is Svarform.Tall || oppgave.instruks != null && oppgave.bilde == null) {
             val stor = when (oppgave.sporsmal.length) {
                 in 0..12 -> stil.displayMedium
@@ -351,6 +352,10 @@ private fun Tilbakemelding(runde: Runde, inndata: String, antallSvar: Int) {
         if (galt != null) {
             MatteTekst("Du svarte$kolon ${vis(inndata)}.", MaterialTheme.typography.bodyLarge)
             galt.forklaring?.let { MatteTekst(it, MaterialTheme.typography.bodyLarge) }
+            galt.bilde?.let { (bilde, tekst) ->
+                Bildevisning(bilde, hoyde = 200.dp)
+                for (linje in tekst) Text(linje, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            }
         }
         kommentar(runde.utfall.last(), antallSvar)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
     }

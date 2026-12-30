@@ -27,11 +27,54 @@ private val OMRISS: List<String> = listOf(sirkel(0.0, 10.5, 9.5), rektangel(-5.0
     beggeSider(punkter(17, 30, 23, 31, 26.5, 37, 28, 46, 30, 56, 32.5, 64, 34, 75, 34, 85, 36, 93, 33, 98, 29.5, 93, 29, 85, 27, 76, 24, 67, 22, 58, 19.5, 48, 16, 40)) +
     beggeSider(punkter(0.6, 90, 9, 84, 18, 86, 18.5, 97, 17, 110, 15, 122, 16, 133, 15, 145, 12.5, 157, 12.5, 164, 16, 169, 11, 171, 6, 169, 6.5, 156, 4.5, 145, 3.4, 133, 4, 122, 2.2, 109, 0.8, 98))
 
+/** Noe i kroppen som kan vises på tegningen. [sted] er slik det står i en setning: «Akillessenen er nederst på leggen, rett over hælen.» */
+internal sealed interface Kroppsdel {
+    val navn: String
+    val sted: String
+
+    /** Navnet på latin, uten «musculus». Null når det norske navnet er det samme. */
+    val latin: String?
+
+    /** Det engelske kortnavnet mange bruker på trening. Null når det ikke er noe annet enn navnet. */
+    val engelsk: String?
+
+    /** Navnet slik det står i spørsmål og svar: «kappemusklene (trapezius, traps)». */
+    val fulltNavn: String get() = navn + listOfNotNull(latin, engelsk).ifEmpty { null }?.joinToString(SKILLETEGN, " (", ")").orEmpty()
+
+    /** Linja i løsningen som sier hvilket språk navnene er på. */
+    fun andreNavn(): Linje? {
+        val paaEngelsk = engelsk?.let { "på trening brukes ofte det engelske «$it»." }
+        val tekst = when {
+            latin == null -> paaEngelsk ?: return null
+            paaEngelsk == null -> "på latin heter de $latin."
+            else -> "på latin heter de $latin, og $paaEngelsk"
+        }
+        return Linje("Andre navn", storForbokstav(tekst))
+    }
+}
+
+/** Det som er med i noen av svarene, men som ikke er en av de store muskelgruppene i [Muskel]. */
+internal enum class AnnenKroppsdel(override val navn: String, override val sted: String, override val latin: String? = null) : Kroppsdel {
+    SKINNEBEIN("de fremre skinnebeinsmusklene", "foran på leggen", "tibialis anterior"),
+    RYGGSTREKKERE("de lange ryggstrekkerne", "langs hele ryggraden", "erector spinae"),
+    HJERTET("hjertet", "inne i brystet, litt mot venstre side av kroppen"),
+    MELLOMGULVET("mellomgulvet", "inne i kroppen, rett under lungene"),
+    AKILLESSENEN("akillessenen", "nederst på leggen, rett over hælen"),
+    ;
+
+    override val engelsk: String? get() = null
+}
+
+/** Alt vi har tegnet, etter navnet slik det står som svar. */
+internal val KROPPSDELER: Map<String, Kroppsdel> = (Muskel.entries + AnnenKroppsdel.entries).associateBy { storForbokstav(it.navn) }
+
+private val SKINNEBEINET = punkter(10.5, 128, 14.6, 131, 13.8, 142, 11.2, 154, 9.6, 142)
+
 /** Muskler som er med på tegningen, men som vi ikke spør om. */
 private val ANDRE_FORAN: List<String> = listOf(
     punkter(9.8, 49, 15.5, 49, 14, 59, 12.8, 68, 14.5, 78, 9.5, 84, 9, 70),
     punkter(24, 62, 29.5, 61, 32, 69, 32, 78, 30.5, 84, 27.6, 76, 25, 69),
-    punkter(10.5, 128, 14.6, 131, 13.8, 142, 11.2, 154, 9.6, 142),
+    SKINNEBEINET,
     punkter(5, 129, 8.6, 128, 8.4, 143, 7, 150, 5, 141),
 ).flatMap(::beggeSider)
 
@@ -59,21 +102,46 @@ private val BAK: Map<Muskel, List<String>> = mapOf(
     Muskel.LEGG to beggeSider(punkter(4.4, 127.6, 9.4, 125.4, 15, 128, 15.4, 137, 12.8, 146, 9.4, 150, 6.2, 146, 3.9, 137)),
 )
 
+/** Dette tegnes bare når det har fått en farge, og da utenpå musklene. Personen ser mot oss, så hjertet er til høyre for midten. */
+private val INNI_FORAN: Map<AnnenKroppsdel, List<String>> = mapOf(
+    AnnenKroppsdel.SKINNEBEIN to beggeSider(SKINNEBEINET),
+    AnnenKroppsdel.HJERTET to listOf(myk(punkter(-3, 37.5, 1, 35, 5.5, 36, 9.4, 40, 10.6, 46, 8, 48.6, 3, 47, -2.4, 43))),
+    AnnenKroppsdel.MELLOMGULVET to listOf(myk(punkter(-14.4, 60, -12.6, 51.8, -6.5, 46.7, 0, 48.7, 6.5, 47.7, 12.6, 52.8, 14.4, 60, 11, 56, 6, 52.2, 0, 53.2, -6, 51.4, -11, 55.2))),
+)
+
+private val INNI_BAK: Map<AnnenKroppsdel, List<String>> = mapOf(
+    AnnenKroppsdel.RYGGSTREKKERE to beggeSider(punkter(0.9, 22, 2.8, 24, 3.6, 40, 5.4, 58, 5.4, 72, 3.2, 83, 0.9, 83, 0.9, 52)),
+    AnnenKroppsdel.AKILLESSENEN to beggeSider(punkter(7.4, 148, 11.2, 148, 10.7, 157, 11, 167, 8.2, 167, 8.2, 157)),
+)
+
 private const val BREDDE = 200.0
 private const val HOYDE = 196.0
 
-/** Den samme kroppen forfra og bakfra, med musklene til [this] i rødt. Beskrivelsen sier hvor det er rødt, og ikke hva musklene heter. */
-internal fun Muskel.bilde(): Bilde {
-    fun side(muskler: Map<Muskel, List<String>>, andre: List<String>, x: Double, tekst: String): List<Lag> = listOf(
+/** Den samme kroppen forfra og bakfra. Det som står i [farger], får farge, og resten er grått. */
+private fun kropp(farger: Map<Kroppsdel, Farge>): Vektortegning {
+    fun side(muskler: Map<Muskel, List<String>>, andre: List<String>, inni: Map<AnnenKroppsdel, List<String>>, x: Double, tekst: String): List<Lag> = listOf(
         Lag.Gruppe(
             OMRISS.map { Lag.Flate(it, Farge.FORTAU) } + andre.map { Lag.Flate(it, Farge.GRAA) } +
-                muskler.flatMap { (muskel, stier) -> stier.map { Lag.Flate(it, if (muskel == this) Farge.ROED else Farge.GRAA) } },
+                muskler.flatMap { (muskel, stier) -> stier.map { Lag.Flate(it, farger[muskel] ?: Farge.GRAA) } } +
+                inni.flatMap { (del, stier) -> farger[del]?.let { farge -> stier.map { Lag.Flate(it, farge) } }.orEmpty() },
             x, 7.0,
         ),
         Lag.Skrift(tekst, x, 191.0, 7.0, Farge.SVART, 80.0),
     )
-    return Bilde(
-        "En kropp tegnet forfra og bakfra. De røde musklene sitter $sted.",
-        Vektortegning(BREDDE, HOYDE, listOf(Lag.Flate(rektangel(0.0, 0.0, BREDDE, HOYDE, 12.0), Farge.HVIT)) + side(FORAN, ANDRE_FORAN, 52.0, "FORFRA") + side(BAK, ANDRE_BAK, 148.0, "BAKFRA")),
+    return Vektortegning(
+        BREDDE, HOYDE,
+        listOf(Lag.Flate(rektangel(0.0, 0.0, BREDDE, HOYDE, 12.0), Farge.HVIT)) + side(FORAN, ANDRE_FORAN, INNI_FORAN, 52.0, "FORFRA") + side(BAK, ANDRE_BAK, INNI_BAK, 148.0, "BAKFRA"),
     )
 }
+
+/** Musklene til [this] i rødt. Beskrivelsen sier hvor det er rødt, og ikke hva musklene heter. */
+internal fun Muskel.bilde(): Bilde = Bilde("En kropp tegnet forfra og bakfra. De røde musklene sitter $sted.", kropp(mapOf(this to Farge.ROED)))
+
+/** Bildet til forklaringen når svaret er galt: [riktig] i rødt, som i spørsmålet «Hva heter de røde musklene?», og det eleven svarte, i blått. */
+internal fun forklaringsbilde(riktig: Kroppsdel, valgt: Kroppsdel?): Forklaringsbilde = Forklaringsbilde(
+    Bilde(
+        "En kropp tegnet forfra og bakfra. Det røde er ${riktig.sted}." + valgt?.let { " Det blå er ${it.sted}." }.orEmpty(),
+        kropp(listOfNotNull(riktig to Farge.ROED, valgt?.let { it to Farge.BLAA }).toMap()),
+    ),
+    listOfNotNull("Rødt: ${riktig.navn}", valgt?.let { "Blått: ${it.navn}" }),
+)

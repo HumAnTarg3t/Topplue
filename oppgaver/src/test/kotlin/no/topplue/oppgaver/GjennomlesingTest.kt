@@ -22,7 +22,7 @@ class GjennomlesingTest {
             is Svarform.Rekkefolge -> "<p>Ordene som skal sorteres: ${form.ord.joinToString(", ").html()}</p>"
             else -> ""
         }
-        val feil = if (kjenteFeil.isEmpty()) "" else "<p>Svarer eleven dette, sier appen:</p><ul>${kjenteFeil.joinToString("") { "<li>${vis(it.svar).html()}: ${it.forklaring.html()}</li>" }}</ul>"
+        val feil = if (kjenteFeil.isEmpty()) "" else "<p>Svarer eleven dette, sier appen:</p><ul>${kjenteFeil.joinToString("") { "<li>${vis(it.svar).html()}: ${it.forklaring.html()}${it.bilde?.let { b -> "<br>${b.bilde.tegning.svg()}<br>${b.tekst.joinToString("<br>") { t -> t.html() }}" }.orEmpty()}</li>" }}</ul>"
         return "<article>${bilde?.tegning?.svg().orEmpty()}<h4>${listOfNotNull(instruks, sporsmal).joinToString(": ").html()}</h4>$valg<p>Riktig svar: <b>${vis(svar).html()}</b></p>" +
             losning.html() + (sjekk?.let { "<p>Sjekk: ${it.html()}</p>" }.orEmpty()) + feil +
             (if (andreMaater.isEmpty()) "" else "<p>En annen måte:</p>" + andreMaater.joinToString("") { it.html() }) + "<p class=n>Merknad:</p></article>"

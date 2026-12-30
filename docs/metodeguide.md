@@ -704,24 +704,26 @@ Huskeoppgavene finnes bare i dagens økt. Når eleven har sjekket svaret på en 
 
 Bare de store gruppene er med, med de navnene leksikonene og skolen bruker. ⚠️ (Utvalget og tegningen er våre valg.)
 
-| Muskel | Hvor den sitter | Hva den gjør |
-|---|---|---|
-| Biceps | Foran på overarmen | Bøyer albuen |
-| Triceps | Bak på overarmen | Strekker albuen |
-| Deltamusklene | Utenpå skulderen | Løfter armen ut til siden |
-| Brystmusklene | Foran på brystkassa | Fører armen inn foran kroppen |
-| Magemusklene | Foran på magen | Bøyer overkroppen framover |
-| Kappemusklene | I nakken og øverst på ryggen | Trekker skulderen opp |
-| De brede ryggmusklene | Nederst og på sidene av ryggen | Trekker armen ned og bakover |
-| Setemusklene | I rumpa | Fører beinet bakover |
-| Quadriceps | Foran på låret | Strekker kneet |
-| Hamstrings | Bak på låret | Bøyer kneet |
-| Leggmusklene | Bak på leggen | Løfter deg opp på tå |
+| Muskel | Latin og engelsk | Hvor den sitter | Hva den gjør |
+|---|---|---|---|
+| Biceps | Det samme | Foran på overarmen | Bøyer albuen |
+| Triceps | Det samme | Bak på overarmen | Strekker albuen |
+| Deltamusklene | deltoideus, delts | Utenpå skulderen | Løfter armen ut til siden |
+| Brystmusklene | pectoralis, pecs | Foran på brystkassa | Fører armen inn foran kroppen |
+| Magemusklene | rectus abdominis, abs | Foran på magen | Bøyer overkroppen framover |
+| Kappemusklene | trapezius, traps | I nakken og øverst på ryggen | Trekker skulderen opp |
+| De brede ryggmusklene | latissimus dorsi, lats | Nederst og på sidene av ryggen | Trekker armen ned og bakover |
+| Setemusklene | gluteus, glutes | I rumpa | Fører beinet bakover |
+| Quadriceps | quads | Foran på låret | Strekker kneet |
+| Hamstrings | Det samme | Bak på låret | Bøyer kneet |
+| Leggmusklene | gastrocnemius og soleus, calves | Bak på leggen | Løfter deg opp på tå |
 
-[91][92][93]
+[91][92][93][111]
 
 - **En muskel kan bare trekke, og aldri dytte.** Derfor jobber de i par: Biceps bøyer albuen, og triceps strekker den igjen. [91][92]
 - Mange muskler gjør flere ting, og flere muskler hjelper hverandre. Vi spør om hovedjobben, og bruker aldri en muskel som hjelper til, som galt svar.
+- **Navnene:** Det norske navnet står først, og de latinske og engelske navnene mange bruker til daglig, står i parentes. Løsningen sier hvilket språk de er på. [91][111]
+- **Når svaret er galt,** viser forklaringen den riktige muskelen i rødt og den eleven svarte, i blått. Hjertet, mellomgulvet, akillessenen, de fremre skinnebeinsmusklene og de lange ryggstrekkerne vises bare her. Plasseringen er etter Store medisinske leksikon. [91][112] ⚠️ (Tegningen er forenklet, og ryggstrekkerne ligger egentlig under de andre ryggmusklene.)
 - Tegningen viser kroppen forfra og bakfra, og bare musklene det spørres om, er røde. Beskrivelsen for skjermleser sier hvor de sitter, men ikke hva de heter.
 - Stølhet er vanligvis verst ett til to døgn etter en hard økt. [94]
 
@@ -906,3 +908,5 @@ Lest 28. desember 2026.
 108. Nyt Norge, Om merkeordningen: https://www.nytnorge.no/om-nyt-norge/
 109. NDLA, Funksjonsbegrepet: https://ndla.no/nn/r/matematikk-1t-y---sr/funksjonsbegrepet-definisjonsmengde-og-verdimengde/308814fe81
 110. matematikk.org, Løs en førstegradslikning: https://www.matematikk.org/artikkel.html?tid=154271&within_tid=67209
+111. Wiktionary, de engelske kortnavnene på muskler: https://en.wiktionary.org/wiki/lat, https://en.wiktionary.org/wiki/trap, https://en.wiktionary.org/wiki/delt, https://en.wiktionary.org/wiki/pec, https://en.wiktionary.org/wiki/ab, https://en.wiktionary.org/wiki/glute, https://en.wiktionary.org/wiki/quad og https://en.wiktionary.org/wiki/calf
+112. Store medisinske leksikon, Hjertet: https://sml.snl.no/hjertet, Mellomgulvet: https://sml.snl.no/mellomgulvet og Akillessenen: https://sml.snl.no/akillessenen

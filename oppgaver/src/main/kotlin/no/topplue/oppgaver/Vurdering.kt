@@ -9,9 +9,9 @@ sealed interface Vurdering {
 
     /**
      * [forklaring] er null når vi ikke kjenner igjen feilen. Da skal appen ikke gjette på årsaken.
-     * [ruter] er plassen til feilen når den ble funnet i utregningen på arket.
+     * [ruter] er plassen til feilen når den ble funnet i utregningen på arket. [bilde] hører til forklaringen.
      */
-    data class Galt(val forklaring: String?, val ruter: List<Rute> = emptyList()) : Vurdering
+    data class Galt(val forklaring: String?, val ruter: List<Rute> = emptyList(), val bilde: Forklaringsbilde? = null) : Vurdering
 
     /** Svaret er tomt eller ikke skrevet ferdig, og bruker derfor ikke opp oppgaven. */
     data object Ufullstendig : Vurdering
@@ -28,7 +28,7 @@ fun Oppgave.vurder(tekst: String): Vurdering = when (form) {
 private fun Oppgave.vurderTekst(tekst: String, ferdig: Boolean): Vurdering = when {
     !ferdig -> Vurdering.Ufullstendig
     tekst == svar -> Vurdering.Riktig()
-    else -> Vurdering.Galt(kjenteFeil.firstOrNull { it.svar == tekst }?.forklaring)
+    else -> kjenteFeil.firstOrNull { it.svar == tekst }.let { Vurdering.Galt(it?.forklaring, bilde = it?.bilde) }
 }
 
 /** Er bare én bokstav feil, sier vi hvilken. */
@@ -36,7 +36,7 @@ private fun Oppgave.vurderOrd(tekst: String, ogsaaRiktig: List<String>): Vurderi
     "" -> Vurdering.Ufullstendig
     in ogsaaRiktig -> Vurdering.Riktig("«${storForbokstav(tekst)}» er også riktig.")
     else -> when (val vurdering = vurderTekst(tekst, ferdig = true)) {
-        is Vurdering.Galt -> Vurdering.Galt(vurdering.forklaring ?: (listOf(svar) + ogsaaRiktig).firstNotNullOfOrNull { stavefeil(tekst, it) })
+        is Vurdering.Galt -> vurdering.copy(forklaring = vurdering.forklaring ?: (listOf(svar) + ogsaaRiktig).firstNotNullOfOrNull { stavefeil(tekst, it) })
         else -> vurdering
     }
 }

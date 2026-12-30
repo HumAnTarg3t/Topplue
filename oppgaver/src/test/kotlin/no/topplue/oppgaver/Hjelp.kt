@@ -66,7 +66,7 @@ fun Oppgave.tekster() = buildList {
     add(sporsmal); instruks?.let(::add); bilde?.let { add(it.beskrivelse) }
     losninger().forEach { add(it.navn); add(it.hint1); add(it.hint2) }
     linjer().forEach { add(it.regning); it.forklaring?.let(::add) }
-    kjenteFeil.forEach { add(it.forklaring) }
+    kjenteFeil.forEach { feil -> add(feil.forklaring); feil.bilde?.let { add(it.bilde.beskrivelse); addAll(it.tekst) } }
     ruteark?.steg?.forEach { add(it.sporsmal); add(it.tips) }
 }
 

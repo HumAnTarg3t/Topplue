@@ -14,24 +14,26 @@ internal val muskler: Map<Nivaa, List<Oppgavelager>> = mapOf(
  * [sted], [jobb] og [igjen] er slik de står i en setning: «Biceps sitter foran på overarmen og bøyer albuen.»
  */
 internal enum class Muskel(
-    val navn: String,
-    val sted: String,
+    override val navn: String,
+    override val sted: String,
     val jobb: String,
     /** Noe å kjenne dem igjen på, uten å si navnet. */
     val kjennetegn: String,
     val kilde: Kilde,
-) {
+    override val latin: String? = null,
+    override val engelsk: String? = null,
+) : Kroppsdel {
     BICEPS("biceps", "foran på overarmen", "bøyer albuen", "Navnet er latin og betyr «to hoder».", sml("Musculus biceps brachii", "musculus_biceps_brachii")),
     TRICEPS("triceps", "bak på overarmen", "strekker albuen", "Navnet er latin og betyr «tre hoder».", sml("Musculus triceps brachii", "musculus_triceps_brachii")),
-    DELTA("deltamusklene", "utenpå skulderen", "løfter armen ut til siden", "De har navn etter en gresk bokstav som ser ut som en trekant.", DELTAMUSKELEN),
-    BRYST("brystmusklene", "foran på brystkassa", "fører armen inn foran kroppen", "De jobber hardt i armhevinger.", sml("Musculus pectoralis major", "musculus_pectoralis_major")),
-    MAGE("magemusklene", "foran på magen", "bøyer overkroppen framover", "Når de synes godt, kalles de «sixpack». De er der ellers også.", sml("Musculus rectus abdominis", "musculus_rectus_abdominis")),
-    KAPPE("kappemusklene", "i nakken og øverst på ryggen", "trekker skulderen opp", "De har samme navn som noe superhelter går med.", sml("Musculus trapezius", "musculus_trapezius")),
-    RYGG("de brede ryggmusklene", "nederst og på sidene av ryggen", "trekker armen ned og bakover", "De har navn etter formen, og de er ikke smale.", sml("Musculus latissimus dorsi", "musculus_latissimus_dorsi")),
-    SETE("setemusklene", "i rumpa", "fører beinet bakover", "Hvis du sitter nå, sitter du på dem.", sml("Setemuskler", "setemuskler")),
-    QUADRICEPS("quadriceps", "foran på låret", "strekker kneet", "Navnet er latin og betyr «fire hoder».", sml("Musculus quadriceps femoris", "musculus_quadriceps_femoris")),
+    DELTA("deltamusklene", "utenpå skulderen", "løfter armen ut til siden", "De har navn etter en gresk bokstav som ser ut som en trekant.", DELTAMUSKELEN, latin = "deltoideus", engelsk = "delts"),
+    BRYST("brystmusklene", "foran på brystkassa", "fører armen inn foran kroppen", "De jobber hardt i armhevinger.", sml("Musculus pectoralis major", "musculus_pectoralis_major"), latin = "pectoralis", engelsk = "pecs"),
+    MAGE("magemusklene", "foran på magen", "bøyer overkroppen framover", "Når de synes godt, kalles de «sixpack». De er der ellers også.", sml("Musculus rectus abdominis", "musculus_rectus_abdominis"), latin = "rectus abdominis", engelsk = "abs"),
+    KAPPE("kappemusklene", "i nakken og øverst på ryggen", "trekker skulderen opp", "De har samme navn som noe superhelter går med.", sml("Musculus trapezius", "musculus_trapezius"), latin = "trapezius", engelsk = "traps"),
+    RYGG("de brede ryggmusklene", "nederst og på sidene av ryggen", "trekker armen ned og bakover", "De har navn etter formen, og de er ikke smale.", sml("Musculus latissimus dorsi", "musculus_latissimus_dorsi"), latin = "latissimus dorsi", engelsk = "lats"),
+    SETE("setemusklene", "i rumpa", "fører beinet bakover", "Hvis du sitter nå, sitter du på dem.", sml("Setemuskler", "setemuskler"), latin = "gluteus", engelsk = "glutes"),
+    QUADRICEPS("quadriceps", "foran på låret", "strekker kneet", "Navnet er latin og betyr «fire hoder».", sml("Musculus quadriceps femoris", "musculus_quadriceps_femoris"), engelsk = "quads"),
     HAMSTRINGS("hamstrings", "bak på låret", "bøyer kneet", "Navnet er engelsk, og ingen har orket å finne på et norsk.", sml("Hamstrings", "hamstrings")),
-    LEGG("leggmusklene", "bak på leggen", "løfter deg opp på tå", "De ender i en tykk sene som er festet til hælen.", sml("Beinet", "beinet")),
+    LEGG("leggmusklene", "bak på leggen", "løfter deg opp på tå", "De ender i en tykk sene som er festet til hælen.", sml("Beinet", "beinet"), latin = "gastrocnemius og soleus", engelsk = "calves"),
     ;
 
     val setning: String get() = "${storForbokstav(navn)} sitter $sted og $jobb."
@@ -53,15 +55,19 @@ internal fun ligner(a: Muskel, b: Muskel): Boolean = a == b || setOf(a, b) in LI
 /** Tre muskler som ikke kan være riktige når [riktig] er det. */
 private fun andre(riktig: Muskel, random: Random): List<Muskel> = Muskel.entries.filterNot { ligner(it, riktig) }.shuffled(random).take(3)
 
+/** De gale svarene, med bilde av både den riktige muskelen og den eleven svarte. */
+private fun List<Muskel>.somFeil(riktig: Kroppsdel, svar: (Muskel) -> String = Muskel::fulltNavn, forklaring: (Muskel) -> String = Muskel::setning): List<KjentFeil> =
+    map { KjentFeil(svar(it), forklaring(it), forklaringsbilde(riktig, valgt = it)) }
+
 private fun losningOm(muskel: Muskel, hint1: String, hint2: String) =
-    Losning("Hvor den sitter, og hva den gjør", hint1, hint2, listOf(Linje(storForbokstav(muskel.navn), "De sitter ${muskel.sted} og ${muskel.jobb}.")))
+    Losning("Hvor den sitter, og hva den gjør", hint1, hint2, listOfNotNull(Linje(storForbokstav(muskel.navn), "De sitter ${muskel.sted} og ${muskel.jobb}."), muskel.andreNavn()))
 
 // Nivå 1: navn og sted
 
 private fun muskelNavn(random: Random): Oppgave {
     val muskel = Muskel.entries.random(random)
     return flervalg(
-        "muskelNavn", Nivaa.EN, "Hva heter de røde musklene?", muskel.navn, (Muskel.entries - muskel).shuffled(random).take(3).map { KjentFeil(it.navn, it.setning) },
+        "muskelNavn", Nivaa.EN, "Hva heter de røde musklene?", muskel.fulltNavn, (Muskel.entries - muskel).shuffled(random).take(3).somFeil(muskel),
         losningOm(muskel, "Hvor på kroppen er det rødt?", "De ${muskel.jobb}. ${muskel.kjennetegn}"), random,
     ).copy(bilde = muskel.bilde(), oppslag = muskel.kilde)
 }
@@ -73,10 +79,10 @@ private fun muskelSted(random: Random): Oppgave {
     val muskel = SKJULT_STED.random(random)
     val andre = (Muskel.entries - muskel).shuffled(random).take(3)
     val oppgave = if (random.nextBoolean()) flervalg(
-        "muskelSted", Nivaa.EN, "Hvor sitter ${muskel.navn}?", storForbokstav(muskel.sted), andre.map { KjentFeil(storForbokstav(it.sted), "Der sitter ${it.navn}.") },
+        "muskelSted", Nivaa.EN, "Hvor sitter ${muskel.fulltNavn}?", storForbokstav(muskel.sted), andre.somFeil(muskel, { storForbokstav(it.sted) }) { "Der sitter ${it.navn}." },
         losningOm(muskel, "Hva bruker du dem til?", "De ${muskel.jobb}. Tenk deg at du skulle gjort det med et tau. Hvor måtte du ha festet det?"), random,
     ) else flervalg(
-        "muskelSted", Nivaa.EN, "Hvilke muskler sitter ${muskel.sted}?", muskel.navn, andre.map { KjentFeil(it.navn, it.setning) },
+        "muskelSted", Nivaa.EN, "Hvilke muskler sitter ${muskel.sted}?", muskel.fulltNavn, andre.somFeil(muskel),
         losningOm(muskel, "Hva skjer når musklene der trekker seg sammen?", "De ${muskel.jobb}. ${muskel.kjennetegn}"), random,
     )
     return oppgave.copy(oppslag = muskel.kilde)
@@ -88,44 +94,48 @@ private fun muskelJobb(random: Random): Oppgave {
     val muskel = Muskel.entries.random(random)
     val andre = andre(muskel, random)
     val oppgave = if (random.nextBoolean()) flervalg(
-        "muskelJobb", Nivaa.TO, "Hvilke muskler ${muskel.jobb}?", muskel.navn, andre.map { KjentFeil(it.navn, it.setning) },
+        "muskelJobb", Nivaa.TO, "Hvilke muskler ${muskel.jobb}?", muskel.fulltNavn, andre.somFeil(muskel),
         losningOm(muskel, "Hvor på kroppen må de sitte for å få til det?", "En muskel kan bare trekke, og aldri dytte. Disse trekker fra plassen sin ${muskel.sted}."), random,
     ) else flervalg(
-        "muskelJobb", Nivaa.TO, "Hva gjør ${muskel.navn}?", storForbokstav(muskel.jobb), andre.map { KjentFeil(storForbokstav(it.jobb), "Det er det ${it.navn} som gjør.") },
+        "muskelJobb", Nivaa.TO, "Hva gjør ${muskel.fulltNavn}?", storForbokstav(muskel.jobb), andre.somFeil(muskel, { storForbokstav(it.jobb) }) { "Det er det ${it.navn} som gjør." },
         losningOm(muskel, "Hvor sitter de?", "De sitter ${muskel.sted}. Hva skjer når de trekker seg sammen og blir kortere?"), random,
     )
     return oppgave.copy(oppslag = muskel.kilde)
 }
 
 /** Den ene siden av et muskelpar. [igjen] er det de gjør når den andre siden har gjort sitt: «strekker den igjen». */
-internal class Parside(val navn: String, val sted: String, val jobb: String, val igjen: String, val kilde: Kilde, val passerIkke: Set<Muskel>)
+internal class Parside(val del: Kroppsdel, val jobb: String, val igjen: String, val kilde: Kilde, val passerIkke: Set<Muskel>) {
+    val navn: String get() = del.navn
+    val fulltNavn: String get() = del.fulltNavn
+    val sted: String get() = del.sted
+}
 
 private fun Muskel.parside(igjen: String, jobb: String = this.jobb, passerIkke: Set<Muskel> = emptySet()) =
-    Parside(navn, sted, jobb, igjen, kilde, passerIkke + this + Muskel.entries.filter { ligner(it, this) })
+    Parside(this, jobb, igjen, kilde, passerIkke + this + Muskel.entries.filter { ligner(it, this) })
 
 /** Muskler som trekker hver sin vei i det samme leddet. */
 internal val MUSKELPAR: List<Pair<Parside, Parside>> = listOf(
     Muskel.BICEPS.parside("bøyer den igjen") to Muskel.TRICEPS.parside("strekker den igjen"),
     Muskel.HAMSTRINGS.parside("bøyer det igjen") to Muskel.QUADRICEPS.parside("strekker det igjen"),
     Muskel.LEGG.parside("presser den ned igjen", jobb = "presser foten ned") to
-        Parside("de fremre skinnebeinsmusklene", "foran på leggen", "løfter foten opp", "løfter den opp igjen", sml("Musculus tibialis anterior", "musculus_tibialis_anterior"), emptySet()),
+        Parside(AnnenKroppsdel.SKINNEBEIN, "løfter foten opp", "løfter den opp igjen", sml("Musculus tibialis anterior", "musculus_tibialis_anterior"), emptySet()),
     Muskel.MAGE.parside("bøyer den framover igjen") to
-        Parside("de lange ryggstrekkerne", "langs hele ryggraden", "retter opp overkroppen", "retter den opp igjen", sml("Musculus erector spinae", "musculus_erector_spinae"), setOf(Muskel.RYGG, Muskel.SETE, Muskel.HAMSTRINGS)),
+        Parside(AnnenKroppsdel.RYGGSTREKKERE, "retter opp overkroppen", "retter den opp igjen", sml("Musculus erector spinae", "musculus_erector_spinae"), setOf(Muskel.RYGG, Muskel.SETE, Muskel.HAMSTRINGS)),
     Muskel.DELTA.parside("løfter den ut igjen") to Muskel.RYGG.parside("trekker den inn igjen", jobb = "trekker armen inn mot kroppen"),
 )
 
 private fun muskelMakker(random: Random): Oppgave {
     val (den, makker) = MUSKELPAR.random(random).let { if (random.nextBoolean()) it else it.second to it.first }
     val andre = Muskel.entries.filterNot { it in makker.passerIkke || it.navn == den.navn }.shuffled(random).take(2)
-    val sporsmal = if (random.nextBoolean()) "${storForbokstav(den.navn)} ${den.jobb}. Hvilke muskler ${makker.igjen}?" else "Hvilke muskler gjør det motsatte av ${den.navn}?"
+    val sporsmal = if (random.nextBoolean()) "${storForbokstav(den.fulltNavn)} ${den.jobb}. Hvilke muskler ${makker.igjen}?" else "Hvilke muskler gjør det motsatte av ${den.fulltNavn}?"
     return flervalg(
-        "muskelMakker", Nivaa.TO, sporsmal, makker.navn,
+        "muskelMakker", Nivaa.TO, sporsmal, makker.fulltNavn,
         // Paret selv er med blant svarene, for det er den vanligste feilen.
-        listOf(KjentFeil(den.navn, "En muskel kan bare trekke én vei. ${storForbokstav(den.navn)} ${den.jobb}, og må ha hjelp for å komme tilbake.")) + andre.map { KjentFeil(it.navn, it.setning) },
+        listOf(KjentFeil(den.fulltNavn, "En muskel kan bare trekke én vei. ${storForbokstav(den.navn)} ${den.jobb}, og må ha hjelp for å komme tilbake.", forklaringsbilde(makker.del, valgt = den.del))) + andre.somFeil(makker.del),
         Losning(
             "Muskler jobber i par", "Hvilken side av kroppen må de sitte på for å trekke andre veien?",
             "En muskel kan bare trekke, og aldri dytte. Makkeren sitter ${makker.sted}.",
-            listOf(Linje(storForbokstav(den.navn), "De sitter ${den.sted} og ${den.jobb}."), Linje(storForbokstav(makker.navn), "De sitter ${makker.sted} og ${makker.jobb}. Når den ene siden trekker, slapper den andre av.")),
+            listOf(Linje(storForbokstav(den.fulltNavn), "De sitter ${den.sted} og ${den.jobb}."), Linje(storForbokstav(makker.fulltNavn), "De sitter ${makker.sted} og ${makker.jobb}. Når den ene siden trekker, slapper den andre av.")),
         ), random,
     ).copy(oppslag = makker.kilde)
 }
@@ -159,10 +169,10 @@ internal val I_BRUK: List<Bruk> = listOf(
 private fun muskelIBruk(random: Random): Oppgave {
     val bruk = I_BRUK.random(random)
     return flervalg(
-        "muskelIBruk", Nivaa.TRE, bruk.sporsmal, bruk.muskel.navn, bruk.gale.map { KjentFeil(it.navn, it.setning) },
+        "muskelIBruk", Nivaa.TRE, bruk.sporsmal, bruk.muskel.fulltNavn, bruk.gale.toList().somFeil(bruk.muskel),
         Losning(
             "Hvem trekker?", "Hvor på kroppen må de sitte for å trekke i riktig retning?", "Se etter noen som sitter ${bruk.muskel.sted}.",
-            listOf(Linje(storForbokstav(bruk.muskel.navn), bruk.forklaring)),
+            listOfNotNull(Linje(storForbokstav(bruk.muskel.navn), bruk.forklaring), bruk.muskel.andreNavn()),
         ), random,
     ).copy(oppslag = if (bruk.sporsmal.startsWith("Du gjør armhevinger")) ARMHEVINGER else bruk.muskel.kilde)
 }
@@ -188,13 +198,15 @@ internal val MUSKELFAKTA: List<Faktasporsmal> = listOf(
         "Mellomgulvet" to "Mellomgulvet er pustemuskelen. Det sørger for luft, og ikke for blod.",
         "Leveren" to "Leveren er et organ, men ikke en muskel.",
         "Lungene" to "Lungene er ikke muskler. De fylles med luft fordi mellomgulvet drar i dem.",
+        viser = AnnenKroppsdel.HJERTET,
     ),
     Faktasporsmal(
-        "Hvilken muskel er viktigst når du puster?", "Mellomgulvet", "Mellomgulvet ligger som en kuppel under lungene. Når det trekker seg sammen, blir det flatere, og lufta suges inn.",
+        "Hvilken muskel er viktigst når du puster?", "Mellomgulvet", "Mellomgulvet, eller diafragma, ligger som en kuppel under lungene. Når det trekker seg sammen, blir det flatere, og lufta suges inn.",
         "Hva ligger rett under lungene?", "Den skiller brystet fra magen, og er formet som en kuppel.", sml("Mellomgulvet", "mellomgulvet"),
         "Hjertet" to "Hjertet er en muskel, men det pumper blod.",
         "Lungene" to "Lungene er ikke muskler. De må ha hjelp til å fylles.",
         "Magemusklene" to "Magemusklene hjelper til når du hoster eller blåser hardt. Vanlig pust klarer du uten.",
+        viser = AnnenKroppsdel.MELLOMGULVET,
     ),
     Faktasporsmal(
         "Hvilken av disse musklene kan du ikke styre selv?", "Hjertemuskelen", "Hjertet slår av seg selv. Det er like greit, for vi hadde sikkert glemt det.",
@@ -202,6 +214,7 @@ internal val MUSKELFAKTA: List<Faktasporsmal> = listOf(
         "Biceps" to "Biceps strammer du når du bøyer albuen, og det bestemmer du selv.",
         "Leggmusklene" to "Leggmusklene bruker du når du går opp på tå, og det bestemmer du selv.",
         "Setemusklene" to "Setemusklene kan du stramme akkurat nå, uten at noen merker det.",
+        viser = AnnenKroppsdel.HJERTET,
     ),
     Faktasporsmal(
         "Hva betyr navnet «biceps»?", "To hoder", "Hodene er de to stedene øverst der muskelen er festet. Øyne og ører har den ikke.",
@@ -209,6 +222,7 @@ internal val MUSKELFAKTA: List<Faktasporsmal> = listOf(
         "Tre hoder" to "Det er triceps som har tre. «Tri» betyr tre.",
         "Fire hoder" to "Det er quadriceps som har fire.",
         "Stor kule" to "Den kan se slik ut, men «ceps» kommer av det latinske ordet for hode.",
+        viser = Muskel.BICEPS,
     ),
     Faktasporsmal(
         "Hva betyr navnet «triceps»?", "Tre hoder", "«Tri» betyr tre, som i triangel. Hodene er stedene der muskelen er festet øverst.",
@@ -216,6 +230,7 @@ internal val MUSKELFAKTA: List<Faktasporsmal> = listOf(
         "To hoder" to "Det er biceps som har to. «Bi» betyr dobbelt.",
         "Fire hoder" to "Det er quadriceps som har fire.",
         "Bak på armen" to "Der sitter den, men det er ikke det navnet betyr.",
+        viser = Muskel.TRICEPS,
     ),
     Faktasporsmal(
         "Hva betyr navnet «quadriceps»?", "Fire hoder", "Den er satt sammen av fire deler som alle strekker kneet. På norsk heter den den firehodete knestrekkeren, og det er litt langt å rope.",
@@ -223,6 +238,7 @@ internal val MUSKELFAKTA: List<Faktasporsmal> = listOf(
         "To hoder" to "Det er biceps som har to.",
         "Tre hoder" to "Det er triceps som har tre.",
         "Kvadratisk hode" to "Ordene er i slekt, men her betyr «quadri» et tall.",
+        viser = Muskel.QUADRICEPS,
     ),
     Faktasporsmal(
         "Når er du vanligvis mest støl etter en hard økt?", "Etter ett til to døgn", "Stølheten kommer litt etter litt, og er verst etter 24 til 48 timer. Så går den over.",
@@ -272,5 +288,6 @@ internal val MUSKELFAKTA: List<Faktasporsmal> = listOf(
         "Korsbåndet" to "Korsbåndene er leddbånd inne i kneet.",
         "Menisken" to "Meniskene er to skiver av brusk i kneet.",
         "Mellomgulvet" to "Mellomgulvet er pustemuskelen, og sitter et godt stykke høyere opp.",
+        viser = AnnenKroppsdel.AKILLESSENEN,
     ),
 )

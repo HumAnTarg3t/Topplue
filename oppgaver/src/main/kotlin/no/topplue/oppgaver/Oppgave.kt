@@ -57,8 +57,11 @@ data class Losning(
     val oppstilling: List<String> = emptyList(),
 )
 
+/** Et bilde til forklaringen på et galt svar. [tekst] sier hva fargene er, med én linje til hver. */
+data class Forklaringsbilde(val bilde: Bilde, val tekst: List<String>)
+
 /** Et galt svar vi kjenner igjen, med forklaring på hva som er galt eller trolig skjedde. */
-data class KjentFeil(val svar: String, val forklaring: String) {
+data class KjentFeil(val svar: String, val forklaring: String, val bilde: Forklaringsbilde? = null) {
     constructor(svar: BigDecimal, forklaring: String) : this(svar.norsk(), forklaring)
 }
 
